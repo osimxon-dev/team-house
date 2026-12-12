@@ -90,20 +90,18 @@ dialog select,
   background: var(--color-surface-2);
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
-/* workers: a surface step on hover, an amber edge on the chosen one */
+/* workers: hover is only a surface step; the chosen one keeps its soft amber ground. No edge stripe. */
 .agent-row {
   border-radius: var(--radius);
-  border-left: 3px solid transparent;
   background: transparent;
 }
 .agent-row:hover:not(:disabled) {
   background: var(--color-surface-2);
   color: var(--color-text);
-  border-color: transparent;
-  border-left-color: var(--color-border-strong);
 }
-.agent-row[aria-pressed='true'] {
-  border-left-color: var(--color-accent);
+.agent-row[aria-pressed='true'],
+.agent-row[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--color-accent-soft);
 }
 .agent-status {
   display: inline-flex;
