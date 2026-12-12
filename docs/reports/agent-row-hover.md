@@ -1,4 +1,4 @@
-# Chat ro'yxati: hover chap chiziqsiz
+# Chap chetdagi chiziqlarni olib tashlash: hover, Reja, tushuntirish
 
 Sana: 2026-12-12. Branch: `style/agent-row-hover`. Asosi: `origin/main` @ 2fb79b5.
 
@@ -32,11 +32,17 @@ Demo rejim, Chat yorlig'i. Nur'ning qatori tanlangan, Vali'ning qatori ustida si
 
 Oldingi holat shu build ustiga eski CSS qoidasini qo'shib olindi.
 
-## Nima qilinmadi
+## Qo'shimcha: yana ikki chiziq
 
-Xuddi shunday amber chap chiziq yana ikki joyda bor, ularga tegilmadi:
+Foydalanuvchining so'rovi bilan qolgan ikkita amber chap chiziq ham olib tashlandi. Ularning o'rniga yumaloq burchakli `--color-surface-2` fon qo'yildi:
 
-- Reja paneli (`styles/panels.css:141`).
-- `styles/chat.css:12`.
+- Chat yorlig'idagi Reja kartasi (`styles/chat.css`, `.plan-card`).
+- Tizim tekshiruvidagi hook tushuntirishi (`styles/panels.css`, `.explain`).
 
-Ularni ham olib tashlash kerakmi, buni foydalanuvchi hal qiladi.
+Endi `styles/` papkasida `border-left: ... var(--color-accent)` qoidasi qolmadi.
+
+Skrinshotlar:
+
+- `1440-plan-before.png`, `1440-plan-after.png`
+- `375-plan-after.png`
+- `1440-explain-before.png`, `1440-explain-after.png` (`?panel=doctor&explain`)

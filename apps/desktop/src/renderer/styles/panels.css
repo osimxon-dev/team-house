@@ -138,7 +138,8 @@ details > summary {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-left: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
 }
 /* Guest view: facts only, long folder paths wrap. */
 .guest-facts {

@@ -1,4 +1,4 @@
-/* Chat pane: plan card, messages, composer. Flat: no card inside a card, one accent line for the plan. */
+/* Chat pane: plan card, messages, composer. Flat: no card inside a card; the plan sits on one quiet surface step. */
 .chat {
   display: flex;
   flex-direction: column;
@@ -8,8 +8,9 @@
 .plan-card {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-2) 0 var(--space-2) var(--space-3);
-  border-left: 2px solid var(--color-accent);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
 }
 .plan-head {
   display: flex;
