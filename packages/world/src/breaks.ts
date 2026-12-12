@@ -17,6 +17,8 @@ import { hash } from './people.js';
 export const BREAK_AFTER_MS = 6000;
 /** Walking speed, logical pixels per second. */
 export const WALK_SPEED = 60;
+/** How long a cup brought from the kitchen stays on the desk. */
+export const MUG_MS = 90_000;
 
 /** A small seeded random source (mulberry32). Same seed, same sequence. */
 export function seeded(seed: number): () => number {
@@ -61,6 +63,10 @@ interface State {
   t0: number;
   /** Distance already walked along the route when the current phase began (for turning round mid-walk). */
   from: number;
+  /** Carrying a cup from the kitchen. */
+  cup: boolean;
+  /** When that cup was put down on the desk. */
+  mugAt: number | null;
 }
 
 export interface BreakOptions {
@@ -117,7 +123,7 @@ export class Breaks {
       if (seat.leaving) continue;
       let st = this.st.get(seat.id);
       if (!st) {
-        st = { idleSince: null, phase: null, spot: 0, last: -1, t0: 0, from: 0 };
+        st = { idleSince: null, phase: null, spot: 0, last: -1, t0: 0, from: 0, cup: false, mugAt: null };
         this.st.set(seat.id, st);
       }
       const wantsOut = seat.ready && placeFor(seat.status) === 'break';
@@ -126,6 +132,8 @@ export class Breaks {
         if (st.phase === 'out' || st.phase === 'there') {
           const len = this.len(L, seat.slot, st.spot);
           const walked = st.phase === 'there' ? len : Math.min(len, ((now - st.t0) / 1000) * WALK_SPEED + st.from);
+          // Only a worker who got to the kitchen brings a cup back.
+          st.cup = st.phase === 'there' && L.spots[st.spot]?.room === 'kitchen';
           // Not ready (new task, or walking out): go home. A worker that is leaving the office is drawn by the scene.
           st.phase = 'back';
           st.t0 = now;
@@ -140,6 +148,7 @@ export class Breaks {
             st.spot = spot;
             st.last = spot;
             st.phase = 'out';
+            st.mugAt = null;
             st.t0 = now;
             st.from = 0;
           }
@@ -150,7 +159,11 @@ export class Breaks {
         if (!this.walk || ((now - st.t0) / 1000) * WALK_SPEED + st.from >= len) st.phase = 'there';
       } else if (st.phase === 'back') {
         const len = this.len(L, seat.slot, st.spot);
-        if (!this.walk || ((now - st.t0) / 1000) * WALK_SPEED + st.from >= len) st.phase = null;
+        if (!this.walk || ((now - st.t0) / 1000) * WALK_SPEED + st.from >= len) {
+          st.phase = null;
+          if (st.cup) st.mugAt = now;
+          st.cup = false;
+        }
       }
     }
   }
@@ -169,6 +182,17 @@ export class Breaks {
     const dist = ((now - st.t0) / 1000) * WALK_SPEED + st.from;
     const w = walkAlong(route, dist);
     return { spot: st.spot, x: w.x, y: w.y, dir: w.dir, sit: false, moving: !w.done, frame: Math.floor(dist / 3) };
+  }
+
+  /** Walking home with a cup in hand. */
+  carrying(id: string): boolean {
+    return this.st.get(id)?.cup ?? false;
+  }
+
+  /** Whether the cup from the last kitchen break is still on the desk. */
+  hasMug(id: string, now: number): boolean {
+    const at = this.st.get(id)?.mugAt ?? null;
+    return at !== null && now - at < MUG_MS;
   }
 
   /** The spot a worker is at or heading for (used to let them leave through the room's door). */

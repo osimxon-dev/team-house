@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { agentStatus } from '@teamhouse/shared';
-import { BREAK_AFTER_MS, Breaks, WALK_SPEED, seeded, type Seat } from '../src/breaks.js';
+import { BREAK_AFTER_MS, Breaks, MUG_MS, WALK_SPEED, seeded, type Seat } from '../src/breaks.js';
 import { placeFor } from '../src/behavior.js';
 import { computeLayout, routeLength, routeToSpot } from '../src/layout.js';
 
@@ -184,5 +184,44 @@ describe('Breaks', () => {
     b.update(L, seats, BREAK_AFTER_MS + 120_000);
     const rooms = b.inRoom(L);
     expect([...rooms.values()].flat().sort()).toEqual(['a', 'b']);
+  });
+});
+
+describe('Breaks: coffee from the kitchen', () => {
+  // rng 0 picks spot 0 (the coffee machine); 0.99 picks the last spot (standing in the lounge)
+  const trip = (rng: () => number, stayMs: number) => {
+    const b = new Breaks({ rng });
+    b.update(L, [seat('a', 0, 'idle')], 0);
+    b.update(L, [seat('a', 0, 'idle')], BREAK_AFTER_MS);
+    const t = BREAK_AFTER_MS + stayMs;
+    b.update(L, [seat('a', 0, 'idle')], t);
+    b.update(L, [seat('a', 0, 'typing')], t + 1);
+    return { b, t: t + 1 };
+  };
+
+  it('carries a cup home from the kitchen and leaves it on the desk for a while', () => {
+    const { b, t } = trip(zero, 60_000);
+    expect(b.carrying('a')).toBe(true);
+    expect(b.hasMug('a', t)).toBe(false);
+    b.update(L, [seat('a', 0, 'typing')], t + 60_000);
+    expect(b.carrying('a')).toBe(false);
+    expect(b.hasMug('a', t + 60_000)).toBe(true);
+    expect(b.hasMug('a', t + 60_000 + MUG_MS)).toBe(false);
+  });
+
+  it('brings nothing back from the lounge, or when called back before reaching the kitchen', () => {
+    for (const { b, t } of [trip(() => 0.99, 60_000), trip(zero, 1)]) {
+      expect(b.carrying('a')).toBe(false);
+      b.update(L, [seat('a', 0, 'typing')], t + 60_000);
+      expect(b.hasMug('a', t + 60_000)).toBe(false);
+    }
+  });
+
+  it('takes the old cup away when the worker goes out again', () => {
+    const { b, t } = trip(zero, 60_000);
+    b.update(L, [seat('a', 0, 'typing')], t + 60_000);
+    b.update(L, [seat('a', 0, 'idle')], t + 60_001);
+    b.update(L, [seat('a', 0, 'idle')], t + 60_001 + BREAK_AFTER_MS);
+    expect(b.hasMug('a', t + 60_001 + BREAK_AFTER_MS)).toBe(false);
   });
 });

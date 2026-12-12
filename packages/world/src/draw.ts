@@ -11,7 +11,7 @@ import { computeLayout, routeLength, routeTo, walkAlong, WALL_H, type Layout, ty
 import { PAL } from './palette.js';
 import { drawBand, drawFloor, drawLight, drawWall, drawZone, wallPlan, type BoardTask } from './room.js';
 import { drawDesk } from './desk.js';
-import { drawWalker, hash, px, roleMark, type Ctx } from './people.js';
+import { drawWalker, hash, px, roleMark, type Ctx, drawCup, drawHeldCup } from './people.js';
 import { characterFor, drawSpriteWalker, Wardrobe, type AssetPack } from './sprites.js';
 import type { Presence, Scene } from './scene.js';
 
@@ -355,6 +355,11 @@ export class OfficeRenderer {
         now,
         still,
       });
+      if (p && this.breaks.hasMug(p.agent.id, now)) {
+        // the cup brought from the kitchen, between the monitor and the old mug
+        drawCup(c, 32, 25);
+        if (!still) px(c, 'white', 33, 23 - (Math.floor(now / 500) % 2));
+      }
       c.globalAlpha = 1;
       c.restore();
       if (guest && seated) marks.push({ x: s.ox, y: s.oy });
@@ -387,6 +392,7 @@ export class OfficeRenderer {
       c.globalAlpha = o.guests?.has(w.p.agent.id) ? GUEST_ALPHA : 1;
       if (pack) drawSpriteWalker(c, pack, this.wardrobe.get(w.p.agent.id, w.p.agent.role), w.x, w.y, w.dir, frame);
       else drawWalker(c, lookOf(w.p.agent), roleMark(w.p.agent.role), w.x, w.y, w.dir, frame % 4);
+      if (this.breaks.carrying(w.p.agent.id)) drawHeldCup(c, w.x, w.y, w.dir, frame);
     }
     c.globalAlpha = 1;
     // The cat keeps away from everyone who is on their feet.

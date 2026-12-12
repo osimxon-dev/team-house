@@ -224,6 +224,19 @@ export function drawHead(
 }
 
 /** Standing / walking figure. (x,y) is the foot centre. */
+/** A paper cup with its lid, top left at (x, y). */
+export function drawCup(c: Ctx, x: number, y: number): void {
+  px(c, 'white', x, y, 3, 1);
+  px(c, 'orange', x, y + 1, 3, 2);
+  px(c, 'wood', x, y + 3, 3, 1);
+}
+
+/** The cup a walker holds: same feet, direction and bob as drawWalker. */
+export function drawHeldCup(c: Ctx, x: number, y: number, dir: Dir, frame: number): void {
+  const dx = dir === 'W' ? -6 : dir === 'E' ? 3 : 4;
+  drawCup(c, Math.round(x) + dx, Math.round(y) - 11 + (frame % 2));
+}
+
 export function drawWalker(
   c: Ctx,
   look: Look,
