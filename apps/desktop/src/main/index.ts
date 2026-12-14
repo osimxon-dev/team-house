@@ -51,7 +51,20 @@ if (process.env['TEAMHOUSE_USER_DATA']) app.setPath('userData', process.env['TEA
 if (process.platform === 'win32') app.setAppUserModelId('dev.teamhouse.desktop');
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.exit(0);
-else app.on('second-instance', () => focusMainWindow());
+else
+  app.on('second-instance', (_event, argv) => {
+    if (!argv.includes('--background')) focusMainWindow();
+  });
+/** Started by the terminal CLI: everything runs, the window stays hidden until `teamhouse open` (or a second start). */
+const background = process.argv.includes('--background');
+let windowShown = !background;
+
+/** The terminal that started a hidden app ends it again. A window the user has opened is theirs: it stays. */
+function quitIfHidden(): boolean {
+  if (windowShown) return false;
+  setImmediate(() => app.quit());
+  return true;
+}
 /** Data from before the rename (database, journal, sessions, browser storage) is copied to the new profile folder; the old one stays. */
 const migrated = gotLock
   ? migrateProfile(app.getPath('appData'), app.getPath('userData'))
@@ -68,6 +81,7 @@ function focusMainWindow(): void {
   const win = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
   if (!win) return;
   if (win.isMinimized()) win.restore();
+  windowShown = true;
   win.show();
   win.focus();
 }
@@ -84,6 +98,7 @@ function createWindow(): BrowserWindow {
     width: 1280,
     height: 800,
     minWidth: 375,
+    show: windowShown,
     backgroundColor: '#000000',
     autoHideMenuBar: true,
     title: 'TeamHouse',
@@ -220,6 +235,7 @@ void app.whenReady().then(async () => {
       const server = await startControlServer({
         manager: m,
         focusWindow: focusMainWindow,
+        quitIfHidden,
         log,
         version: app.getVersion(),
       });

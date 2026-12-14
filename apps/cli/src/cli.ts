@@ -7,12 +7,12 @@ import type { Env } from './types.js';
 export const HELP = `teamhouse: control the TeamHouse desktop app from a terminal
 
 Usage:
-  teamhouse                                  interactive: team chat and workers in this terminal
+  teamhouse                                  interactive: team chat and workers here, no window
   teamhouse list [--json]                    workers and their status
   teamhouse add <folder> [--name <name>]     start a worker in a folder
   teamhouse send <worker> "<text>"           message a worker (id, id prefix or name)
   teamhouse status [--json]                  app version, worker counts, pending permissions
-  teamhouse open                             start the app, or bring its window to the front
+  teamhouse open                             open the app window
 
 The app must be running (except for "open"). Permission requests are answered only in the app.
 Exit codes: 0 ok, 1 error, 2 bad arguments, 3 app not running, 4 worker not found, 5 app refused.`;

@@ -28,6 +28,8 @@ export interface ControlDeps {
   manager: Pick<AgentManager, 'list' | 'spawn' | 'sendChat' | 'chatHistory' | 'pendingPermissionEvents'>;
   /** Brings the main window to the front. */
   focusWindow: () => void;
+  /** Ends an app whose window was never shown; false when the user has a window. */
+  quitIfHidden: () => boolean;
   /** Only ever receives method, route template and status code. */
   log: { info(area: string, msg: string): void };
   version: string;
@@ -157,6 +159,10 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
       route.name = '/v1/focus';
       deps.focusWindow();
       return send(res, 200, {});
+    }
+    if (method === 'POST' && path === '/v1/quit') {
+      route.name = '/v1/quit';
+      return send(res, 200, { quit: deps.quitIfHidden() });
     }
     const sendMatch = /^\/v1\/agents\/([^/]+)\/send$/.exec(path);
     const isAdd = method === 'POST' && path === '/v1/agents';

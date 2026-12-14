@@ -59,6 +59,7 @@ async function start(): Promise<void> {
     focusWindow: () => {
       focused += 1;
     },
+    quitIfHidden: () => true,
     log: { info: (_a, m) => logs.push(m) },
     version: '9.9.9',
     now: () => clock,
@@ -330,5 +331,12 @@ describe('team chat for the terminal', () => {
     expect((await call('POST', '/v1/chat', { body: '{"text":"x","mode":"command"}' })).status).toBe(400);
     expect((await call('GET', '/v1/chat', { token: null })).status).toBe(401);
     expect(chats).toEqual([]);
+  });
+});
+
+describe('quit for the terminal', () => {
+  it('asks the app to end only with the token', async () => {
+    expect((await call('POST', '/v1/quit', { token: null })).status).toBe(401);
+    expect(JSON.stringify(await call('POST', '/v1/quit', { body: '{}' }))).toContain('quit');
   });
 });

@@ -12,9 +12,9 @@ export const SHELL_HELP = `Type a message and press Enter: it goes to the whole 
   /workers            who is working on what
   /add <folder> [name] start a worker in a folder
   /status             app and permission status
-  /app                open the app window (permissions are answered there)
+  /app                open the app window (permissions and folder trust are answered there)
   /help               this text
-  /quit               leave (the app and its workers keep running)`;
+  /quit               leave (an app started by this terminal stops too, with its workers)`;
 
 export const POLL_MS = 1000;
 const START_WAIT_MS = 30_000;
@@ -129,6 +129,7 @@ export class Shell {
       } else if (word === '/add') {
         const [folder, ...name] = rest;
         await add(out, folder, { json: false, ...(name.length ? { name: name.join(' ') } : {}) });
+        this.print('In a new folder Claude first asks whether you trust it: /app and answer in its terminal.');
       } else if (word === '/status') await status(out, { json: false });
       else if (word === '/app') await open(out);
       else this.print(`Unknown command ${oneLine(word ?? '')}. /help`);
@@ -141,8 +142,8 @@ export class Shell {
   }
 }
 
-/** Starts the app when it is not running and waits until it answers. */
-async function ensureApp(e: Env, term: Terminal): Promise<void> {
+/** Starts the app, hidden, when it is not running and waits until it answers. True when this call started it. */
+async function ensureApp(e: Env, term: Terminal): Promise<boolean> {
   const answers = async (): Promise<boolean> => {
     try {
       readControlFile(e);
@@ -153,18 +154,29 @@ async function ensureApp(e: Env, term: Terminal): Promise<void> {
       throw err;
     }
   };
-  if (await answers()) return;
-  await open({ ...e, out: (l) => term.print(l) });
+  if (await answers()) return false;
+  await open({ ...e, out: (l) => term.print(l) }, true);
   const end = Date.now() + START_WAIT_MS;
   while (!(await answers())) {
     if (Date.now() > end) throw new CliError(EXIT.notRunning, 'TeamHouse did not start in 30 seconds.');
     await new Promise((r) => setTimeout(r, 500));
   }
+  return true;
+}
+
+/** Stops the app this terminal started, unless its window has been opened since. */
+async function leave(e: Env, term: Terminal): Promise<void> {
+  try {
+    const { quit } = await api<{ quit: boolean }>(e, 'POST', '/v1/quit', {});
+    if (quit) term.print('TeamHouse stopped. Your workers come back next time.');
+  } catch {
+    // Already closed, or an older app without this route: nothing to stop.
+  }
 }
 
 /** Runs until /quit, Ctrl+C, Ctrl+D or the app closing. */
 export async function runShell(e: Env, term: Terminal, version: string): Promise<number> {
-  await ensureApp(e, term);
+  const started = await ensureApp(e, term);
   const shell = new Shell(e, term.print);
   try {
     await shell.start(version);
@@ -181,8 +193,10 @@ export async function runShell(e: Env, term: Terminal, version: string): Promise
       if (done) return;
       done = true;
       clearInterval(timer);
-      term.close();
-      resolve(code);
+      void (started ? leave(e, term) : Promise.resolve()).then(() => {
+        term.close();
+        resolve(code);
+      });
     };
     const run = (task: () => Promise<boolean>): void => {
       queue = queue.then(async () => {

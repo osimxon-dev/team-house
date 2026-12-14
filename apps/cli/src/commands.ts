@@ -80,7 +80,8 @@ function appCandidates(e: Env): string[] {
   return out;
 }
 
-export async function open(e: Env): Promise<void> {
+/** `background`: start the app without its window (the terminal shell). */
+export async function open(e: Env, background = false): Promise<void> {
   let running: { pid: number } | null = null;
   try {
     running = readControlFile(e);
@@ -96,6 +97,9 @@ export async function open(e: Env): Promise<void> {
   const app = override || appCandidates(e).find((p) => e.exists(p));
   if (!app || !e.exists(app))
     throw new CliError(EXIT.error, 'TeamHouse app not found. Install it (docs/install.md) or set TEAMHOUSE_APP.');
-  const pid = app.endsWith('.app') ? e.launch('open', ['-a', app]) : e.launch(app, []);
-  e.out(`Started TeamHouse${pid ? ` (pid ${pid})` : ''}.`);
+  const args = background ? ['--background'] : [];
+  const pid = app.endsWith('.app')
+    ? e.launch('open', ['-a', app, ...(args.length ? ['--args', ...args] : [])])
+    : e.launch(app, args);
+  e.out(background ? 'Starting TeamHouse in the background…' : `Started TeamHouse${pid ? ` (pid ${pid})` : ''}.`);
 }

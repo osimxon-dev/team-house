@@ -120,7 +120,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 Buyruqlar ilova ishlab turganda ishlaydi.
 
-Terminalda argumentsiz `teamhouse` yozsangiz, interaktiv oyna ochiladi (ilova yopiq bo'lsa, o'zi ochiladi): ishchilar ro'yxati va guruh chati shu yerda. Oddiy matn butun jamoaga, `@Ism matn` bitta ishchiga ketadi; `/help` buyruqlarni ko'rsatadi, `/quit` chiqadi. Ruxsat so'rovlari faqat ilovada tasdiqlanadi. Buning uchun CLI `0.2.0` va ilovaning shu o'zgarishli versiyasi kerak.
+Terminalda argumentsiz `teamhouse` yozsangiz, interaktiv terminal ochiladi: ishchilar ro'yxati va guruh chati shu yerda, **ilova oynasi ochilmaydi** (ilova yopiq bo'lsa, fonda ishga tushadi va `/quit` da to'xtaydi). Oyna kerak bo'lsa `teamhouse open` yoki `/app`. Oddiy matn butun jamoaga, `@Ism matn` bitta ishchiga ketadi; `/help` buyruqlarni ko'rsatadi, `/quit` chiqadi. Ruxsat so'rovlari va yangi papkaga ishonch savoli faqat ilova oynasida tasdiqlanadi. Buning uchun CLI `0.2.1` va ilovaning shu o'zgarishli versiyasi kerak.
 
 ```bash
 teamhouse                            # interaktiv oyna
