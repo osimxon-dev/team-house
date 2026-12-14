@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { resolveLaunch } from './agents/command.js';
 
 export interface DoctorCheck {
   id: 'claude_installed' | 'claude_logged_in' | 'pnpm_installed' | 'hooks_work' | 'node_pty' | 'global_hooks';
@@ -25,7 +26,9 @@ export interface DoctorDeps {
 /** execFile without a shell, small timeout, output capped. */
 export const realExec: Exec = (file, args, timeoutMs) =>
   new Promise((resolve) => {
-    execFile(file, args, { timeout: timeoutMs, maxBuffer: 200_000, windowsHide: true }, (err, stdout) =>
+    const launch = resolveLaunch(file, args, process.env);
+    if (!launch) return resolve({ ok: false, stdout: '' });
+    execFile(launch.file, launch.args, { timeout: timeoutMs, maxBuffer: 200_000, windowsHide: true }, (err, stdout) =>
       resolve({ ok: !err, stdout: String(stdout ?? '') }),
     );
   });

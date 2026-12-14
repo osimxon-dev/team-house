@@ -25,3 +25,11 @@ describe('cleanEnv', () => {
     expect(cleanEnv({ A: undefined, B: 'b' })['A']).toBeUndefined();
   });
 });
+
+describe('cleanEnv and Git Bash', () => {
+  it('keeps the variable that tells Claude where Git Bash is on Windows', () => {
+    const out = cleanEnv({ CLAUDE_CODE_GIT_BASH_PATH: 'C:\\Git\\bin\\bash.exe', CLAUDE_CODE_SESSION_ID: 'x' });
+    expect(out['CLAUDE_CODE_GIT_BASH_PATH']).toBe('C:\\Git\\bin\\bash.exe');
+    expect(out['CLAUDE_CODE_SESSION_ID']).toBeUndefined();
+  });
+});

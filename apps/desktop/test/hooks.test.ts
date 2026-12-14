@@ -112,3 +112,34 @@ describe('session settings', () => {
     await expect(stat(sdir)).rejects.toThrow();
   });
 });
+
+describe('session settings on Windows', () => {
+  it('runs hooks without a shell and gives the status line a form both shells parse', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'teamhouse-'));
+    const { settingsPath, dir: sdir } = await writeSessionSettings({
+      dir,
+      sessionId: SID,
+      port: 4567,
+      token: 'secrettoken123',
+      platform: 'win32',
+    });
+    const text = await readFile(settingsPath, 'utf8');
+    const json = JSON.parse(text) as {
+      hooks: Record<string, { hooks: { command: string; args: string[]; timeout: number }[] }[]>;
+      statusLine: { command: string };
+    };
+    expect(text).not.toContain('secrettoken123');
+    for (const [event, groups] of Object.entries(json.hooks)) {
+      const h = groups[0]!.hooks[0]!;
+      expect(h.command, event).toMatch(/\/System32\/curl\.exe$/);
+      expect(h.args, event).toContain(`@${join(sdir, 'hook-header.txt')}`);
+      expect(h.args.at(-1), event).toBe(`http://127.0.0.1:4567/${SID}/${event}`);
+      expect(Number(h.args[2]), event).toBeLessThan(h.timeout);
+    }
+    const line = json.statusLine.command;
+    expect(line).toContain('-o NUL');
+    expect(line).toContain('--data-binary "@-"');
+    for (const posix of ['|| true', '/dev/null', '; true']) expect(line).not.toContain(posix);
+    await removeSessionDir(sdir);
+  });
+});

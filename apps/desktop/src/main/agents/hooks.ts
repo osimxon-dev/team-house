@@ -135,7 +135,9 @@ export async function writeSessionSettings(opts: {
   sessionId: string;
   port: number;
   token: string;
+  platform?: NodeJS.Platform;
 }): Promise<{ settingsPath: string; dir: string }> {
+  const windows = (opts.platform ?? process.platform) === 'win32';
   const dir = join(opts.dir, opts.sessionId);
   await mkdir(dir, { recursive: true, mode: 0o700 });
   // The token lives in a header file so it does not show up in `ps` output.
@@ -143,8 +145,12 @@ export async function writeSessionSettings(opts: {
   await writeFile(headerFile, `x-teamhouse-token: ${opts.token}\n`, { mode: 0o600 });
   const q = (s: string): string => JSON.stringify(s); // double-quoted, escapes safe for sh
   const hooks: Record<string, unknown> = {};
+  const url = (event: Endpoint): string => `http://127.0.0.1:${opts.port}/${opts.sessionId}/${event}`;
   const curl = (event: Endpoint, max: number): string =>
-    `curl -s -m ${max} -H @${q(headerFile)} --data-binary @- http://127.0.0.1:${opts.port}/${opts.sessionId}/${event}`;
+    `curl -s -m ${max} -H @${q(headerFile)} --data-binary @- ${url(event)}`;
+  // Windows: Claude may use Git Bash or PowerShell, so hooks skip the shell (`args`, Claude Code 2.1.139 or newer) and
+  // the status line, which has no such form, is written to parse in both. The full path avoids PowerShell's `curl` alias.
+  const winCurl = `${(process.env['SystemRoot'] ?? 'C:\\Windows').replaceAll('\\', '/')}/System32/curl.exe`;
   for (const event of HOOK_EVENTS) {
     const wait = event === 'PermissionRequest'; // this one is held until the user answers
     hooks[event] = [
@@ -153,8 +159,17 @@ export async function writeSessionSettings(opts: {
           {
             type: 'command',
             timeout: wait ? PERMISSION_HOOK_TIMEOUT_S : 10,
-            // `|| true`: if the app is gone the worker must carry on with its own prompts.
-            command: `${curl(event, wait ? PERMISSION_CURL_MAX_S : 8)} || true`,
+            // If the app is gone the worker must carry on with its own prompts. In a shell `|| true` does that; without
+            // one, curl's "could not connect" exit code is already non-blocking for Claude.
+            ...(windows
+              ? {
+                  command: winCurl,
+                  args: [
+                    ...['-s', '-m', String(wait ? PERMISSION_CURL_MAX_S : 8), '-H', `@${headerFile}`],
+                    ...['--data-binary', '@-', url(event)],
+                  ],
+                }
+              : { command: `${curl(event, wait ? PERMISSION_CURL_MAX_S : 8)} || true` }),
           },
         ],
       },
@@ -166,7 +181,9 @@ export async function writeSessionSettings(opts: {
   // (checked with claude 2.1.341: without it no `rate_limits` in an idle session, with it they arrive after ~4 s).
   const statusLine = {
     type: 'command',
-    command: `${curl(STATUS_ENDPOINT, 4)} >/dev/null 2>&1; true`,
+    command: windows
+      ? `${winCurl} -s -o NUL -m 4 -H "@${headerFile.replaceAll('\\', '/')}" --data-binary "@-" ${url(STATUS_ENDPOINT)}`
+      : `${curl(STATUS_ENDPOINT, 4)} >/dev/null 2>&1; true`,
     refreshInterval: STATUS_REFRESH_S,
   };
   const settingsPath = join(dir, 'settings.json');

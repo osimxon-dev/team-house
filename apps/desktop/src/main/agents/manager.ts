@@ -766,7 +766,12 @@ export class AgentManager {
       try {
         const p = this.opts.spawnPty(process.execPath, ['-e', '0'], {
           cwd: process.cwd(),
-          env: { ELECTRON_RUN_AS_NODE: '1', PATH: process.env['PATH'] ?? '' },
+          env: {
+            ELECTRON_RUN_AS_NODE: '1',
+            PATH: process.env['PATH'] ?? '',
+            // Windows programs often cannot start without it; absent elsewhere.
+            ...(process.env['SystemRoot'] ? { SystemRoot: process.env['SystemRoot'] } : {}),
+          },
           cols: 80,
           rows: 24,
         });
