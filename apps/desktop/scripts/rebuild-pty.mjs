@@ -4,6 +4,11 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
+// node-pty ships ready-made Windows binaries (Node-API, so they work in Electron too): nothing to build there.
+if (process.platform === 'win32') {
+  console.log('rebuild-pty: using the prebuilt Windows binaries of node-pty');
+  process.exit(0);
+}
 const require = createRequire(import.meta.url);
 const electronVersion = require('electron/package.json').version;
 const ptyDir = dirname(require.resolve('node-pty/package.json'));

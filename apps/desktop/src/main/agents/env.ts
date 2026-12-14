@@ -1,6 +1,7 @@
 // Environment for a worker `claude`. Spike finding: CLAUDE_CODE_CHILD_SESSION inherited from a parent
 // Claude Code session turns transcript saving off, so every CLAUDE_CODE_* marker is dropped.
-const DROP = /^(CLAUDE_CODE_|CLAUDECODE$|AI_AGENT$)/;
+// CLAUDE_CODE_GIT_BASH_PATH is not a marker: it is how a Windows user tells Claude where Git Bash is.
+const DROP = /^(CLAUDE_CODE_(?!GIT_BASH_PATH$)|CLAUDECODE$|AI_AGENT$)/;
 
 export function cleanEnv(source: NodeJS.ProcessEnv): Record<string, string> {
   const out: Record<string, string> = {};

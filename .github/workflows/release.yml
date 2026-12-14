@@ -1,6 +1,6 @@
-# Linux AppImage build.
-# - pull_request / manual run: build + checks, the AppImage is uploaded as a workflow artifact (no release).
-# - tag v<semver> (e.g. v0.1.0): build, then create a DRAFT GitHub release with the AppImage and SHA256SUMS.
+# Linux AppImage and Windows installer builds.
+# - pull_request / manual run: build + checks, the files are uploaded as workflow artifacts (no release).
+# - tag v<semver> (e.g. v0.1.0): build, then create a DRAFT GitHub release with the files and their checksums.
 #   The draft is never published automatically; the owner reviews it and publishes it by hand on GitHub.
 # electron-builder runs with --publish never, so it cannot upload anything by itself.
 name: release
@@ -98,10 +98,115 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  build-windows:
+    name: build Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(jq -r .version apps/desktop/package.json | tr -d '\r')"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.25.1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # The whole suite runs on Linux (above); here only what behaves differently on Windows.
+      - name: Typecheck and Windows-related tests
+        run: |
+          pnpm -r --workspace-concurrency=1 run typecheck
+          pnpm --filter @teamhouse/desktop exec vitest run test/command.test.ts test/hooks.test.ts test/env.test.ts
+
+      - name: Build installer and checksums
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          pnpm --filter @teamhouse/desktop run build
+          pnpm --filter @teamhouse/desktop exec electron-builder --win nsis --x64 --publish never \
+            -c.extraMetadata.version="$APP_VERSION" \
+            -c.artifactName="TeamHouse-$APP_VERSION-x64-setup.exe"
+          pnpm --filter teamhouse run build
+          cd apps/desktop/dist
+          sha256sum TeamHouse-*-setup.exe > SHA256SUMS-windows
+          ls -la
+
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem apps/desktop/dist/TeamHouse-*-setup.exe | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\TeamHouse\TeamHouse.exe"
+          if (-not (Test-Path $exe)) {
+            Get-ChildItem "$env:LOCALAPPDATA\Programs" | Out-Host
+            throw "not installed where 'teamhouse open' looks: $exe"
+          }
+
+      - name: Terminals start in the installed app (node-pty)
+        run: |
+          APP="$(cygpath -u "$LOCALAPPDATA")/Programs/TeamHouse"
+          cat > pty-check.js <<'JS'
+          const path = require('node:path');
+          const app = path.join(process.env.LOCALAPPDATA, 'Programs', 'TeamHouse', 'resources', 'app.asar');
+          const pty = require(path.join(app, 'node_modules', 'node-pty'));
+          const p = pty.spawn(process.env.ComSpec, ['/c', 'echo pty-ok'], { cols: 80, rows: 24, env: process.env });
+          let out = '';
+          // On Windows the exit can come before the last output, so success is decided by the output itself.
+          p.onData((d) => {
+            out += d;
+            if (out.includes('pty-ok')) process.exit(0);
+          });
+          p.onExit(() => setTimeout(() => process.exit(1), 2000));
+          setTimeout(() => process.exit(2), 20000);
+          JS
+          ELECTRON_RUN_AS_NODE=1 "$APP/TeamHouse.exe" pty-check.js
+
+      - name: The installed app starts and answers the CLI
+        run: |
+          node apps/cli/dist/bin.js open
+          for i in $(seq 1 30); do
+            if node apps/cli/dist/bin.js status; then
+              taskkill //IM TeamHouse.exe //F
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "the app did not answer" >&2
+          cat "$(cygpath -u "$APPDATA")/@teamhouse/desktop/logs/"*.log || true
+          exit 1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: teamhouse-windows-installer
+          path: |
+            apps/desktop/dist/TeamHouse-*-setup.exe
+            apps/desktop/dist/SHA256SUMS-windows
+          if-no-files-found: error
+          retention-days: 14
+
   draft-release:
     name: draft release
-    needs: build-linux
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux, build-windows]
+    # A failed Windows build must not hold back the Linux release; its files are added only when it passed.
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-linux.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -110,6 +215,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: teamhouse-linux-appimage
+          path: dist
+
+      - uses: actions/download-artifact@v8
+        if: needs.build-windows.result == 'success'
+        with:
+          name: teamhouse-windows-installer
           path: dist
 
       - name: Create or update the DRAFT release (not published)
@@ -121,10 +232,15 @@ jobs:
           set -euo pipefail
           cd dist
           sha256sum -c SHA256SUMS
+          FILES=(TeamHouse-*.AppImage SHA256SUMS)
+          if [[ -f SHA256SUMS-windows ]]; then
+            sha256sum -c SHA256SUMS-windows
+            FILES+=(TeamHouse-*-setup.exe SHA256SUMS-windows)
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" TeamHouse-*.AppImage SHA256SUMS --clobber
+            gh release upload "$TAG" "${FILES[@]}" --clobber
           else
-            gh release create "$TAG" TeamHouse-*.AppImage SHA256SUMS \
+            gh release create "$TAG" "${FILES[@]}" \
               --draft \
               --verify-tag \
               --title "TeamHouse $TAG" \
