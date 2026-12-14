@@ -47,6 +47,8 @@ if (process.env['TEAMHOUSE_USER_DATA']) app.setPath('userData', process.env['TEA
  * One app per profile: two copies would write the same database, and the terminal CLI (cli.json) needs exactly one.
  * The second start quits at once and the first one brings its window to the front.
  */
+// Windows shows notifications only for an app whose id matches its Start menu shortcut (electron-builder's appId).
+if (process.platform === 'win32') app.setAppUserModelId('dev.teamhouse.desktop');
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.exit(0);
 else app.on('second-instance', () => focusMainWindow());
