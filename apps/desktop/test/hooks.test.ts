@@ -99,6 +99,7 @@ describe('session settings', () => {
       sessionId: SID,
       port: 4567,
       token: 'secrettoken123',
+      platform: 'linux',
     });
     const text = await readFile(settingsPath, 'utf8');
     const json = JSON.parse(text) as { hooks: Record<string, { hooks: { command: string }[] }[]> };

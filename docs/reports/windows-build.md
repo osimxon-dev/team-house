@@ -10,14 +10,15 @@ Sana: 2026-12-14. Branch: `feat/windows-build`.
   - `agents/command.ts`: Windows'da `claude.exe` ni PATH va `%USERPROFILE%\.local\bin` dan topadi; npm `.cmd` shim'ining haqiqiy dasturini ishga tushiradi. Foydalanuvchi matni hech qachon `cmd.exe` orqali o'tmaydi.
   - `agents/hooks.ts`: Windows'da hook'lar shell'siz (`curl.exe` + `args`), status line esa Git Bash va PowerShell ikkalasida o'qiladigan shaklda.
   - `agents/env.ts`: `CLAUDE_CODE_GIT_BASH_PATH` endi saqlanadi.
-  - `doctor.ts`, `manager.ts` (terminal tekshiruvi), `index.ts` (bildirishnoma ID'si), `rebuild-pty.mjs` (Windows'da tayyor binar ishlatiladi).
+  - `doctor.ts`: Windows'da Claude Code 2.1.139 dan eski bo'lsa qizil ko'rsatadi (shell'siz hook'lar shu versiyadan).
+- `manager.ts` (terminal tekshiruvi), `index.ts` (bildirishnoma ID'si), `rebuild-pty.mjs` (Windows'da tayyor binar ishlatiladi).
 
 ## Tekshiruv (Linux'da)
 
 | Buyruq                                  | Natija                                          |
 | --------------------------------------- | ----------------------------------------------- |
 | `pnpm typecheck`                        | 0 xato                                          |
-| `pnpm --filter @teamhouse/desktop test` | 780 o'tdi (772 + 8 yangi), 2 o'tkazib yuborildi |
+| `pnpm --filter @teamhouse/desktop test` | 781 o'tdi (772 + 9 yangi), 2 o'tkazib yuborildi |
 | `pnpm lint`, `pnpm knip`                | 0                                               |
 
 CI'dagi Windows natijasi: hali ishga tushmagan (push qilinmagan).

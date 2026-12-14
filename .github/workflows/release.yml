@@ -169,8 +169,12 @@ jobs:
           const pty = require(path.join(app, 'node_modules', 'node-pty'));
           const p = pty.spawn(process.env.ComSpec, ['/c', 'echo pty-ok'], { cols: 80, rows: 24, env: process.env });
           let out = '';
-          p.onData((d) => (out += d));
-          p.onExit(() => process.exit(out.includes('pty-ok') ? 0 : 1));
+          // On Windows the exit can come before the last output, so success is decided by the output itself.
+          p.onData((d) => {
+            out += d;
+            if (out.includes('pty-ok')) process.exit(0);
+          });
+          p.onExit(() => setTimeout(() => process.exit(1), 2000));
           setTimeout(() => process.exit(2), 20000);
           JS
           ELECTRON_RUN_AS_NODE=1 "$APP/TeamHouse.exe" pty-check.js
@@ -201,7 +205,8 @@ jobs:
   draft-release:
     name: draft release
     needs: [build-linux, build-windows]
-    if: startsWith(github.ref, 'refs/tags/v')
+    # A failed Windows build must not hold back the Linux release; its files are added only when it passed.
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-linux.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -213,6 +218,7 @@ jobs:
           path: dist
 
       - uses: actions/download-artifact@v8
+        if: needs.build-windows.result == 'success'
         with:
           name: teamhouse-windows-installer
           path: dist
@@ -226,8 +232,11 @@ jobs:
           set -euo pipefail
           cd dist
           sha256sum -c SHA256SUMS
-          sha256sum -c SHA256SUMS-windows
-          FILES=(TeamHouse-*.AppImage SHA256SUMS TeamHouse-*-setup.exe SHA256SUMS-windows)
+          FILES=(TeamHouse-*.AppImage SHA256SUMS)
+          if [[ -f SHA256SUMS-windows ]]; then
+            sha256sum -c SHA256SUMS-windows
+            FILES+=(TeamHouse-*-setup.exe SHA256SUMS-windows)
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
           else

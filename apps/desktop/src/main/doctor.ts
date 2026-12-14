@@ -21,6 +21,20 @@ export interface DoctorDeps {
   ptyProbe: () => Promise<boolean>;
   /** Contents of ~/.claude/settings.json, or null when absent. */
   readGlobalSettings: () => Promise<string | null>;
+  platform?: NodeJS.Platform;
+}
+
+/** The first Claude Code that can run a hook without a shell (`args`), which the Windows hooks need. */
+const WINDOWS_MIN_CLAUDE = [2, 1, 139] as const;
+
+function olderThanWindowsMin(version: string): boolean {
+  const m = /(\d+)\.(\d+)\.(\d+)/.exec(version);
+  if (!m) return false; // an unknown version line is not proof of an old one
+  for (const [i, min] of WINDOWS_MIN_CLAUDE.entries()) {
+    const n = Number(m[i + 1]);
+    if (n !== min) return n < min;
+  }
+  return false;
 }
 
 /** execFile without a shell, small timeout, output capped. */
@@ -47,14 +61,21 @@ export async function runDoctor(d: DoctorDeps): Promise<DoctorCheck[]> {
   const v = version.stdout.trim().split('\n')[0] ?? '';
   // Exit 0 with no version line is not a working install: both checks below use this one answer, so they never disagree.
   const installed = version.ok && v !== '';
+  const tooOld = installed && (d.platform ?? process.platform) === 'win32' && olderThanWindowsMin(v);
   out.push(
-    installed
-      ? { id: 'claude_installed', ok: true, detail: v }
-      : {
+    tooOld
+      ? {
           id: 'claude_installed',
           ok: false,
-          detail: 'Claude Code was not found. Install it from https://claude.com/claude-code and run `claude` once.',
-        },
+          detail: `Claude Code ${v} is too old for TeamHouse on Windows: run \`claude update\` (2.1.139 or newer).`,
+        }
+      : installed
+        ? { id: 'claude_installed', ok: true, detail: v }
+        : {
+            id: 'claude_installed',
+            ok: false,
+            detail: 'Claude Code was not found. Install it from https://claude.com/claude-code and run `claude` once.',
+          },
   );
 
   if (!installed) {
