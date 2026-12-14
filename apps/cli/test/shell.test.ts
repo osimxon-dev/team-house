@@ -105,3 +105,40 @@ describe('teamhouse with no arguments', () => {
     expect(rig.out.join('\n')).toContain('interactive');
   });
 });
+
+describe('a shell that has to start the app', () => {
+  it('starts it without a window and stops it again on /quit', async () => {
+    const launched: string[][] = [];
+    let running = false;
+    const env = {
+      ...rig.env,
+      env: { ...rig.env.env, TEAMHOUSE_APP: '/apps/TeamHouse.AppImage' },
+      exists: () => true,
+      isAlive: () => running,
+      launch: (_c: string, args: string[]) => {
+        launched.push(args);
+        running = true;
+        return 1;
+      },
+    };
+    let onLine: (l: string) => void = () => undefined;
+    const printed: string[] = [];
+    let fed = false;
+    const term: Terminal = {
+      print: (l) => printed.push(l),
+      prompt: () => {
+        if (!fed) {
+          fed = true;
+          onLine('/quit');
+        }
+      },
+      onLine: (cb) => (onLine = cb),
+      onClose: () => undefined,
+      close: () => undefined,
+      pollMs: 10_000,
+    };
+    expect(await main([], { ...env, terminal: () => term }, '0.2.1')).toBe(0);
+    expect(launched).toEqual([['--background']]);
+    expect(posts().map(([url]) => url)).toContain('/v1/quit');
+  });
+});
