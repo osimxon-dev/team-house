@@ -61,7 +61,24 @@ Batafsil qo'llanma: [docs/install.md](docs/install.md).
 
 ## `teamhouse` buyrug'ini o'rnatish (CLI)
 
-CLI ixtiyoriy. U ishlab turgan ilovaga terminaldan buyruq yuboradi, o'zi alohida ilova emas.
+CLI ixtiyoriy. U ishlab turgan ilovaga terminaldan buyruq yuboradi, o'zi alohida ilova emas: ilovani baribir yuqoridagidek o'rnatasiz.
+
+### npm orqali (tavsiya)
+
+Node.js 22.18 yoki yangisi kerak (`node --version`).
+
+```bash
+npm install -g teamhouse
+teamhouse --help
+```
+
+Yangilash: `npm install -g teamhouse@latest`. O'chirish: `npm uninstall -g teamhouse`.
+
+- `EACCES` xatosi chiqsa, `sudo` ishlatmang: Node'ni [nvm](https://github.com/nvm-sh/nvm) orqali o'rnating.
+- Avval zipdagi faylni `~/.local/bin` ga qo'ygan bo'lsangiz, ikkalasidan bittasini qoldiring. Qaysi biri ishlayotganini `which teamhouse` ko'rsatadi.
+- npm paketi Linux'da sinalgan. macOS va Windows'da hali sinalmagan.
+
+### Node'siz: relizdagi zip
 
 **Linux:**
 
