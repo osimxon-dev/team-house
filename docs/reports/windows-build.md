@@ -21,7 +21,9 @@ Sana: 2026-12-14. Branch: `feat/windows-build`.
 | `pnpm --filter @teamhouse/desktop test` | 781 o'tdi (772 + 9 yangi), 2 o'tkazib yuborildi |
 | `pnpm lint`, `pnpm knip`                | 0                                               |
 
-CI'dagi Windows natijasi: hali ishga tushmagan (push qilinmagan).
+CI'dagi birinchi Windows ishi (`d4cfafd`): o'rnatuvchi yig'ildi, lekin ilova `Programs\@teamhousedesktop` ga o'rnatildi,
+`teamhouse open` esa `Programs\TeamHouse` dan qidiradi. Tuzatildi: o'rnatuvchi `oneClick: false` (papka nomi mahsulot
+nomidan olinadi) va faqat joriy foydalanuvchiga o'rnatadi (`build/installer.nsh`).
 
 ## Sinalmagan
 

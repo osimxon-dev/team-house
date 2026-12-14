@@ -87,6 +87,12 @@
         }
       ],
       "icon": "resources/icons/512x512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "include": "build/installer.nsh"
     }
   }
 }
