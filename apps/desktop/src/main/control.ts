@@ -19,11 +19,13 @@ export const MAX_TEXT = 8000;
 export const MAX_NAME = 60;
 export const RATE_LIMIT = 30;
 export const RATE_WINDOW_MS = 60_000;
+/** How many chat messages `GET /v1/chat` returns. */
+export const CHAT_LIMIT = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface ControlDeps {
-  manager: Pick<AgentManager, 'list' | 'spawn' | 'sendChat' | 'pendingPermissionEvents'>;
+  manager: Pick<AgentManager, 'list' | 'spawn' | 'sendChat' | 'chatHistory' | 'pendingPermissionEvents'>;
   /** Brings the main window to the front. */
   focusWindow: () => void;
   /** Only ever receives method, route template and status code. */
@@ -144,6 +146,13 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
       route.name = '/v1/agents';
       return send(res, 200, { agents: m.list().map(summary) });
     }
+    // The team chat, for the interactive terminal: the newest messages, oldest first.
+    if (method === 'GET' && path === '/v1/chat') {
+      route.name = '/v1/chat';
+      return send(res, 200, {
+        messages: m.chatHistory(CHAT_LIMIT).map(({ id, from, to, text, at }) => ({ id, from, to, text, at })),
+      });
+    }
     if (method === 'POST' && path === '/v1/focus') {
       route.name = '/v1/focus';
       deps.focusWindow();
@@ -151,8 +160,9 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
     }
     const sendMatch = /^\/v1\/agents\/([^/]+)\/send$/.exec(path);
     const isAdd = method === 'POST' && path === '/v1/agents';
-    if (method === 'POST' && (isAdd || sendMatch)) {
-      route.name = isAdd ? '/v1/agents' : '/v1/agents/:id/send';
+    const isTeam = method === 'POST' && path === '/v1/chat';
+    if (method === 'POST' && (isAdd || isTeam || sendMatch)) {
+      route.name = isAdd ? '/v1/agents' : isTeam ? '/v1/chat' : '/v1/agents/:id/send';
       if (!/^application\/json(;|$)/i.test(req.headers['content-type'] ?? ''))
         return fail(res, 415, 'validation', 'content-type must be application/json');
       const raw = await readBody(req);
@@ -177,9 +187,13 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
         const id = sendMatch?.[1] ?? '';
         const body = parseObject(raw, ['text']);
         const text = body?.['text'];
-        if (!UUID.test(id)) return fail(res, 400, 'validation', 'bad worker id');
+        if (!isTeam && !UUID.test(id)) return fail(res, 400, 'validation', 'bad worker id');
         if (!body || typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT)
           return fail(res, 400, 'validation', `expected {text} with 1..${MAX_TEXT} characters`);
+        if (isTeam) {
+          m.sendChat(`${CLI_PREFIX}${text}`, 'all', 'chat');
+          return send(res, 200, {});
+        }
         const target = m.list().find((a) => a.id === id);
         if (!target) return fail(res, 404, 'not_found', 'no such worker', 'agent_gone');
         if (!isRunning(target)) return fail(res, 409, 'conflict', 'that worker is not running', 'agent_stopped');

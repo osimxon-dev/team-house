@@ -1,11 +1,13 @@
 import { parseArgs } from 'node:util';
 import { add, list, open, sendMessage, status } from './commands.js';
 import { CliError, EXIT } from './errors.js';
+import { runShell } from './shell.js';
 import type { Env } from './types.js';
 
 export const HELP = `teamhouse: control the TeamHouse desktop app from a terminal
 
 Usage:
+  teamhouse                                  interactive: team chat and workers in this terminal
   teamhouse list [--json]                    workers and their status
   teamhouse add <folder> [--name <name>]     start a worker in a folder
   teamhouse send <worker> "<text>"           message a worker (id, id prefix or name)
@@ -19,6 +21,8 @@ Exit codes: 0 ok, 1 error, 2 bad arguments, 3 app not running, 4 worker not foun
 export async function main(argv: string[], e: Env, version: string): Promise<number> {
   try {
     const [cmd, ...rest] = argv;
+    // In a terminal, no arguments opens the shell; in a script or a pipe it still prints the help.
+    if (cmd === undefined && e.terminal) return await runShell(e, e.terminal(), version);
     if (cmd === undefined || cmd === '--help' || cmd === '-h' || cmd === 'help') {
       e.out(HELP);
       return cmd === undefined ? EXIT.usage : EXIT.ok;
