@@ -35,12 +35,14 @@ describe('clean', () => {
 });
 
 describe('Shell', () => {
-  it('shows who is there and the last messages, each only once', async () => {
+  it('shows who is there but not the old chat; only what arrives later, each once; /history shows the old', async () => {
     const { s, printed } = shell();
     await s.start('0.2.0');
     await s.poll();
     expect(printed.join('\n')).toContain('Mira');
-    expect(printed.filter((l) => l === 'Mira: ready')).toHaveLength(1);
+    expect(printed.join('\n')).not.toContain('ready');
+    await s.line('/history');
+    expect(printed.at(-1)).toBe('Mira: ready');
     messages = [...messages, { id: 'm2', from: A, to: 'all', text: 'done\x1b[2J' }];
     await s.poll();
     expect(printed.at(-1)).toBe('Mira: done');
