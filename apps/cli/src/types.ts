@@ -32,6 +32,22 @@ export interface Env {
   launch: (command: string, args: string[]) => number | undefined;
   /** Opens the line editor; absent when input or output is not a terminal (pipes, scripts). */
   terminal?: () => Terminal;
+  /** The whole terminal, raw: for attaching to a worker. Absent when input or output is not a terminal. */
+  tty?: () => Tty;
+  /** The real path of a folder (symbolic links resolved). Tests may leave it out. */
+  realpath?: (path: string) => string;
+}
+
+/** The user's terminal as a raw device: keys in, bytes out. */
+export interface Tty {
+  columns: () => number;
+  rows: () => number;
+  write: (s: string) => void;
+  onKey: (cb: (data: string) => void) => void;
+  onResize: (cb: () => void) => void;
+  setRaw: (on: boolean) => void;
+  /** Stops listening and lets the process end. */
+  stop: () => void;
 }
 
 /** The line editor of the interactive shell. `print` writes above the line being typed. */

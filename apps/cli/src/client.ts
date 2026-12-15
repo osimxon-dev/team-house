@@ -69,3 +69,27 @@ export async function api<T>(e: Env, method: 'GET' | 'POST', path: string, body?
   if (!res.ok) throw fromApi(res.status, data);
   return data as T;
 }
+
+/** The raw response of a streaming GET (the worker's terminal). The caller reads it and aborts it with `signal`. */
+export async function openStream(e: Env, path: string, signal: AbortSignal): Promise<Response> {
+  const f = readControlFile(e);
+  let res: Response;
+  try {
+    res = await fetch(`http://127.0.0.1:${f.port}${path}`, {
+      headers: { authorization: `Bearer ${f.token}`, accept: 'text/event-stream' },
+      signal,
+    });
+  } catch {
+    throw new CliError(EXIT.notRunning, NOT_RUNNING);
+  }
+  if (res.ok) return res;
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    /* not JSON */
+  }
+  if (res.status === 404 && (body as { error?: { message?: string } } | null)?.error?.message === 'no such route')
+    throw new CliError(EXIT.error, 'this TeamHouse app is too old for the terminal view. Update the app.');
+  throw fromApi(res.status, body);
+}

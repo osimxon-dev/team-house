@@ -70,6 +70,8 @@ const migrated = gotLock
   ? migrateProfile(app.getPath('appData'), app.getPath('userData'))
   : { copiedFrom: null, renamed: [] as string[] };
 
+/** Listeners of the control server (terminal streams); the manager's `emit` below reads this set whenever it runs. */
+const eventListeners = new Set<(event: AgentEvent) => void>();
 let manager: AgentManager | null = null;
 let external: ExternalSessions | null = null;
 let store: SqliteStore | null = null;
@@ -171,6 +173,7 @@ void app.whenReady().then(async () => {
         smokeEvents.push(event);
       }
       for (const w of BrowserWindow.getAllWindows()) broadcast(w.webContents)(event);
+      for (const l of eventListeners) l(event);
       if (agentSmoke || reopenSmoke) smokeLog(event);
     },
   });
@@ -236,6 +239,10 @@ void app.whenReady().then(async () => {
         manager: m,
         focusWindow: focusMainWindow,
         quitIfHidden,
+        subscribe: (cb) => {
+          eventListeners.add(cb);
+          return () => void eventListeners.delete(cb);
+        },
         log,
         version: app.getVersion(),
       });

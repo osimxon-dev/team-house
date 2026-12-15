@@ -120,10 +120,14 @@ export PATH="$HOME/.local/bin:$PATH"
 
 Buyruqlar ilova ishlab turganda ishlaydi.
 
-Terminalda argumentsiz `teamhouse` yozsangiz, interaktiv terminal ochiladi: ishchilar ro'yxati va guruh chati shu yerda, **ilova oynasi ochilmaydi** (ilova yopiq bo'lsa, fonda ishga tushadi va `/quit` da to'xtaydi). Oyna kerak bo'lsa `teamhouse open` yoki `/app`. Oddiy matn butun jamoaga, `@Ism matn` bitta ishchiga ketadi; `/help` buyruqlarni ko'rsatadi, `/quit` chiqadi. Ruxsat so'rovlari va yangi papkaga ishonch savoli faqat ilova oynasida tasdiqlanadi. Buning uchun CLI `0.2.1` va ilovaning shu o'zgarishli versiyasi kerak.
+Loyiha papkasida argumentsiz `teamhouse` yozsangiz, `claude` kabi ishlaydi: shu papkaning ishchisi ochiladi (yo'q bo'lsa yangisi boshlanadi) va uning terminali sizning terminalingizda chiqadi. Yozasiz, javob olasiz, ruxsat va "ishonasizmi" savollariga ham shu yerda javob berasiz. **Ilova oynasi ochilmaydi** (ilova yopiq bo'lsa, fonda ishga tushadi). `Ctrl+]` chiqadi; ilovani siz emas, terminal ishga tushirgan bo'lsa, u ham to'xtaydi va ishchi keyingi safar davom etadi. `Ctrl+C` Claude'ga boradi. Oyna kerak bo'lsa `teamhouse open`.
+
+Ruxsat so'rovlari: terminal ulangan ishchida so'rov ilovada ushlab turilmaydi, Claude uni o'z terminalida ko'rsatadi (xuddi `claude` ni qo'lda ishga tushirgandek). Terminal ulanmagan ishchilarda avvalgidek ilova oynasida tasdiqlanadi. Buning uchun CLI `0.3.0` va ilovaning shu o'zgarishli versiyasi kerak.
 
 ```bash
-teamhouse                            # interaktiv oyna
+teamhouse                            # shu papkaning ishchisi, terminalda
+teamhouse attach api                 # boshqa ishchining terminali
+teamhouse chat                       # guruh chati terminalda
 teamhouse list                       # ishchilar va holati
 teamhouse list --json                # shu narsa JSON ko'rinishida
 teamhouse add ~/projects/api         # papka bilan yangi ishchi

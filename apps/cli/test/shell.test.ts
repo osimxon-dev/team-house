@@ -76,7 +76,7 @@ describe('Shell', () => {
   });
 });
 
-describe('teamhouse with no arguments', () => {
+describe('teamhouse chat', () => {
   const fakeTerminal = (typed: string[]) => {
     const printed: string[] = [];
     let onLine: (l: string) => void = () => undefined;
@@ -96,15 +96,15 @@ describe('teamhouse with no arguments', () => {
     return { term, printed };
   };
 
-  it('opens the shell in a terminal and ends with /quit', async () => {
+  it('opens the chat shell in a terminal and ends with /quit', async () => {
     const { term, printed } = fakeTerminal(['/workers', '/quit']);
-    expect(await main([], { ...rig.env, terminal: () => term }, '0.2.0')).toBe(0);
+    expect(await main(['chat'], { ...rig.env, terminal: () => term }, '0.2.0')).toBe(0);
     expect(printed[0]).toContain('TeamHouse 0.2.0');
   });
 
   it('prints the help when there is no terminal', async () => {
     expect(await main([], rig.env, '0.2.0')).toBe(2);
-    expect(rig.out.join('\n')).toContain('interactive');
+    expect(rig.out.join('\n')).toContain('teamhouse chat');
   });
 });
 
@@ -139,7 +139,7 @@ describe('a shell that has to start the app', () => {
       close: () => undefined,
       pollMs: 10_000,
     };
-    expect(await main([], { ...env, terminal: () => term }, '0.2.1')).toBe(0);
+    expect(await main(['chat'], { ...env, terminal: () => term }, '0.2.1')).toBe(0);
     expect(launched).toEqual([['--background']]);
     expect(posts().map(([url]) => url)).toContain('/v1/quit');
   });

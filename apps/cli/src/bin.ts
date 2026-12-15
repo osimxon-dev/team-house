@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { clearLine, createInterface, cursorTo } from 'node:readline';
 import { main } from './cli.js';
-import type { Env, Terminal } from './types.js';
+import type { Env, Terminal, Tty } from './types.js';
 
 /** The single-file binary (scripts/build-sea.mjs) has no package.json next to it: the build bakes the version in. */
 declare const __TEAMHOUSE_VERSION__: string | undefined;
@@ -38,8 +38,30 @@ function terminal(): Terminal {
   };
 }
 
+function tty(): Tty {
+  const { stdin, stdout } = process;
+  stdin.setEncoding('utf8');
+  return {
+    columns: () => stdout.columns || 80,
+    rows: () => stdout.rows || 24,
+    write: (s) => void stdout.write(s),
+    onKey: (cb) => {
+      stdin.on('data', (d: string) => cb(d));
+      stdin.resume();
+    },
+    onResize: (cb) => void stdout.on('resize', cb),
+    setRaw: (on) => void stdin.setRawMode(on),
+    stop: () => {
+      stdin.removeAllListeners('data');
+      stdout.removeAllListeners('resize');
+      stdin.pause();
+    },
+  };
+}
+
 const env: Env = {
-  ...(process.stdin.isTTY && process.stdout.isTTY ? { terminal } : {}),
+  ...(process.stdin.isTTY && process.stdout.isTTY ? { terminal, tty } : {}),
+  realpath: realpathSync,
   env: process.env,
   platform: process.platform,
   home: homedir(),

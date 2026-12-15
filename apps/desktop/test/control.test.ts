@@ -2,7 +2,7 @@ import { request } from 'node:http';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { AgentSession } from '@teamhouse/shared';
+import type { AgentEvent, AgentSession } from '@teamhouse/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AgentError } from '../src/main/agents/manager.js';
 import {
@@ -39,6 +39,11 @@ let logs: string[];
 let focused: number;
 let clock: number;
 let spawnError: Error | null;
+let typed: { id: string; data: string }[];
+let resized: { id: string; cols: number; rows: number }[];
+let attachedNow: number;
+let listeners: Set<(e: AgentEvent) => void>;
+const emit = (e: AgentEvent): void => listeners.forEach((l) => l(e));
 
 async function start(): Promise<void> {
   const deps: ControlDeps = {
@@ -55,6 +60,17 @@ async function start(): Promise<void> {
       },
       chatHistory: () => [{ id: 'c1', from: A, to: 'all', text: 'done', at: '2026-12-09T10:00:00.000Z', key: 'x' }],
       pendingPermissionEvents: () => [{} as never, {} as never],
+      replay: () => ({ data: 'old screen', seq: 5 }),
+      input: (id, data) => void typed.push({ id, data }),
+      resize: (id, cols, rows) => void resized.push({ id, cols, rows }),
+      attachTerminal: () => {
+        attachedNow += 1;
+        return () => void (attachedNow -= 1);
+      },
+    },
+    subscribe: (cb) => {
+      listeners.add(cb);
+      return () => void listeners.delete(cb);
     },
     focusWindow: () => {
       focused += 1;
@@ -76,6 +92,10 @@ beforeEach(async () => {
   focused = 0;
   clock = 1_000_000;
   spawnError = null;
+  typed = [];
+  resized = [];
+  attachedNow = 0;
+  listeners = new Set();
   await start();
 });
 afterEach(async () => {
@@ -338,5 +358,91 @@ describe('quit for the terminal', () => {
   it('asks the app to end only with the token', async () => {
     expect((await call('POST', '/v1/quit', { token: null })).status).toBe(401);
     expect(JSON.stringify(await call('POST', '/v1/quit', { body: '{}' }))).toContain('quit');
+  });
+});
+
+describe('terminal of a worker', () => {
+  const data = (seq: number, text: string): AgentEvent =>
+    ({ type: 'terminal.data', seq, at: '', payload: { id: A, data: text } }) as unknown as AgentEvent;
+  const reply = (type: string, payload: unknown): AgentEvent =>
+    ({ type, seq: 99, at: '', payload }) as unknown as AgentEvent;
+
+  /** Opens the stream and collects its JSON lines until `until` returns true. */
+  function open(path: string, until: (lines: unknown[]) => boolean): Promise<{ lines: unknown[]; status: number }> {
+    return new Promise((resolve, reject) => {
+      const lines: unknown[] = [];
+      const req = request(
+        {
+          host: '127.0.0.1',
+          port: server.port,
+          path,
+          headers: { host: `127.0.0.1:${server.port}`, authorization: `Bearer ${server.token}` },
+        },
+        (res) => {
+          if (res.statusCode !== 200) return resolve({ lines, status: res.statusCode ?? 0 });
+          let buf = '';
+          res.on('data', (c: Buffer) => {
+            buf += c.toString('utf8');
+            for (const part of buf.split('\n\n').slice(0, -1))
+              if (part.startsWith('data: ')) lines.push(JSON.parse(part.slice(6)));
+            buf = buf.slice(buf.lastIndexOf('\n\n') + 2);
+            if (until(lines)) {
+              req.destroy();
+              resolve({ lines, status: 200 });
+            }
+          });
+        },
+      );
+      req.on('error', (e) => (until(lines) ? resolve({ lines, status: 200 }) : reject(e)));
+      req.end();
+    });
+  }
+
+  it('sends what the terminal showed, then only newer output, and ends when the worker goes', async () => {
+    const done = open(`/v1/agents/${A}/stream`, (l) => l.length >= 3);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(attachedNow).toBe(1);
+    emit(data(5, 'already in the replay'));
+    emit(data(6, 'new line\r\n'));
+    emit({ ...data(7, 'other'), payload: { id: B, data: 'not this worker' } } as AgentEvent);
+    emit(reply('agent.removed', { id: A, reason: 'killed' }));
+    const { lines } = await done;
+    expect(lines).toEqual([{ d: 'old screen' }, { d: 'new line\r\n' }, { end: 'closed' }]);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(attachedNow).toBe(0);
+    expect(listeners.size).toBe(0);
+  });
+
+  it('detaches when the client goes away', async () => {
+    await open(`/v1/agents/${A}/stream`, (l) => l.length >= 1);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(attachedNow).toBe(0);
+    expect(listeners.size).toBe(0);
+  });
+
+  it('writes keystrokes and sizes to that worker only', async () => {
+    expect((await call('POST', `/v1/agents/${A}/input`, { body: { data: 'y\r' } })).status).toBe(200);
+    expect((await call('POST', `/v1/agents/${A}/resize`, { body: { cols: 100, rows: 30 } })).status).toBe(200);
+    expect(typed).toEqual([{ id: A, data: 'y\r' }]);
+    expect(resized).toEqual([{ id: A, cols: 100, rows: 30 }]);
+  });
+
+  it('is not held back by the 30-a-minute limit that guards add and send', async () => {
+    for (let i = 0; i < RATE_LIMIT + 5; i++)
+      expect((await call('POST', `/v1/agents/${A}/input`, { body: { data: 'a' } })).status).toBe(200);
+  });
+
+  it('refuses bad input, stopped or unknown workers, a wrong method and a missing token', async () => {
+    expect((await call('POST', `/v1/agents/${A}/input`, { body: { data: '' } })).status).toBe(400);
+    expect((await call('POST', `/v1/agents/${A}/input`, { body: { data: 'x', extra: 1 } })).status).toBe(400);
+    expect((await call('POST', `/v1/agents/${A}/resize`, { body: { cols: 5, rows: 30 } })).status).toBe(400);
+    expect((await call('POST', `/v1/agents/${B}/input`, { body: { data: 'x' } })).status).toBe(409);
+    expect(
+      (await call('POST', `/v1/agents/${'0'.repeat(8)}-1111-4222-8333-444455556666/input`, { body: { data: 'x' } }))
+        .status,
+    ).toBe(404);
+    expect((await call('GET', `/v1/agents/${A}/input`)).status).toBe(405);
+    expect((await call('POST', `/v1/agents/${A}/input`, { body: { data: 'x' }, token: null })).status).toBe(401);
+    expect(typed).toEqual([]);
   });
 });

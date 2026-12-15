@@ -1,0 +1,124 @@
+import type { ServerResponse } from 'node:http';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { main } from '../src/cli.js';
+import { DETACH, RESTORE, attach, workerForFolder } from '../src/attach.js';
+import type { Tty } from '../src/types.js';
+import { json, makeRig, worker, type Rig } from './helpers.js';
+
+const A = '3f6c1a52-8d0e-4b7a-9c11-0a1b2c3d4e51';
+let rig: Rig;
+let stream: ServerResponse | null;
+let agents: ReturnType<typeof worker>[];
+
+beforeEach(async () => {
+  rig = await makeRig();
+  stream = null;
+  agents = [worker(A, 'api', 'idle', '/work/api')];
+  rig.setHandler((req, _body, res) => {
+    if (req.url === '/v1/agents' && req.method === 'GET') return json(res, 200, { agents });
+    if (req.url === '/v1/agents' && req.method === 'POST')
+      return json(res, 200, {
+        agent: worker('b'.repeat(8) + '-1111-4222-8333-444455556666', 'new', 'starting', '/work/new'),
+      });
+    if (req.url === `/v1/agents/${A}/stream`) {
+      res.writeHead(200, { 'content-type': 'text/event-stream' });
+      res.write('data: {"d":"claude> "}\n\n');
+      stream = res;
+      return;
+    }
+    return json(res, 200, {});
+  });
+  await rig.writeControl();
+});
+afterEach(async () => {
+  stream?.end();
+  await rig.close();
+});
+
+const fakeTty = () => {
+  const written: string[] = [];
+  const raw: boolean[] = [];
+  let key: (d: string) => void = () => undefined;
+  let resize: () => void = () => undefined;
+  let stopped = false;
+  const tty: Tty = {
+    columns: () => 100,
+    rows: () => 30,
+    write: (s) => void written.push(s),
+    onKey: (cb) => (key = cb),
+    onResize: (cb) => (resize = cb),
+    setRaw: (on) => void raw.push(on),
+    stop: () => (stopped = true),
+  };
+  return { tty, written, raw, key: (d: string) => key(d), resize: () => resize(), stopped: () => stopped };
+};
+const posts = () =>
+  rig.calls.filter((c) => c.method === 'POST').map((c) => [c.url.replace(A, 'A'), JSON.parse(c.body || '{}')]);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+describe('attach', () => {
+  it('shows the worker terminal, sends keys in order, and Ctrl+] gives the terminal back', async () => {
+    const t = fakeTty();
+    const done = attach(rig.env, t.tty, agents[0]!);
+    await wait(100);
+    expect(t.written.join('')).toContain('claude> ');
+    expect(t.raw).toEqual([true]);
+    t.key('hel');
+    t.key('lo\r');
+    await wait(60);
+    t.resize();
+    await wait(30);
+    t.key(`y${DETACH}ignored`);
+    await done;
+    const sent = posts();
+    expect(sent.filter(([u]) => u === '/v1/agents/A/input').map(([, b]) => (b as { data: string }).data)).toEqual([
+      'hello\r',
+      'y',
+    ]);
+    expect(sent.filter(([u]) => u === '/v1/agents/A/resize').length).toBeGreaterThanOrEqual(3);
+    expect(t.raw).toEqual([true, false]);
+    expect(t.stopped()).toBe(true);
+    expect(t.written.at(-1)).toBe(RESTORE);
+  });
+
+  it('ends when the worker ends', async () => {
+    const t = fakeTty();
+    const done = attach(rig.env, t.tty, agents[0]!);
+    await wait(100);
+    stream!.write('data: {"d":"bye\\r\\n"}\n\ndata: {"end":"closed"}\n\n');
+    await done;
+    expect(t.written.join('')).toContain('bye');
+    expect(t.written.at(-1)).toBe(RESTORE);
+  });
+
+  it('says to update the app when it has no terminal route', async () => {
+    rig.setHandler((_r, _b, res) => json(res, 404, { error: { code: 'not_found', message: 'no such route' } }));
+    await expect(attach(rig.env, fakeTty().tty, agents[0]!)).rejects.toThrow(/too old/);
+  });
+});
+
+describe('workerForFolder', () => {
+  it('reuses the running worker of the folder, and starts one when there is none', async () => {
+    const real = { ...rig.env, realpath: (p: string) => p };
+    expect((await workerForFolder(real, '/work/api')).id).toBe(A);
+    expect(posts()).toEqual([]);
+    agents = [worker(A, 'api', 'exited', '/work/api')]; // a stopped one does not count
+    expect((await workerForFolder(real, '/work/api')).name).toBe('new');
+    expect(posts()).toEqual([['/v1/agents', { projectPath: '/work/api', name: 'api' }]]);
+  });
+
+  it('resolves links before comparing', async () => {
+    const env = { ...rig.env, realpath: () => '/work/api' };
+    expect((await workerForFolder(env, '/home/me/link-to-api')).id).toBe(A);
+  });
+});
+
+describe('teamhouse command line', () => {
+  it('prints the help without a terminal, and refuses attach and chat there', async () => {
+    expect(await main([], rig.env, '0.3.0')).toBe(2);
+    expect(rig.out.join('\n')).toContain("this folder's worker");
+    expect(await main(['attach'], rig.env, '0.3.0')).toBe(2);
+    expect(await main(['chat'], rig.env, '0.3.0')).toBe(2);
+    expect(rig.err.join('\n')).toContain('needs a terminal');
+  });
+});
