@@ -122,6 +122,8 @@ Buyruqlar ilova ishlab turganda ishlaydi.
 
 Loyiha papkasida argumentsiz `teamhouse` yozsangiz, `claude` kabi ishlaydi: shu papkaning ishchisi ochiladi (yo'q bo'lsa yangisi boshlanadi) va uning terminali sizning terminalingizda chiqadi. Yozasiz, javob olasiz, ruxsat va "ishonasizmi" savollariga ham shu yerda javob berasiz. **Ilova oynasi ochilmaydi** (ilova yopiq bo'lsa, fonda ishga tushadi). `Ctrl+]` chiqadi; ilovani siz emas, terminal ishga tushirgan bo'lsa, u ham to'xtaydi va ishchi keyingi safar davom etadi. `Ctrl+C` Claude'ga boradi. Oyna kerak bo'lsa `teamhouse open`.
 
+Claude'ning boshlang'ich oynasida (qisqichbaqa, "Claude Code", versiya) TeamHouse logosi, "TeamHouse Code" va TeamHouse versiyasi ko'rinadi. Bu faqat ekrandagi ko'rinish: ishchi haqiqiy Claude Code, hech narsa o'zgarmaydi. Claude'ning o'z oynasini ko'rish uchun `TEAMHOUSE_NO_BRAND=1 teamhouse`.
+
 Ruxsat so'rovlari: terminal ulangan ishchida so'rov ilovada ushlab turilmaydi, Claude uni o'z terminalida ko'rsatadi (xuddi `claude` ni qo'lda ishga tushirgandek). Terminal ulanmagan ishchilarda avvalgidek ilova oynasida tasdiqlanadi. Buning uchun CLI `0.3.0` va ilovaning shu o'zgarishli versiyasi kerak.
 
 ```bash

@@ -2,6 +2,7 @@
 // the app, keys go back. Ctrl+] leaves. A permission question appears here, in Claude's own prompt.
 import { basename, resolve } from 'node:path';
 import { bannerLines } from './banner.js';
+import { rewriterFor } from './rewrite.js';
 import { api, openStream } from './client.js';
 import { ensureApp, leave } from './shell.js';
 import { CliError, EXIT } from './errors.js';
@@ -14,6 +15,7 @@ export const DETACH = '\x1d';
 export const RESTORE =
   '\x1b[0m\x1b[?25h\x1b[?2004l\x1b[?1004l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1049l\x1b[<u';
 const FLUSH_MS = 8;
+const HOLD_MS = 25;
 
 const norm = (p: string, platform: NodeJS.Platform): string => {
   const s = p.replace(/[\\/]+$/, '');
@@ -50,7 +52,9 @@ export interface Target {
 }
 
 /** Streams the worker's terminal to the screen and the keys to the worker until Ctrl+], or the worker ends. */
-export async function attach(e: Env, tty: Tty, worker: Worker): Promise<void> {
+/** `version`: TeamHouse's own, for the welcome box of the tool that is swapped for ours. */
+export async function attach(e: Env, tty: Tty, worker: Worker, version = ''): Promise<void> {
+  const brand = rewriterFor(worker.provider ?? 'claude', version, e.env);
   const ctl = new AbortController();
   const res = await openStream(e, `/v1/agents/${worker.id}/stream`, ctl.signal);
   const post = (path: string, body: unknown): Promise<unknown> =>
@@ -85,6 +89,13 @@ export async function attach(e: Env, tty: Tty, worker: Worker): Promise<void> {
   // A new size makes Claude draw its screen again, which also tidies a replay that began in the middle of a drawing.
   void post('resize', { cols: tty.columns(), rows: Math.max(2, tty.rows() - 1) }).then(size);
 
+  // A piece of a drawing that was cut in two waits a few milliseconds for its other half.
+  let held: ReturnType<typeof setTimeout> | undefined;
+  const show = (data: string): void => {
+    clearTimeout(held);
+    tty.write(brand ? brand.push(data) : data);
+    if (brand?.waiting) held = setTimeout(() => tty.write(brand.flush()), HOLD_MS);
+  };
   const read = async (): Promise<void> => {
     const reader = res.body?.getReader();
     if (!reader) return;
@@ -99,7 +110,7 @@ export async function attach(e: Env, tty: Tty, worker: Worker): Promise<void> {
         buf = buf.slice(i + 2);
         if (!part.startsWith('data: ')) continue;
         const msg = JSON.parse(part.slice(6)) as { d?: string; end?: string };
-        if (typeof msg.d === 'string') tty.write(msg.d);
+        if (typeof msg.d === 'string') show(msg.d);
         if (msg.end) return;
       }
     }
@@ -108,6 +119,8 @@ export async function attach(e: Env, tty: Tty, worker: Worker): Promise<void> {
     await Promise.race([read().catch(() => undefined), finished]);
   } finally {
     clearTimeout(timer);
+    clearTimeout(held);
+    if (brand) tty.write(brand.flush());
     flush();
     await chain; // the last keys reach the worker before we let go
     ctl.abort();
@@ -139,7 +152,7 @@ export async function runAttach(e: Env, tty: Tty, target: Target = {}): Promise<
     }))
       e.out(l);
     e.out('');
-    await attach(e, tty, worker);
+    await attach(e, tty, worker, target.version);
     e.out('');
     return EXIT.ok;
   } finally {
