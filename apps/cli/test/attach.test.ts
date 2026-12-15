@@ -151,7 +151,7 @@ describe('one folder, several AI tools', () => {
 
   it('adds a worker of a chosen tool', async () => {
     expect(await main(['add', '/tmp/x', '--provider', 'codex'], rig.env, '0.3.0')).toBe(0);
-    // the CLI resolves the folder against the current one, which is `C:\tmp\x` on Windows
-    expect(posts().at(-1)).toEqual(['/v1/agents', { projectPath: resolve('/tmp/x'), provider: 'codex' }]);
+    // the CLI resolves the folder against its own current folder (on Windows that decides the drive)
+    expect(posts().at(-1)).toEqual(['/v1/agents', { projectPath: resolve(rig.env.cwd, '/tmp/x'), provider: 'codex' }]);
   });
 });
