@@ -86,7 +86,7 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 | R | Nom: Olam → AgentLounge (paketlar, `productName`, userData, baza, jurnal, localStorage va `OLAM_*` ko'chirish) | Alohida agent | Tayyor (#46; `docs/reports/rename.md`) |
 | R2 | Nom: AgentLounge → TeamHouse (paketlar, `productName`, `teamhouse` CLI, `TEAMHOUSE_*`, profil nusxalash) | Runtime + UI | Tayyor (#82; `docs/reports/rename-teamhouse.md`, `docs/adr/0012-name-teamhouse.md`) |
 | B | Haqiqiy sinov: yangi AppImage, papka tanlash, ruxsat, qaytarish, qayta ochish, ranglar | Egasi | T va R dan keyin |
-| E1 | Teg, npm va release | Egasi, Release tekshiradi | `v0.4.0` tegi (`main` @ `a2aea0c`) qo'yilgan; npm'da `teamhouse@0.4.0` chiqqan; GitHub'da `v0.4.0` qoralama release (**hali publish qilinmagan**, egasi qiladi). B sinovi o'tkazilmagan |
+| E1 | Teg, npm va release | Egasi, Release tekshiradi | `v0.4.0` tegi (`main` @ `a2aea0c`) qo'yilgan; npm'da `teamhouse@0.4.0` chiqqan; GitHub release `v0.4.0` publish qilingan (2026-12-15). B sinovi o'tkazilmagan |
 | F | Yuk sinovi: 3 ishchi, RSS, tsikl va 40 xabar limiti | Runtime, egasi ruxsati bilan | Boshlanmagan |
 | E2 | Litsenziyali art to'plami | UI, egasi to'plamni tanlaydi | Egasi qarori kutilmoqda |
 | E3 | Windows va macOS build (imzosiz) | Release | Windows o'rnatuvchisi CI'da yig'iladi (#97), haqiqiy kompyuterda sinalmagan. macOS ilova paketi boshlanmagan; CLI binarlari uch platformada (#84) |
@@ -125,7 +125,6 @@ GitHub CI (#99 va #100): typecheck & test, e2e, eslint/prettier/knip, gitleaks, 
 - Production CSP: `style-src 'self' 'unsafe-inline'`, xterm ranglari uchun (#29). Bu `docs/roadmap/next/02-ui.md` 5-banddagi "Production CSP o'zgarmasin" qoidasini almashtiradi. `docs/CONTRACT.md` §5 dagi "qat'iy CSP" so'zi o'zgartirilmagan; unga istisno yozish egasiga qoldi.
 
 **Hali javobsiz:**
-- `v0.4.0` qoralama release'ni e'lon qilish (Publish release): shundan keyin sayt yuklash tugmalari ishlaydi.
 - Terminal ulangan ishchida ruxsat so'rovini terminalning o'zida javoblash (#102): kod tayyor, egasi qabul qilishi kerak.
 - Art to'plami (E2): MetroCity litsenziyasi yoki boshqa to'plam.
 - "Suv ostidagi stansiya" mavzusi (`docs/roadmap/next/00-umumiy.md`).
