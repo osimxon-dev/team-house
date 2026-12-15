@@ -447,6 +447,15 @@ describe('terminal of a worker', () => {
   });
 });
 
+describe('add with an AI tool', () => {
+  it('passes a known provider on, and refuses an unknown one', async () => {
+    expect((await call('POST', '/v1/agents', { body: { projectPath: '/work/a', provider: 'agy' } })).status).toBe(200);
+    expect(spawned).toEqual([{ projectPath: '/work/a', provider: 'agy' }]);
+    expect((await call('POST', '/v1/agents', { body: { projectPath: '/work/a', provider: 'bash' } })).status).toBe(400);
+    expect(spawned).toHaveLength(1);
+  });
+});
+
 describe('worker summary', () => {
   it('tells the provider (Claude when none) and what the worker is doing, for `teamhouse office`', async () => {
     agents = [
