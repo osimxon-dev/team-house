@@ -1,13 +1,16 @@
 import { parseArgs } from 'node:util';
 import { add, list, open, sendMessage, status } from './commands.js';
 import { CliError, EXIT } from './errors.js';
+import { runAttach } from './attach.js';
 import { runShell } from './shell.js';
 import type { Env } from './types.js';
 
 export const HELP = `teamhouse: control the TeamHouse desktop app from a terminal
 
 Usage:
-  teamhouse                                  interactive: team chat and workers here, no window
+  teamhouse                                  this folder's worker in your terminal, like claude (Ctrl+] leaves)
+  teamhouse attach [worker]                  the terminal of a worker
+  teamhouse chat                             team chat in your terminal
   teamhouse list [--json]                    workers and their status
   teamhouse add <folder> [--name <name>]     start a worker in a folder
   teamhouse send <worker> "<text>"           message a worker (id, id prefix or name)
@@ -21,8 +24,8 @@ Exit codes: 0 ok, 1 error, 2 bad arguments, 3 app not running, 4 worker not foun
 export async function main(argv: string[], e: Env, version: string): Promise<number> {
   try {
     const [cmd, ...rest] = argv;
-    // In a terminal, no arguments opens the shell; in a script or a pipe it still prints the help.
-    if (cmd === undefined && e.terminal) return await runShell(e, e.terminal(), version);
+    // In a terminal, no arguments opens this folder's worker (like `claude`); in a script or a pipe it prints the help.
+    if (cmd === undefined && e.tty) return await runAttach(e, e.tty());
     if (cmd === undefined || cmd === '--help' || cmd === '-h' || cmd === 'help') {
       e.out(HELP);
       return cmd === undefined ? EXIT.usage : EXIT.ok;
@@ -76,6 +79,16 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         noFlags('json', 'name');
         await sendMessage(e, positionals[0], positionals[1]);
         break;
+      case 'chat':
+        only(0, 'teamhouse chat');
+        noFlags('json', 'name');
+        if (!e.terminal) throw new CliError(EXIT.usage, 'teamhouse chat needs a terminal');
+        return await runShell(e, e.terminal(), version);
+      case 'attach':
+        only(1, 'teamhouse attach [worker]');
+        noFlags('json', 'name');
+        if (!e.tty) throw new CliError(EXIT.usage, 'teamhouse attach needs a terminal');
+        return await runAttach(e, e.tty(), positionals[0]);
       case 'status':
         only(0, 'teamhouse status [--json]');
         noFlags('name');

@@ -143,7 +143,7 @@ export class Shell {
 }
 
 /** Starts the app, hidden, when it is not running and waits until it answers. True when this call started it. */
-async function ensureApp(e: Env, term: Terminal): Promise<boolean> {
+export async function ensureApp(e: Env, term: Pick<Terminal, 'print'>): Promise<boolean> {
   const answers = async (): Promise<boolean> => {
     try {
       readControlFile(e);
@@ -165,7 +165,7 @@ async function ensureApp(e: Env, term: Terminal): Promise<boolean> {
 }
 
 /** Stops the app this terminal started, unless its window has been opened since. */
-async function leave(e: Env, term: Terminal): Promise<void> {
+export async function leave(e: Env, term: Pick<Terminal, 'print'>): Promise<void> {
   try {
     const { quit } = await api<{ quit: boolean }>(e, 'POST', '/v1/quit', {});
     if (quit) term.print('TeamHouse stopped. Your workers come back next time.');

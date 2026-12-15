@@ -198,6 +198,8 @@ export class AgentManager {
   private team: TeamServer | null = null;
   private chat: TeamChat | null = null;
   private readonly pending = new Map<string, PendingPermission>();
+  /** Workers whose terminal a `teamhouse` CLI is attached to (how many). Their permission questions are answered there. */
+  private readonly attached = new Map<string, number>();
   private changes: ChangeTracker | null = null;
   private readonly lastUsageKey = new Map<string, string>();
   /** Latest token counts per live worker, and the account-wide limit windows merged from every status line. */
@@ -715,6 +717,24 @@ export class AgentManager {
     e.pty.write(data);
   }
 
+  /**
+   * A terminal CLI attached to this worker: Claude's own permission question appears in that terminal, so TeamHouse
+   * does not hold the request (and releases one already held). Returns the function that detaches.
+   */
+  attachTerminal(id: string): () => void {
+    this.get(id);
+    this.attached.set(id, (this.attached.get(id) ?? 0) + 1);
+    this.resolveFor(id, 'none', 'terminal');
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      const n = (this.attached.get(id) ?? 1) - 1;
+      if (n > 0) this.attached.set(id, n);
+      else this.attached.delete(id);
+    };
+  }
+
   resize(id: string, cols: number, rows: number): void {
     this.get(id).pty.resize(cols, rows);
   }
@@ -929,6 +949,7 @@ export class AgentManager {
    */
   private askPermission(entry: Live, payload: HookPayload): Promise<unknown> {
     const sessionId = entry.session.id;
+    if (this.attached.has(sessionId)) return Promise.resolve({}); // Claude asks in the attached terminal itself
     this.resolveFor(sessionId, 'none', 'terminal'); // a new request replaces a stale one of the same worker
     const requestId = randomUUID();
     const tool = typeof payload.tool_name === 'string' ? payload.tool_name : 'tool';

@@ -1,0 +1,117 @@
+// `teamhouse` in a folder: the worker's own terminal, the way `claude` looks when you run it by hand. Output streams from
+// the app, keys go back. Ctrl+] leaves. A permission question appears here, in Claude's own prompt.
+import { basename } from 'node:path';
+import { api, openStream } from './client.js';
+import { ensureApp, leave } from './shell.js';
+import { CliError, EXIT } from './errors.js';
+import { resolveWorker } from './resolve.js';
+import type { Env, Tty, Worker } from './types.js';
+
+/** Ctrl+]: not used by Claude, and the key `telnet` made familiar for "let me out". */
+export const DETACH = '\x1d';
+/** Gives the terminal back as it was: cursor, bracketed paste, focus reports, mouse, alternate screen, keyboard protocol. */
+export const RESTORE =
+  '\x1b[0m\x1b[?25h\x1b[?2004l\x1b[?1004l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1049l\x1b[<u';
+const FLUSH_MS = 8;
+
+const norm = (p: string, platform: NodeJS.Platform): string => {
+  const s = p.replace(/[\\/]+$/, '');
+  return platform === 'win32' ? s.toLowerCase().replaceAll('\\', '/') : s;
+};
+const alive = (w: Worker): boolean => w.status !== 'exited' && w.status !== 'error';
+
+/** The running worker of this folder, or a new one. */
+export async function workerForFolder(e: Env, folder: string): Promise<Worker> {
+  const real = e.realpath ? e.realpath(folder) : folder;
+  const { agents } = await api<{ agents: Worker[] }>(e, 'GET', '/v1/agents');
+  const found = agents.find((w) => alive(w) && norm(w.projectPath, e.platform) === norm(real, e.platform));
+  if (found) return found;
+  const { agent } = await api<{ agent: Worker }>(e, 'POST', '/v1/agents', { projectPath: real, name: basename(real) });
+  return agent;
+}
+
+/** Streams the worker's terminal to the screen and the keys to the worker until Ctrl+], or the worker ends. */
+export async function attach(e: Env, tty: Tty, worker: Worker): Promise<void> {
+  const ctl = new AbortController();
+  const res = await openStream(e, `/v1/agents/${worker.id}/stream`, ctl.signal);
+  const post = (path: string, body: unknown): Promise<unknown> =>
+    api(e, 'POST', `/v1/agents/${worker.id}/${path}`, body).catch(() => undefined);
+
+  let pending = '';
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let chain: Promise<unknown> = Promise.resolve();
+  const flush = (): void => {
+    timer = undefined;
+    if (!pending) return;
+    const data = pending;
+    pending = '';
+    chain = chain.then(() => post('input', { data })); // one request after the other keeps the keys in order
+  };
+  const size = (): Promise<unknown> => post('resize', { cols: tty.columns(), rows: tty.rows() });
+  let done: () => void = () => undefined;
+  const finished = new Promise<void>((r) => (done = r));
+
+  tty.setRaw(true);
+  tty.onKey((data) => {
+    const at = data.indexOf(DETACH);
+    pending += at < 0 ? data : data.slice(0, at);
+    if (at >= 0) {
+      flush();
+      ctl.abort();
+      return done();
+    }
+    timer ??= setTimeout(flush, FLUSH_MS);
+  });
+  tty.onResize(() => void size());
+  // A new size makes Claude draw its screen again, which also tidies a replay that began in the middle of a drawing.
+  void post('resize', { cols: tty.columns(), rows: Math.max(2, tty.rows() - 1) }).then(size);
+
+  const read = async (): Promise<void> => {
+    const reader = res.body?.getReader();
+    if (!reader) return;
+    const text = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (end) return;
+      buf += text.decode(value, { stream: true });
+      for (let i = buf.indexOf('\n\n'); i >= 0; i = buf.indexOf('\n\n')) {
+        const part = buf.slice(0, i);
+        buf = buf.slice(i + 2);
+        if (!part.startsWith('data: ')) continue;
+        const msg = JSON.parse(part.slice(6)) as { d?: string; end?: string };
+        if (typeof msg.d === 'string') tty.write(msg.d);
+        if (msg.end) return;
+      }
+    }
+  };
+  try {
+    await Promise.race([read().catch(() => undefined), finished]);
+  } finally {
+    clearTimeout(timer);
+    flush();
+    await chain; // the last keys reach the worker before we let go
+    ctl.abort();
+    tty.setRaw(false);
+    tty.stop();
+    tty.write(RESTORE);
+  }
+}
+
+/** `teamhouse` (this folder) and `teamhouse attach [worker]`. */
+export async function runAttach(e: Env, tty: Tty, who?: string): Promise<number> {
+  const out = { print: (l: string) => e.out(l) };
+  const started = await ensureApp(e, out);
+  try {
+    let worker: Worker;
+    if (who) worker = resolveWorker(who, (await api<{ agents: Worker[] }>(e, 'GET', '/v1/agents')).agents);
+    else worker = await workerForFolder(e, e.cwd);
+    if (!alive(worker)) throw new CliError(EXIT.refused, `${worker.name} is not running`);
+    e.out(`${worker.name}: Ctrl+] leaves. Ctrl+C goes to Claude.`);
+    await attach(e, tty, worker);
+    e.out('');
+    return EXIT.ok;
+  } finally {
+    if (started) await leave(e, out);
+  }
+}

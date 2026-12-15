@@ -3,7 +3,8 @@
 Terminal control for the [TeamHouse](https://github.com/osimxon-dev/team-house) desktop app. This package is only the control tool: install and start the app first.
 
 ```
-npx teamhouse                               # interactive, without the app window
+npx teamhouse                               # this folder's worker in your terminal, like claude
+npx teamhouse chat                          # the team chat
 npx teamhouse list
 npx teamhouse add ~/projects/api --name Dilnoza
 npx teamhouse send Dilnoza "run the tests"

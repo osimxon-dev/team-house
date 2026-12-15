@@ -202,3 +202,34 @@ describe('hooks -> status (basic wiring; real-claude proof is test:real)', () =>
     expect(manager.list()[0]!.activity).toBeUndefined();
   });
 });
+
+describe('a terminal attached with the teamhouse CLI', () => {
+  it("does not hold the worker's permission requests: Claude asks in that terminal itself", async () => {
+    const a = await manager.spawn({ projectPath: project });
+    await hook(a.id, 'SessionStart', { source: 'startup' });
+    const heldBefore = hook(a.id, 'PermissionRequest', { tool_name: 'Write' });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(manager.pendingPermissionEvents()).toHaveLength(1);
+    const detach = manager.attachTerminal(a.id);
+    expect(await heldBefore).toEqual({}); // the one already held is let go
+    expect(manager.pendingPermissionEvents()).toHaveLength(0);
+    expect(await hook(a.id, 'PermissionRequest', { tool_name: 'Bash' })).toEqual({}); // answered at once, nothing held
+    expect(manager.pendingPermissionEvents()).toHaveLength(0);
+    detach();
+    detach(); // twice is the same as once
+    const heldAfter = hook(a.id, 'PermissionRequest', { tool_name: 'Edit' });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(manager.pendingPermissionEvents()).toHaveLength(1); // the app asks again once nobody is attached
+    manager.answerPermission((manager.pendingPermissionEvents()[0]!.payload as { requestId: string }).requestId, false);
+    await heldAfter;
+  });
+  it('keeps holding while another terminal is still attached', async () => {
+    const a = await manager.spawn({ projectPath: project });
+    const one = manager.attachTerminal(a.id);
+    const two = manager.attachTerminal(a.id);
+    one();
+    await hook(a.id, 'PermissionRequest', { tool_name: 'Bash' });
+    expect(manager.pendingPermissionEvents()).toHaveLength(0);
+    two();
+  });
+});
