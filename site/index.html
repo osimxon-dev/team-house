@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"
+    />
+    <title>TeamHouse: yuklab olish</title>
+    <meta name="description" content="TeamHouse: AI kod agentlari bitta piksel ofisda. Linux va Windows uchun bepul." />
+    <meta name="theme-color" content="#15110d" />
+    <link rel="icon" href="img/icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="wrap top">
+      <span class="brand"><img src="img/icon.png" alt="" width="28" height="28" />TeamHouse</span>
+      <div class="langs" role="group" aria-label="Til / Language / Язык">
+        <button type="button" data-lang="uz">O‘z</button>
+        <button type="button" data-lang="en">En</button>
+        <button type="button" data-lang="ru">Ру</button>
+      </div>
+    </header>
+
+    <main class="wrap hero">
+      <div class="pitch">
+        <h1 data-t="title">Kod agentlaringiz bitta ofisda</h1>
+        <p class="lead" data-t="lead">
+          Har bir ishchi sizning papkangizda ishlaydigan haqiqiy Claude Code sessiyasi. Codex, Gemini va Antigravity ham
+          qo‘shiladi, oddiy terminal sifatida.
+        </p>
+        <div class="get">
+          <a class="button primary" id="get-windows" hidden></a>
+          <a class="button" id="get-linux" hidden></a>
+        </div>
+        <p class="state" id="state" role="status" data-t="checking">Relizlar tekshirilmoqda…</p>
+        <p class="needs" data-t="needs">
+          Kerak: o‘rnatilgan va kirilgan Claude Code. Ilova bepul, kodi ochiq (MIT) va kompyuteringizda ishlaydi.
+        </p>
+        <div class="cli">
+          <span data-t="cli">Terminal buyrug‘i (ixtiyoriy):</span>
+          <code>npm install -g teamhouse</code>
+        </div>
+      </div>
+      <img
+        class="shot"
+        src="img/office.png"
+        width="1280"
+        height="800"
+        alt="TeamHouse ilovasidagi ofis: ishchilar stollarida kod yozmoqda"
+        data-t-alt="shot"
+      />
+    </main>
+
+    <footer class="wrap bottom">
+      <a href="https://github.com/osimxon-dev/team-house">GitHub</a>
+      <a href="https://github.com/osimxon-dev/team-house/releases" data-t="releases">Barcha relizlar</a>
+      <span data-t="alpha">Alfa versiya. Windows o‘rnatuvchisi imzolanmagan.</span>
+    </footer>
+    <script src="app.js" defer></script>
+  </body>
+</html>

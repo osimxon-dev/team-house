@@ -35,6 +35,11 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
   },
   {
+    // The download page (GitHub Pages): a plain browser script, no build step.
+    files: ['site/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser } },
+  },
+  {
     // CommonJS files (the team MCP server is started by `claude` as a plain node script) load modules with require().
     files: ['**/*.cjs'],
     languageOptions: { sourceType: 'commonjs' },
