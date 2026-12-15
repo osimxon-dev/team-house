@@ -36,6 +36,7 @@ describe('banner', () => {
       const widths = rows.map((r) => r.replace(/\x1b\[[0-9;]*m/g, '').length);
       expect(new Set(widths)).toEqual(new Set([12]));
     }
+    // eslint-disable-next-line no-control-regex
     expect(logoRows(true).join('')).not.toMatch(/48;2;[0-9;]+m▀(?!\x1b\[0m)/);
   });
 });
