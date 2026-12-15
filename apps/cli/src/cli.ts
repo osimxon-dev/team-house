@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { add, list, open, sendMessage, status } from './commands.js';
 import { CliError, EXIT } from './errors.js';
 import { runAttach } from './attach.js';
+import { PROVIDERS } from './brand.js';
 import { office, officeLive } from './office.js';
 import { runShell } from './shell.js';
 import type { Env } from './types.js';
@@ -10,11 +11,12 @@ export const HELP = `teamhouse: control the TeamHouse desktop app from a termina
 
 Usage:
   teamhouse                                  this folder's worker in your terminal, like claude (Ctrl+] leaves)
+  teamhouse claude|agy|codex|gemini [folder] that AI tool as a worker of the folder
   teamhouse attach [worker]                  the terminal of a worker
   teamhouse chat                             team chat in your terminal
   teamhouse office [--once] [--json]         who works on what, with which AI tool (live)
   teamhouse list [--json]                    workers and their status
-  teamhouse add <folder> [--name <name>]     start a worker in a folder
+  teamhouse add <folder> [--name <n>] [--provider <claude|codex|gemini|agy>]  start a worker
   teamhouse send <worker> "<text>"           message a worker (id, id prefix or name)
   teamhouse status [--json]                  app version, worker counts, pending permissions
   teamhouse open                             open the app window
@@ -45,6 +47,7 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         options: {
           json: { type: 'boolean' },
           once: { type: 'boolean' },
+          provider: { type: 'string' },
           name: { type: 'string' },
           help: { type: 'boolean', short: 'h' },
         },
@@ -67,6 +70,14 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         if ((b === 'json' && values.json) || (b === 'name' && values.name !== undefined))
           throw new CliError(EXIT.usage, `--${b} does not apply to "${cmd}"`);
     };
+    if (values.provider !== undefined && cmd !== 'add')
+      throw new CliError(EXIT.usage, `--provider does not apply to "${cmd}"`);
+    if ((PROVIDERS as readonly string[]).includes(cmd)) {
+      only(1, `teamhouse ${cmd} [folder]`);
+      noFlags('json', 'name');
+      if (!e.tty) throw new CliError(EXIT.usage, `teamhouse ${cmd} needs a terminal`);
+      return await runAttach(e, e.tty(), { provider: cmd, ...(positionals[0] ? { folder: positionals[0] } : {}) });
+    }
     switch (cmd) {
       case 'list':
         only(0, 'teamhouse list [--json]');
@@ -76,7 +87,7 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
       case 'add':
         only(1, 'teamhouse add <folder> [--name <name>]');
         noFlags('json');
-        await add(e, positionals[0], o);
+        await add(e, positionals[0], { ...o, ...(values.provider !== undefined ? { provider: values.provider } : {}) });
         break;
       case 'send':
         only(2, 'teamhouse send <worker> "<text>"');
@@ -92,7 +103,7 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         only(1, 'teamhouse attach [worker]');
         noFlags('json', 'name');
         if (!e.tty) throw new CliError(EXIT.usage, 'teamhouse attach needs a terminal');
-        return await runAttach(e, e.tty(), positionals[0]);
+        return await runAttach(e, e.tty(), { ...(positionals[0] ? { who: positionals[0] } : {}) });
       case 'office': {
         only(0, 'teamhouse office [--once] [--json]');
         noFlags('name');

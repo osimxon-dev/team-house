@@ -127,6 +127,9 @@ Ruxsat so'rovlari: terminal ulangan ishchida so'rov ilovada ushlab turilmaydi, C
 ```bash
 teamhouse                            # shu papkaning ishchisi, terminalda
 teamhouse attach api                 # boshqa ishchining terminali
+teamhouse agy                        # shu papkada Antigravity (yoki: claude, codex, gemini)
+teamhouse gemini ~/projects/api      # boshqa papkada
+teamhouse add ~/projects/api --provider codex   # ishchini fonda boshlash
 teamhouse chat                       # guruh chati terminalda
 teamhouse office                     # kim nima qilyapti va qaysi AI bilan (jonli; chiqish: q)
 teamhouse list                       # ishchilar va holati
