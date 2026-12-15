@@ -1,6 +1,6 @@
 # Holat (STATUS)
 
-Yagona holat fayli. Sana: 2026-12-15, asos: `main` @ `d99872e` (#101 gacha). Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
+Yagona holat fayli. Sana: 2026-12-15, asos: `main` @ `1059da4` (#111 gacha). Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
 Bosqich kodlari (T, C3, C4, D2, C7, R, B, E1, K, F, E2, E3) egasining rejasidan olingan. Har birining ma'nosi pastdagi "Qolgan bosqichlar" jadvalida.
 
 ## Bosqichlar (PR #1–#36)
@@ -72,10 +72,10 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 | **E3** Windows x64 o'rnatuvchisi: CI'da yig'iladi, o'rnatiladi, ilova ochiladi va `teamhouse status` ga javob beradi | Tayyor CI'da; **haqiqiy Windows kompyuterida va haqiqiy `claude` bilan sinalmagan** | #97 | `windows-build.md` |
 | `teamhouse` interaktiv terminal (guruh chati), ilova API'sida `/v1/chat` | Tayyor (haqiqiy ishchisiz) | #98 | `cli-shell.md` |
 | `teamhouse` oynasiz: ilova `--background` bilan ishga tushadi, `/quit` da to'xtaydi | Tayyor (haqiqiy ishchisiz) | #99 | `cli-background.md` |
-| Yuklab olish sahifasi (`site/`, GitHub Pages) | Kodda tayyor; **Pages hali yoqilmagan** (egasi: Settings → Pages → GitHub Actions) | #100 | `download-page.md` |
+| Yuklab olish sahifasi (`site/`, GitHub Pages) | Tayyor, Pages yoqilgan, sayt ishlayapti (`osimxon-dev.github.io/team-house/`); yuklash tugmalari v0.4.0 publish bo'lgach ishlaydi | #100 | `download-page.md` |
 | Terminal toza ochiladi, tarix `/history` bilan | Tayyor | #101 | `cli-clean-start.md` |
 
-**Ochiq PR:** #102 `teamhouse` papkada `claude` kabi ishchi terminaliga ulanadi (`Ctrl+]` chiqadi); ulangan ishchida ruxsat so'rovi ilovada ushlab turilmaydi (xavfsizlik qarori, `cli-attach.md`). Soxta `claude` bilan sinalgan, haqiqiy `claude` bilan yo'q.
+**PR #102–#111 birlashtirilgan:** `teamhouse` papkada `claude` kabi ishchi terminaliga ulanadi (`Ctrl+]` chiqadi; ulangan ishchida ruxsat so'rovi ilovada ushlab turilmaydi, xavfsizlik qarori, `cli-attach.md`); `teamhouse office`, `teamhouse claude|agy|codex|gemini [papka]`, TeamHouse banneri, Claude kirish oynasi "TeamHouse Code" (`apps/cli/src/rewrite.ts`), README uch bo'limga bo'lindi (#109). Soxta `claude` bilan sinalgan, haqiqiy `claude` bilan yo'q.
 
 ## Qolgan bosqichlar (egasining rejasi bo'yicha, tartib bilan)
 | Kod | Mazmuni | Kim | Holat |
@@ -86,11 +86,11 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 | R | Nom: Olam → AgentLounge (paketlar, `productName`, userData, baza, jurnal, localStorage va `OLAM_*` ko'chirish) | Alohida agent | Tayyor (#46; `docs/reports/rename.md`) |
 | R2 | Nom: AgentLounge → TeamHouse (paketlar, `productName`, `teamhouse` CLI, `TEAMHOUSE_*`, profil nusxalash) | Runtime + UI | Tayyor (#82; `docs/reports/rename-teamhouse.md`, `docs/adr/0012-name-teamhouse.md`) |
 | B | Haqiqiy sinov: yangi AppImage, papka tanlash, ruxsat, qaytarish, qayta ochish, ranglar | Egasi | T va R dan keyin |
-| E1 | Teg va qoralama release | Egasi, Release tekshiradi | `v0.2.0` tegi qo'yilgan va qoralama release tayyor (2026-12-14); **e'lon qilinmagan**. npm'da `teamhouse@0.2.0` chiqqan. B sinovi o'tkazilmagan |
+| E1 | Teg, npm va release | Egasi, Release tekshiradi | `v0.4.0` tegi (`main` @ `a2aea0c`) qo'yilgan; npm'da `teamhouse@0.4.0` chiqqan; GitHub'da `v0.4.0` qoralama release (**hali publish qilinmagan**, egasi qiladi). B sinovi o'tkazilmagan |
 | F | Yuk sinovi: 3 ishchi, RSS, tsikl va 40 xabar limiti | Runtime, egasi ruxsati bilan | Boshlanmagan |
 | E2 | Litsenziyali art to'plami | UI, egasi to'plamni tanlaydi | Egasi qarori kutilmoqda |
 | E3 | Windows va macOS build (imzosiz) | Release | Windows o'rnatuvchisi CI'da yig'iladi (#97), haqiqiy kompyuterda sinalmagan. macOS ilova paketi boshlanmagan; CLI binarlari uch platformada (#84) |
-| G | Keyinroq: CLI (`npx teamhouse`), ofis muharriri kodi, ovoz V1–V4 | — | CLI tayyor (#76, #84, #98–#101, #102 ochiq), ovoz PTT tayyor (#83); ofis muharriri boshlanmagan |
+| G | Keyinroq: CLI (`npx teamhouse`), ofis muharriri kodi, ovoz V1–V4 | — | CLI tayyor (#76, #84, #98–#102, #111), ovoz PTT tayyor (#83); ofis muharriri boshlanmagan |
 
 **Hisobotlardagi ochiq texnik bandlar:**
 - Haqiqiy `claude` / Electron sinovlari (egasi ruxsati bilan): A4 yuk (`runtime-next.md`), UI orqali real chat/reja, ruxsat rad/timeout (`ui-next.md`), native papka dialogi (`quickfix.md` T2), C7 da haqiqiy `resets_at` (`limits.md`).
@@ -125,8 +125,7 @@ GitHub CI (#99 va #100): typecheck & test, e2e, eslint/prettier/knip, gitleaks, 
 - Production CSP: `style-src 'self' 'unsafe-inline'`, xterm ranglari uchun (#29). Bu `docs/roadmap/next/02-ui.md` 5-banddagi "Production CSP o'zgarmasin" qoidasini almashtiradi. `docs/CONTRACT.md` §5 dagi "qat'iy CSP" so'zi o'zgartirilmagan; unga istisno yozish egasiga qoldi.
 
 **Hali javobsiz:**
-- `v0.2.0` qoralama release'ni e'lon qilish (Publish release): B sinovidan keyin, ayniqsa Windows paketini haqiqiy kompyuterda.
-- GitHub Pages'ni yoqish (Settings → Pages → Source: GitHub Actions): yuklab olish sahifasi uchun (#100).
+- `v0.4.0` qoralama release'ni e'lon qilish (Publish release): shundan keyin sayt yuklash tugmalari ishlaydi.
 - Terminal ulangan ishchida ruxsat so'rovini terminalning o'zida javoblash (#102): kod tayyor, egasi qabul qilishi kerak.
 - Art to'plami (E2): MetroCity litsenziyasi yoki boshqa to'plam.
 - "Suv ostidagi stansiya" mavzusi (`docs/roadmap/next/00-umumiy.md`).
