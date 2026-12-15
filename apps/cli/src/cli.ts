@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { add, list, open, sendMessage, status } from './commands.js';
 import { CliError, EXIT } from './errors.js';
 import { runAttach } from './attach.js';
+import { office, officeLive } from './office.js';
 import { runShell } from './shell.js';
 import type { Env } from './types.js';
 
@@ -11,6 +12,7 @@ Usage:
   teamhouse                                  this folder's worker in your terminal, like claude (Ctrl+] leaves)
   teamhouse attach [worker]                  the terminal of a worker
   teamhouse chat                             team chat in your terminal
+  teamhouse office [--once] [--json]         who works on what, with which AI tool (live)
   teamhouse list [--json]                    workers and their status
   teamhouse add <folder> [--name <name>]     start a worker in a folder
   teamhouse send <worker> "<text>"           message a worker (id, id prefix or name)
@@ -42,6 +44,7 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         strict: true,
         options: {
           json: { type: 'boolean' },
+          once: { type: 'boolean' },
           name: { type: 'string' },
           help: { type: 'boolean', short: 'h' },
         },
@@ -55,6 +58,7 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
       return EXIT.ok;
     }
     const o = { json: values.json === true, ...(values.name !== undefined ? { name: values.name } : {}) };
+    if (values.once && cmd !== 'office') throw new CliError(EXIT.usage, `--once does not apply to "${cmd}"`);
     const only = (max: number, usage: string): void => {
       if (positionals.length > max) throw new CliError(EXIT.usage, `usage: ${usage}`);
     };
@@ -89,6 +93,14 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         noFlags('json', 'name');
         if (!e.tty) throw new CliError(EXIT.usage, 'teamhouse attach needs a terminal');
         return await runAttach(e, e.tty(), positionals[0]);
+      case 'office': {
+        only(0, 'teamhouse office [--once] [--json]');
+        noFlags('name');
+        const color = !e.env['NO_COLOR'];
+        if (e.tty && !o.json && !values.once) await officeLive(e, e.tty(), color);
+        else await office(e, o, e.tty ? color : false, e.tty ? 100 : 0);
+        break;
+      }
       case 'status':
         only(0, 'teamhouse status [--json]');
         noFlags('name');

@@ -6,6 +6,10 @@ export interface Worker {
   projectPath: string;
   isCoordinator: boolean;
   startedAt: string;
+  /** claude, codex, gemini or agy. Absent from an older app: a Claude worker. */
+  provider?: string;
+  /** What it is doing now: the tool and its target (a file or a command). */
+  activity?: { tool: string; target?: string };
 }
 
 export interface StatusInfo {

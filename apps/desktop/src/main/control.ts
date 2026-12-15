@@ -109,6 +109,10 @@ const summary = (a: AgentSession): Record<string, unknown> => ({
   projectPath: a.projectPath,
   isCoordinator: a.isCoordinator,
   startedAt: a.startedAt,
+  provider: a.provider ?? 'claude',
+  ...(a.activity
+    ? { activity: { tool: a.activity.tool, ...(a.activity.target ? { target: a.activity.target } : {}) } }
+    : {}),
 });
 
 /** Parses a JSON object body and rejects unknown keys, so a field like `mode` can never slip through. */
