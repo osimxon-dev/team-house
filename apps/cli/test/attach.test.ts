@@ -1,4 +1,5 @@
 import type { ServerResponse } from 'node:http';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { main } from '../src/cli.js';
 import { DETACH, RESTORE, attach, workerForFolder } from '../src/attach.js';
@@ -150,6 +151,7 @@ describe('one folder, several AI tools', () => {
 
   it('adds a worker of a chosen tool', async () => {
     expect(await main(['add', '/tmp/x', '--provider', 'codex'], rig.env, '0.3.0')).toBe(0);
-    expect(posts().at(-1)).toEqual(['/v1/agents', { projectPath: '/tmp/x', provider: 'codex' }]);
+    // the CLI resolves the folder against the current one, which is `C:\tmp\x` on Windows
+    expect(posts().at(-1)).toEqual(['/v1/agents', { projectPath: resolve('/tmp/x'), provider: 'codex' }]);
   });
 });
