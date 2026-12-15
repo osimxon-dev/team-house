@@ -2,6 +2,8 @@
 
 ## Nima bu
 
+[Yuklab olish sahifasi](https://osimxon-dev.github.io/team-house/) · [Releases](https://github.com/osimxon-dev/team-house/releases)
+
 TeamHouse: bir nechta AI kod agentini bitta piksel ofisda boshqaradigan dastur. Har bir agent (**ishchi**) o'z papkasida ishlaydigan haqiqiy terminal vositasi: [Claude Code](https://code.claude.com), Antigravity (`agy`), Gemini CLI yoki Codex CLI. Ishchilar guruh chatida yozishadi va umumiy vazifalar taxtasidan ish olishadi, siz esa ularni kuzatasiz, ruxsatlarni boshqarasiz va o'zgarishlarni ko'rib qaytarasiz.
 
 ![Ofis: ishchilar stollarida ishlayapti](docs/reports/office-life/1440-walk.png)
@@ -33,7 +35,7 @@ TeamHouse Claude hisobi, API kaliti yoki to'lovni bermaydi: vositalar o'z akkaun
 
 ### 1. Ilova
 
-Fayllar [Releases](https://github.com/osimxon-dev/team-house/releases) sahifasida. Fayl ko'rinmasa, reliz hali e'lon qilinmagan.
+Eng oson yo'l: [yuklab olish sahifasi](https://osimxon-dev.github.io/team-house/): tizimingiz uchun tugma shu yerda. Barcha fayllar [Releases](https://github.com/osimxon-dev/team-house/releases) sahifasida ham bor. Fayl ko'rinmasa, reliz hali e'lon qilinmagan.
 
 | Tizim   | Fayl                                  | Tekshirish yig'indisi |
 | ------- | ------------------------------------- | --------------------- |
@@ -97,7 +99,6 @@ teamhouse open                    # ilova oynasini ochish
 - **Ilova oynasi ochilmaydi.** Terminal ilovani fonda ishga tushiradi va chiqqanda (`Ctrl+]`) uni to'xtatadi; ishchi keyingi safar davom etadi. Oyna kerak bo'lsa: `teamhouse open`.
 - **Ruxsatlar:** terminal ulangan ishchida vosita ruxsat savolini o'z terminalida beradi, siz shu yerda javob berasiz. Ulanmagan ishchilarda ruxsat ilova oynasida tasdiqlanadi.
 - Claude'ning boshlang'ich oynasida TeamHouse logosi va nomi ko'rinadi. Bu faqat ekrandagi ko'rinish, ishchi haqiqiy Claude Code. O'zining oynasi uchun: `TEAMHOUSE_NO_BRAND=1 teamhouse`.
-- `teamhouse office`, `teamhouse <vosita>` va yuqoridagi boshlang'ich oyna keyingi versiyada chiqadi; hozirgi relizda ular bo'lmasligi mumkin (`teamhouse --version` bilan tekshiring).
 - Chiqish kodlari: `0` muvaffaqiyat, `1` xato, `2` noto'g'ri buyruq, `3` ilova ishlamayapti, `4` ishchi topilmadi, `5` ilova so'rovni rad etdi.
 - `teamhouse` ilovani `~/Applications/TeamHouse*.AppImage` (Linux) yoki `%LOCALAPPDATA%\Programs\TeamHouse\TeamHouse.exe` (Windows) dan qidiradi. Boshqa joyda bo'lsa, yo'lini `TEAMHOUSE_APP` ga yozing.
 
