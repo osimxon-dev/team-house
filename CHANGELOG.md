@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-15
+
+### Added
+
+- macOS: an unsigned DMG for Apple Silicon (arm64) is built with the release, and the download page has a macOS button (#114). Not signed or notarized: on first launch, right-click the app and choose Open.
+
 ## [0.4.0] - 2026-12-15
 
 ### Added
