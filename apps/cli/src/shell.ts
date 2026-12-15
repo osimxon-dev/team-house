@@ -10,6 +10,7 @@ import type { Env, Terminal, Worker } from './types.js';
 export const SHELL_HELP = `Type a message and press Enter: it goes to the whole team.
   @Name message       to one worker
   /workers            who is working on what
+  /history            the last messages of the team chat
   /add <folder> [name] start a worker in a folder
   /status             app and permission status
   /app                open the app window (permissions and folder trust are answered there)
@@ -63,7 +64,8 @@ export class Shell {
   }
 
   private listWorkers(): void {
-    if (this.workers.length === 0) return this.print('No workers yet. Add one: /add <folder>');
+    if (this.workers.length === 0)
+      return this.print('No workers yet. Start one in this folder: /add .   (or another folder: /add <folder>)');
     const width = Math.max(...this.workers.map((w) => w.name.length));
     for (const w of this.workers)
       this.print(
@@ -71,12 +73,19 @@ export class Shell {
       );
   }
 
-  /** New chat messages and workers that started waiting for the user since the last call. */
-  async poll(limit?: number): Promise<void> {
+  /** Remembers what is already in the chat, so only what arrives from now on is shown. */
+  private async skipOld(): Promise<void> {
+    const { messages } = await api<{ messages: Message[] }>(this.e, 'GET', '/v1/chat');
+    this.seen = new Set(messages.map((m) => m.id));
+  }
+
+  /** New chat messages and workers that started waiting for the user since the last call. `all`: the whole saved chat. */
+  async poll(all = false): Promise<void> {
     await this.refreshWorkers();
     const { messages } = await api<{ messages: Message[] }>(this.e, 'GET', '/v1/chat');
-    const fresh = messages.filter((m) => !this.seen.has(m.id));
-    for (const m of limit === undefined ? fresh : fresh.slice(-limit)) {
+    const fresh = all ? messages.slice(-SHOWN_HISTORY) : messages.filter((m) => !this.seen.has(m.id));
+    if (all && fresh.length === 0) this.print('No messages yet.');
+    for (const m of fresh) {
       const to = m.to === 'all' ? '' : ` → ${this.name(m.to)}`;
       this.print(
         `${this.name(m.from)}${to}: ${clean(m.text)
@@ -98,7 +107,7 @@ export class Shell {
     this.print('');
     this.listWorkers();
     this.print('');
-    await this.poll(SHOWN_HISTORY);
+    await this.skipOld(); // an old chat is not news: /history shows it
   }
 
   private async message(text: string): Promise<void> {
@@ -123,6 +132,7 @@ export class Shell {
       if (!text.startsWith('/')) await this.message(text);
       else if (word === '/quit' || word === '/exit') return false;
       else if (word === '/help') for (const l of SHELL_HELP.split('\n')) this.print(l);
+      else if (word === '/history') await this.poll(true);
       else if (word === '/workers') {
         await this.refreshWorkers();
         this.listWorkers();
