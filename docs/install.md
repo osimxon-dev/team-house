@@ -2,7 +2,7 @@
 
 Bu hujjat Linux AppImage uchun batafsil qo'llanma. Qisqa variant: [README.md](../README.md).
 
-> Holat: hozir faqat Linux x86_64 AppImage yig'iladi (hozirgi versiya `0.1.0`: `TeamHouse-0.1.0-x86_64.AppImage`; 2026-12-04 dagi lokal sinovda versiya hali `0.0.0` edi). Sinov: 2026-12-04, Linux 7.0, Wayland sessiyasi, Electron 45.5.0. Windows va macOS paketlari yo'q va sinalmagan. Quyidagi natijalar shu sinovda kuzatilganlar; sinalmagan narsalar [hisobotda](reports/release-next.md).
+> Holat: hozir faqat Linux x86_64 AppImage yig'iladi (hozirgi versiya `0.1.0`: `TeamHouse-0.1.0-x86_64.AppImage`; 2026-12-04 dagi lokal sinovda versiya hali `0.0.0` edi). Sinov: 2026-12-04, Linux 7.0, Wayland sessiyasi, Electron 45.5.0. Windows o'rnatuvchisi CI'da yig'iladi, haqiqiy Windows kompyuterida sinalmagan (quyidagi natijalar faqat Linux'niki); macOS paketi yo'q. Quyidagi natijalar shu sinovda kuzatilganlar; sinalmagan narsalar [hisobotda](reports/release-next.md).
 
 ## 1. Talablarni tekshirish
 
@@ -100,7 +100,7 @@ Ilovadagi ma'lumotlarni o'chirish uchun ilovani yoping va `~/.config/@teamhouse/
 
 ## Ma'lum cheklovlar
 
-- Faqat Linux x86_64 AppImage yig'iladi. `.deb`, Windows va macOS yo'q.
+- Linux x86_64 AppImage va Windows x64 o'rnatuvchisi (haqiqiy kompyuterda sinalmagan) yig'iladi. `.deb` va macOS yo'q.
 - Ikonka hozircha Electron'ning standart ikonkasi.
 - Ilova desktop yozuvi (`.desktop`) bilan to'liq bog'lanmagan: oyna ro'yxatda alohida ko'rinishi mumkin.
 - Doctor `pnpm` tekshiruvini ham qiladi. Bu faqat ishlab chiquvchi uchun kerak; oddiy foydalanuvchida bu ogohlantirish chiqishi normal.
@@ -111,4 +111,4 @@ Ilovadagi ma'lumotlarni o'chirish uchun ilovani yoping va `~/.config/@teamhouse/
 - Haqiqiy `claude` bilan ishchi ishga tushirish (limit sarflanadi, egasi ruxsati kerak).
 - Papka tanlash oynasi (native dialog): sinovda bosib ko'rilmagan.
 - Doctor ekranining vizual natijasi va skrinshot: olinmagan.
-- Windows va macOS paketlari.
+- Windows o'rnatuvchisini haqiqiy kompyuterda sinash va macOS paketi.

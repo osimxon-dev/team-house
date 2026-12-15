@@ -194,3 +194,17 @@ describe('realExec (running node itself, never claude)', () => {
     expect(r.stdout.length).toBeLessThanOrEqual(300_000);
   });
 });
+
+describe('doctor: claude version on Windows', () => {
+  const check = async (version: string, platform: NodeJS.Platform) => {
+    const d = deps({ ...base, 'claude --version': { ok: true, stdout: `${version} (Claude Code)\n` } }, { platform });
+    return byId(await runDoctor(d)).get('claude_installed')!;
+  };
+  it('is red below 2.1.139 on Windows only', async () => {
+    expect((await check('2.1.138', 'win32')).ok).toBe(false);
+    expect((await check('2.0.999', 'win32')).detail).toContain('claude update');
+    expect((await check('2.1.139', 'win32')).ok).toBe(true);
+    expect((await check('3.0.0', 'win32')).ok).toBe(true);
+    expect((await check('2.1.0', 'linux')).ok).toBe(true);
+  });
+});

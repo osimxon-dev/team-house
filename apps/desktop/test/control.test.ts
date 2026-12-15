@@ -53,11 +53,13 @@ async function start(): Promise<void> {
         chats.push({ text, to, mode });
         return { id: 'm', from: 'user', to, text, at: '2026-12-09T10:00:00.000Z' };
       },
+      chatHistory: () => [{ id: 'c1', from: A, to: 'all', text: 'done', at: '2026-12-09T10:00:00.000Z', key: 'x' }],
       pendingPermissionEvents: () => [{} as never, {} as never],
     },
     focusWindow: () => {
       focused += 1;
     },
+    quitIfHidden: () => true,
     log: { info: (_a, m) => logs.push(m) },
     version: '9.9.9',
     now: () => clock,
@@ -310,5 +312,31 @@ describe('cli.json', () => {
     await start();
     expect(server.token).not.toBe(first);
     expect(server.token).toMatch(/^[0-9a-f]{48}$/);
+  });
+});
+
+describe('team chat for the terminal', () => {
+  it('returns the newest messages with only the fields the terminal needs', async () => {
+    const r = await call('GET', '/v1/chat');
+    expect(r.status).toBe(200);
+    expect(JSON.stringify(r)).toContain('"done"');
+    expect(JSON.stringify(r)).not.toContain('"key"');
+  });
+  it('posts to the whole team, marked as coming from the CLI', async () => {
+    expect((await call('POST', '/v1/chat', { body: '{"text":"hello"}' })).status).toBe(200);
+    expect(chats).toEqual([{ text: `${CLI_PREFIX}hello`, to: 'all', mode: 'chat' }]);
+  });
+  it('refuses an empty post, extra fields and a missing token', async () => {
+    expect((await call('POST', '/v1/chat', { body: '{"text":" "}' })).status).toBe(400);
+    expect((await call('POST', '/v1/chat', { body: '{"text":"x","mode":"command"}' })).status).toBe(400);
+    expect((await call('GET', '/v1/chat', { token: null })).status).toBe(401);
+    expect(chats).toEqual([]);
+  });
+});
+
+describe('quit for the terminal', () => {
+  it('asks the app to end only with the token', async () => {
+    expect((await call('POST', '/v1/quit', { token: null })).status).toBe(401);
+    expect(JSON.stringify(await call('POST', '/v1/quit', { body: '{}' }))).toContain('quit');
   });
 });

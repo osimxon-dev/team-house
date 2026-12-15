@@ -2,7 +2,7 @@
 
 TeamHouse — bitta ofis ko'rinishida bir nechta haqiqiy Claude Code ishchisini boshqaradigan ish stoli ilovasi. Har bir ishchi — o'z papkasida ishlaydigan alohida `claude` jarayoni. Ishchilar guruh chatida yozishadi va umumiy vazifalar taxtasidan ish olishadi; siz esa ularning ishini kuzatasiz, ruxsatlarni boshqarasiz va o'zgarishlarni ko'rib qaytarasiz.
 
-> **Holat:** alfa. Hozircha ilovaning faqat Linux AppImage'i yig'iladi. Windows va macOS ilova paketlari hali yo'q. `teamhouse` buyruq-qatori (CLI) uchta platforma uchun yig'iladi, lekin Windows va macOS fayllari hali sinalmagan.
+> **Holat:** alfa. Ilova Linux (AppImage) va Windows (o'rnatuvchi) uchun yig'iladi; Windows paketi haqiqiy kompyuterda hali sinalmagan. macOS ilova paketi yo'q. `teamhouse` buyruq-qatori (CLI) uchta platforma uchun yig'iladi, lekin Windows va macOS fayllari hali sinalmagan.
 
 ## Nima qiladi
 
@@ -36,6 +36,8 @@ Fayllar GitHub'dagi **Releases** sahifasida: `https://github.com/osimxon-dev/tea
 | ------------------------------------- | ------------------------------------------- |
 | `TeamHouse-<versiya>-x86_64.AppImage` | Ilovaning o'zi (Linux)                      |
 | `SHA256SUMS`                          | Yuklangan fayl buzilmaganini tekshirish     |
+| `TeamHouse-<versiya>-x64-setup.exe`   | Ilovaning o'zi (Windows, sinalmagan)        |
+| `SHA256SUMS-windows`                  | Windows faylini tekshirish                  |
 | `teamhouse-cli-Linux-X64.zip`         | `teamhouse` buyrug'i (Linux)                |
 | `teamhouse-cli-macOS-ARM64.zip`       | `teamhouse` buyrug'i (macOS, Apple Silicon) |
 | `teamhouse-cli-Windows-X64.zip`       | `teamhouse` buyrug'i (Windows)              |
@@ -118,7 +120,10 @@ export PATH="$HOME/.local/bin:$PATH"
 
 Buyruqlar ilova ishlab turganda ishlaydi.
 
+Terminalda argumentsiz `teamhouse` yozsangiz, interaktiv terminal ochiladi: ishchilar ro'yxati va guruh chati shu yerda, **ilova oynasi ochilmaydi** (ilova yopiq bo'lsa, fonda ishga tushadi va `/quit` da to'xtaydi). Oyna kerak bo'lsa `teamhouse open` yoki `/app`. Oddiy matn butun jamoaga, `@Ism matn` bitta ishchiga ketadi; `/help` buyruqlarni ko'rsatadi, `/quit` chiqadi. Ruxsat so'rovlari va yangi papkaga ishonch savoli faqat ilova oynasida tasdiqlanadi. Buning uchun CLI `0.2.1` va ilovaning shu o'zgarishli versiyasi kerak.
+
 ```bash
+teamhouse                            # interaktiv oyna
 teamhouse list                       # ishchilar va holati
 teamhouse list --json                # shu narsa JSON ko'rinishida
 teamhouse add ~/projects/api         # papka bilan yangi ishchi
@@ -134,11 +139,16 @@ Chiqish kodlari: `0` muvaffaqiyat, `1` xato, `2` noto'g'ri buyruq, `3` ilova ish
 
 `teamhouse open` ilovani quyidagi joylardan qidiradi: Linux'da `~/Applications/TeamHouse*.AppImage`, macOS'da `/Applications/TeamHouse.app`, Windows'da `%LOCALAPPDATA%\Programs\TeamHouse\TeamHouse.exe`. Boshqa joyda bo'lsa, yo'lini `TEAMHOUSE_APP` muhit o'zgaruvchisiga yozing.
 
-## Windows va macOS ilovasi (hali yig'ilmagan)
+## Windows ilovasi (sinalmagan) va macOS (hali yig'ilmagan)
 
-Quyidagi ko'rsatmalar paketlar chiqqanda qo'llaniladi. Hozir bunday paket yo'q va u sinalmagan.
+Windows o'rnatuvchisi CI'da yig'iladi: u o'sha yerda o'rnatiladi, ilova ochiladi va `teamhouse status` ga javob beradi. Haqiqiy Windows kompyuterida va haqiqiy Claude bilan hali hech kim sinamagan.
 
-- **Windows:** paket imzolanmagan bo'lishi mumkin, SmartScreen ogohlantiradi. **"More info"** → **"Run anyway"** tugmasini bosing. Oldin SHA256 yig'indisini tekshiring.
+1. Talablar: Windows 10 1809 yoki yangisi, x64. [Claude Code](https://code.claude.com/docs/en/setup) 2.1.139 yoki yangisi, tavsiya etilgan native o'rnatuvchi bilan, va unga kirilgan. [Git for Windows](https://git-scm.com/downloads/win) tavsiya etiladi.
+2. `TeamHouse-<versiya>-x64-setup.exe` ni yuklab oling va SHA256 yig'indisini tekshiring (PowerShell: `Get-FileHash <fayl>`, natijani `SHA256SUMS-windows` bilan solishtiring).
+3. Faylni ishga tushiring. Paket imzolanmagan, shuning uchun SmartScreen ogohlantiradi: **"More info"** → **"Run anyway"**.
+
+Windows'da ovoz bilan yozish hozircha yo'q.
+
 - **macOS:** paket imzolanmagan bo'lishi mumkin, Gatekeeper ochishni to'sadi. Finder'da ilovani o'ng tugma bilan bosib **"Open"** ni tanlang. Yoki Terminalda karantin belgisini olib tashlang:
   ```bash
   xattr -cr /Applications/TeamHouse.app

@@ -30,4 +30,16 @@ export interface Env {
   listDir: (path: string) => string[];
   /** Starts a program detached from this terminal and returns its pid. */
   launch: (command: string, args: string[]) => number | undefined;
+  /** Opens the line editor; absent when input or output is not a terminal (pipes, scripts). */
+  terminal?: () => Terminal;
+}
+
+/** The line editor of the interactive shell. `print` writes above the line being typed. */
+export interface Terminal {
+  print: (line: string) => void;
+  prompt: () => void;
+  onLine: (cb: (line: string) => void) => void;
+  onClose: (cb: () => void) => void;
+  close: () => void;
+  pollMs?: number;
 }

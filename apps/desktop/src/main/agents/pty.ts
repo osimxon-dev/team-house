@@ -1,4 +1,6 @@
 // The only file that touches node-pty. Everything else uses these interfaces so tests can inject a fake.
+import { resolveLaunch } from './command.js';
+
 export interface PtyProc {
   readonly pid: number;
   write(data: string): void;
@@ -20,7 +22,9 @@ export function nodePtySpawn(): SpawnPty {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const pty = require('node-pty') as typeof import('node-pty');
   return (file, args, opts) => {
-    const p = pty.spawn(file, args, {
+    const launch = resolveLaunch(file, args, opts.env);
+    if (!launch) throw new Error(`${file} was not found on PATH (on Windows use the native installer of Claude Code)`);
+    const p = pty.spawn(launch.file, launch.args, {
       name: 'xterm-256color',
       cols: opts.cols,
       rows: opts.rows,
