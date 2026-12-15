@@ -128,6 +128,7 @@ Ruxsat so'rovlari: terminal ulangan ishchida so'rov ilovada ushlab turilmaydi, C
 teamhouse                            # shu papkaning ishchisi, terminalda
 teamhouse attach api                 # boshqa ishchining terminali
 teamhouse chat                       # guruh chati terminalda
+teamhouse office                     # kim nima qilyapti va qaysi AI bilan (jonli; chiqish: q)
 teamhouse list                       # ishchilar va holati
 teamhouse list --json                # shu narsa JSON ko'rinishida
 teamhouse add ~/projects/api         # papka bilan yangi ishchi

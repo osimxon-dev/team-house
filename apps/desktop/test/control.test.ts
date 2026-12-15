@@ -205,7 +205,7 @@ describe('status and list', () => {
     const r = await call('GET', '/v1/agents');
     expect((r.body['agents'] as { id: string }[]).map((a) => a.id)).toEqual([A, B]);
     expect(Object.keys((r.body['agents'] as object[])[0] as object).sort()).toEqual(
-      ['id', 'isCoordinator', 'name', 'projectPath', 'role', 'startedAt', 'status'].sort(),
+      ['id', 'isCoordinator', 'name', 'projectPath', 'provider', 'role', 'startedAt', 'status'].sort(),
     );
   });
   it('focus asks the app to bring its window forward', async () => {
@@ -444,5 +444,18 @@ describe('terminal of a worker', () => {
     expect((await call('GET', `/v1/agents/${A}/input`)).status).toBe(405);
     expect((await call('POST', `/v1/agents/${A}/input`, { body: { data: 'x' }, token: null })).status).toBe(401);
     expect(typed).toEqual([]);
+  });
+});
+
+describe('worker summary', () => {
+  it('tells the provider (Claude when none) and what the worker is doing, for `teamhouse office`', async () => {
+    agents = [
+      { ...session(A), provider: 'codex', status: 'reading', activity: { tool: 'Read', target: 'a.ts' } },
+      session(B, 'idle'),
+    ];
+    const r = (await call('GET', '/v1/agents')).body as unknown as { agents: Record<string, unknown>[] };
+    expect(r.agents[0]).toMatchObject({ provider: 'codex', activity: { tool: 'Read', target: 'a.ts' } });
+    expect(r.agents[1]).toMatchObject({ provider: 'claude' });
+    expect(r.agents[1]).not.toHaveProperty('activity');
   });
 });
