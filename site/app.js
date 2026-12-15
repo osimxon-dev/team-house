@@ -1,6 +1,7 @@
 // Three languages, and download buttons that point at the files of the latest published GitHub release.
 const RELEASES = 'https://github.com/osimxon-dev/team-house/releases';
-const LATEST = 'https://api.github.com/repos/osimxon-dev/team-house/releases/latest';
+// Written by the Pages workflow at deploy time: the browser never calls the GitHub API (60 requests an hour per IP).
+const LATEST = 'latest.json';
 
 const TEXT = {
   uz: {
@@ -99,7 +100,7 @@ function render() {
 
 async function loadRelease() {
   try {
-    const res = await fetch(LATEST, { headers: { accept: 'application/vnd.github+json' } });
+    const res = await fetch(LATEST);
     if (res.status === 404) return { error: 'none' };
     if (!res.ok) return { error: 'failed' };
     const data = await res.json();
