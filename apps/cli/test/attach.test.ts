@@ -122,3 +122,34 @@ describe('teamhouse command line', () => {
     expect(rig.err.join('\n')).toContain('needs a terminal');
   });
 });
+
+describe('one folder, several AI tools', () => {
+  it('reuses the worker of the same tool and starts another for a different tool', async () => {
+    const env = { ...rig.env, realpath: (p: string) => p };
+    expect((await workerForFolder(env, '/work/api', 'claude')).id).toBe(A);
+    expect(posts()).toEqual([]);
+    expect((await workerForFolder(env, '/work/api', 'agy')).name).toBe('new');
+    expect(posts()).toEqual([['/v1/agents', { projectPath: '/work/api', name: 'api-agy', provider: 'agy' }]]);
+  });
+
+  it('knows a worker without a provider is a Claude one, and a Gemini worker is not', async () => {
+    const env = { ...rig.env, realpath: (p: string) => p };
+    agents = [{ ...worker(A, 'api', 'idle', '/work/api'), provider: 'gemini' }];
+    expect((await workerForFolder(env, '/work/api', 'gemini')).id).toBe(A);
+    expect((await workerForFolder(env, '/work/api', 'claude')).name).toBe('new'); // not the Gemini one
+  });
+
+  it('refuses the tool commands without a terminal, and a wrong --provider', async () => {
+    for (const tool of ['claude', 'agy', 'codex', 'gemini']) expect(await main([tool], rig.env, '0.3.0')).toBe(2);
+    expect(rig.err.join('\n')).toContain('teamhouse agy needs a terminal');
+    rig.err.length = 0;
+    expect(await main(['add', '/tmp/x', '--provider', 'bash'], rig.env, '0.3.0')).toBe(2);
+    expect(rig.err.join('\n')).toContain('--provider must be one of');
+    expect(await main(['list', '--provider', 'agy'], rig.env, '0.3.0')).toBe(2);
+  });
+
+  it('adds a worker of a chosen tool', async () => {
+    expect(await main(['add', '/tmp/x', '--provider', 'codex'], rig.env, '0.3.0')).toBe(0);
+    expect(posts().at(-1)).toEqual(['/v1/agents', { projectPath: '/tmp/x', provider: 'codex' }]);
+  });
+});

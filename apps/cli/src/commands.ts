@@ -1,4 +1,5 @@
 import { join, resolve as resolvePath } from 'node:path';
+import { PROVIDERS } from './brand.js';
 import { API_VERSION, api, readControlFile } from './client.js';
 import { CliError, EXIT } from './errors.js';
 import { uptime, workersTable } from './format.js';
@@ -11,6 +12,7 @@ export const MAX_NAME = 60;
 export interface Opts {
   json: boolean;
   name?: string;
+  provider?: string;
 }
 
 export async function list(e: Env, o: Opts): Promise<void> {
@@ -28,9 +30,12 @@ export async function add(e: Env, folder: string | undefined, o: Opts): Promise<
   if (o.name !== undefined && (!o.name.trim() || o.name.length > MAX_NAME))
     throw new CliError(EXIT.usage, `--name must be 1..${MAX_NAME} characters`);
   const projectPath = resolvePath(e.cwd, folder);
+  if (o.provider !== undefined && !(PROVIDERS as readonly string[]).includes(o.provider))
+    throw new CliError(EXIT.usage, `--provider must be one of ${PROVIDERS.join(', ')}`);
   const { agent } = await api<{ agent: Worker }>(e, 'POST', '/v1/agents', {
     projectPath,
     ...(o.name !== undefined ? { name: o.name } : {}),
+    ...(o.provider !== undefined ? { provider: o.provider } : {}),
   });
   e.out(`Added ${agent.name} (${agent.id.slice(0, 8)}) in ${agent.projectPath}`);
 }

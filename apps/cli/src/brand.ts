@@ -8,6 +8,7 @@ export const PROVIDER_COLOR: Record<string, string> = {
   gemini: '#7aa7ff',
   agy: '#6fd3a6',
 };
+export const PROVIDERS = ['claude', 'codex', 'gemini', 'agy'] as const;
 export const PROVIDER_LABEL: Record<string, string> = {
   claude: 'Claude',
   codex: 'Codex',

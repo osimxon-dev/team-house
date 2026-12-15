@@ -1,6 +1,7 @@
 // `teamhouse` in a folder: the worker's own terminal, the way `claude` looks when you run it by hand. Output streams from
 // the app, keys go back. Ctrl+] leaves. A permission question appears here, in Claude's own prompt.
-import { basename } from 'node:path';
+import { basename, resolve } from 'node:path';
+import { PROVIDER_COLOR, PROVIDER_LABEL, paint } from './brand.js';
 import { api, openStream } from './client.js';
 import { ensureApp, leave } from './shell.js';
 import { CliError, EXIT } from './errors.js';
@@ -20,14 +21,30 @@ const norm = (p: string, platform: NodeJS.Platform): string => {
 };
 const alive = (w: Worker): boolean => w.status !== 'exited' && w.status !== 'error';
 
-/** The running worker of this folder, or a new one. */
-export async function workerForFolder(e: Env, folder: string): Promise<Worker> {
+/** The running worker of this folder with this AI tool (Claude when none is named), or a new one. */
+export async function workerForFolder(e: Env, folder: string, provider = 'claude'): Promise<Worker> {
   const real = e.realpath ? e.realpath(folder) : folder;
   const { agents } = await api<{ agents: Worker[] }>(e, 'GET', '/v1/agents');
-  const found = agents.find((w) => alive(w) && norm(w.projectPath, e.platform) === norm(real, e.platform));
+  const found = agents.find(
+    (w) =>
+      alive(w) && (w.provider ?? 'claude') === provider && norm(w.projectPath, e.platform) === norm(real, e.platform),
+  );
   if (found) return found;
-  const { agent } = await api<{ agent: Worker }>(e, 'POST', '/v1/agents', { projectPath: real, name: basename(real) });
+  // Two tools in one folder must tell apart: the second one carries its tool in the name.
+  const name = provider === 'claude' ? basename(real) : `${basename(real)}-${provider}`;
+  const { agent } = await api<{ agent: Worker }>(e, 'POST', '/v1/agents', {
+    projectPath: real,
+    name,
+    ...(provider === 'claude' ? {} : { provider }),
+  });
   return agent;
+}
+
+/** What `teamhouse` attaches to: a named worker, or the one of a folder for an AI tool. */
+export interface Target {
+  who?: string;
+  provider?: string;
+  folder?: string;
 }
 
 /** Streams the worker's terminal to the screen and the keys to the worker until Ctrl+], or the worker ends. */
@@ -99,15 +116,20 @@ export async function attach(e: Env, tty: Tty, worker: Worker): Promise<void> {
 }
 
 /** `teamhouse` (this folder) and `teamhouse attach [worker]`. */
-export async function runAttach(e: Env, tty: Tty, who?: string): Promise<number> {
+export async function runAttach(e: Env, tty: Tty, target: Target = {}): Promise<number> {
+  const { who, provider = 'claude' } = target;
+  const color = !e.env['NO_COLOR'];
   const out = { print: (l: string) => e.out(l) };
   const started = await ensureApp(e, out);
   try {
     let worker: Worker;
     if (who) worker = resolveWorker(who, (await api<{ agents: Worker[] }>(e, 'GET', '/v1/agents')).agents);
-    else worker = await workerForFolder(e, e.cwd);
+    else worker = await workerForFolder(e, target.folder ? resolve(e.cwd, target.folder) : e.cwd, provider);
     if (!alive(worker)) throw new CliError(EXIT.refused, `${worker.name} is not running`);
-    e.out(`${worker.name}: Ctrl+] leaves. Ctrl+C goes to Claude.`);
+    const tool = worker.provider ?? 'claude';
+    e.out(
+      `${worker.name} ${paint(PROVIDER_COLOR[tool] ?? '#c2b6a3', `(${PROVIDER_LABEL[tool] ?? tool})`, color)}: Ctrl+] leaves. Ctrl+C goes to ${PROVIDER_LABEL[tool] ?? tool}.`,
+    );
     await attach(e, tty, worker);
     e.out('');
     return EXIT.ok;

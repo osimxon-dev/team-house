@@ -9,7 +9,7 @@ import type { AddressInfo } from 'node:net';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import type { AgentEvent, AgentSession } from '@teamhouse/shared';
+import { agentProviders, type AgentEvent, type AgentProvider, type AgentSession } from '@teamhouse/shared';
 import { AgentError, type AgentManager } from './agents/manager.js';
 
 export const CONTROL_API_VERSION = 1;
@@ -311,18 +311,24 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
       if (limited()) return fail(res, 429, 'rate_limited', `at most ${RATE_LIMIT} requests per minute`);
       try {
         if (isAdd) {
-          const body = parseObject(raw, ['projectPath', 'name']);
+          const body = parseObject(raw, ['projectPath', 'name', 'provider']);
           const projectPath = body?.['projectPath'];
           const name = body?.['name'];
+          const provider = body?.['provider'];
           if (
             !body ||
             typeof projectPath !== 'string' ||
             !projectPath ||
             projectPath.length > 4096 ||
-            (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > MAX_NAME))
+            (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > MAX_NAME)) ||
+            (provider !== undefined && !(agentProviders as readonly unknown[]).includes(provider))
           )
-            return fail(res, 400, 'validation', 'expected {projectPath, name?}');
-          const agent = await m.spawn({ projectPath, ...(typeof name === 'string' ? { name } : {}) });
+            return fail(res, 400, 'validation', 'expected {projectPath, name?, provider?}');
+          const agent = await m.spawn({
+            projectPath,
+            ...(typeof name === 'string' ? { name } : {}),
+            ...(provider !== undefined ? { provider: provider as AgentProvider } : {}),
+          });
           return send(res, 200, { agent: summary(agent) });
         }
         const id = sendMatch?.[1] ?? '';
