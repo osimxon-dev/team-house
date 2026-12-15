@@ -1,216 +1,132 @@
 # TeamHouse
 
-TeamHouse — bitta ofis ko'rinishida bir nechta haqiqiy Claude Code ishchisini boshqaradigan ish stoli ilovasi. Har bir ishchi — o'z papkasida ishlaydigan alohida `claude` jarayoni. Ishchilar guruh chatida yozishadi va umumiy vazifalar taxtasidan ish olishadi; siz esa ularning ishini kuzatasiz, ruxsatlarni boshqarasiz va o'zgarishlarni ko'rib qaytarasiz.
+## Nima bu
 
-> **Holat:** alfa. Ilova Linux (AppImage) va Windows (o'rnatuvchi) uchun yig'iladi; Windows paketi haqiqiy kompyuterda hali sinalmagan. macOS ilova paketi yo'q. `teamhouse` buyruq-qatori (CLI) uchta platforma uchun yig'iladi, lekin Windows va macOS fayllari hali sinalmagan.
+TeamHouse: bir nechta AI kod agentini bitta piksel ofisda boshqaradigan dastur. Har bir agent (**ishchi**) o'z papkasida ishlaydigan haqiqiy terminal vositasi: [Claude Code](https://code.claude.com), Antigravity (`agy`), Gemini CLI yoki Codex CLI. Ishchilar guruh chatida yozishadi va umumiy vazifalar taxtasidan ish olishadi, siz esa ularni kuzatasiz, ruxsatlarni boshqarasiz va o'zgarishlarni ko'rib qaytarasiz.
 
-## Nima qiladi
+![Ofis: ishchilar stollarida ishlayapti](docs/reports/office-life/1440-walk.png)
 
-- **Ofis:** har bir Claude ishchisi o'z stolida; ishchilarning holati ko'rinadi.
-- **Haqiqiy `claude`:** har bir ishchi sizning kompyuteringizdagi Claude Code CLI'ni terminal (PTY) ichida ishga tushiradi.
-- **Papka:** har bir ishchi uchun ishchi papkani siz tanlaysiz.
-- **Guruh chati:** siz va ishchilar bitta chatda yozishadi. Ovoz bilan yozish ham bor (beta).
-- **Vazifalar taxtasi:** koordinator reja tuzadi, siz uni tasdiqlaysiz, ishchilar vazifalarni olib bajaradi.
-- **Ruxsatlar markazi va o'zgarishlar paneli:** ishchilar nimani o'zgartirganini ko'rasiz va kerak bo'lsa qaytarasiz (tasdiqlash bilan).
-- **Limit ko'rsatkichi va xato jurnali:** Claude limiti va muammolar bir joyda ko'rinadi.
-- **Tekshiruv (doctor):** birinchi ochilishda Claude o'rnatilganmi, kirilganmi, terminal moduli ishlayaptimi — tekshiriladi.
-- **`teamhouse` buyrug'i:** ilova ishlab turganda terminaldan ishchilar ro'yxati, ishchi qo'shish va xabar yuborish.
+Ikki qismdan iborat:
 
-Ilovaning ma'lumotlari (`teamhouse.db`, jurnal) foydalanuvchi papkasida saqlanadi (Linux: `~/.config/@teamhouse/desktop/`). Ichki server faqat `127.0.0.1` da ishlaydi.
+- **Ilova**: ofis, chat, terminal, ruxsatlar va o'zgarishlar paneli, limit ko'rsatkichi, ovoz bilan yozish (beta).
+- **`teamhouse` buyrug'i**: shu ishchilarni terminaldan boshqarish. `claude` kabi ishlaydi, ilova oynasi ochilmaydi.
 
-## Talablar
+Barcha vositalar ofisda ko'rinadi va ularga yozish mumkin. To'liq bog'lanish (ruxsatlar, limit, jamoa vositalari) faqat Claude Code'da; boshqalari oddiy terminal sifatida ishlaydi.
 
-1. **Claude Code o'rnatilgan.** Terminalda `claude --version` ishlashi kerak.
-2. **Claude Code'ga kirilgan.** Terminalda `claude` ni bir marta ishga tushirib, akkauntingiz bilan kiring. Tekshirish: `claude auth status` → `"loggedIn": true`.
-3. **Linux, x86_64** (ilova uchun hozirgi yagona paket). Taxminan 130 MB joy.
+> **Holat:** alfa. Linux (AppImage) va Windows (o'rnatuvchi) uchun yig'iladi; Windows paketi haqiqiy kompyuterda hali sinalmagan. macOS uchun ilova yo'q, faqat `teamhouse` buyrug'i bor.
 
-TeamHouse ichidagi doctor ekrani bu talablarni tekshiradi va nima yetishmasligini aytadi. Claude hisobi, API kaliti yoki to'lov TeamHouse tomonidan berilmaydi: Claude Code o'z akkauntingiz bilan ishlaydi.
+### Maxfiylik
 
-## Yuklab olish
+- TeamHouse o'zi hech qanday serverga ma'lumot yubormaydi: telemetriya, statistika va avtomatik yangilanish yo'q. Ilova faqat shu kompyuter ichidagi aloqani (`127.0.0.1`) ishlatadi; imlo tekshiruvi ham o'chirilgan, chunki u Linux'da lug'atni internetdan yuklaydi.
+- Ishchilar rasmiy vositalar orqali ishlaydi. Shuning uchun siz yozgan so'rovlar, chat xabarlari va ishchilar o'qigan fayllar mazmuni o'sha vositaning kompaniyasiga (Claude uchun Anthropic) yuboriladi, xuddi terminalda o'zi ishlatgandagidek. Ularning shartlari va maxfiylik siyosati amal qiladi.
+- TeamHouse Claude'ning kirish ma'lumotlarini o'qimaydi va global sozlamalaringizni (`~/.claude/settings.json`) o'zgartirmaydi.
+- Ishchilar ro'yxati, chat va jurnal faqat shu kompyuterda saqlanadi. Qayerda ekani: [docs/install.md](docs/install.md#malumot-joylashuvi). Ilovada: menyu (⋯) → "Ma'lumot".
 
-Fayllar GitHub'dagi **Releases** sahifasida: `https://github.com/osimxon-dev/team-house/releases`.
+## Qanday yuklanadi
 
-> Relizlar avval **qoralama** (draft) holatida chiqadi: egasi tekshirib e'lon qilmaguncha ular ommaga ko'rinmaydi. Relizlar sahifasida fayl ko'rinmasa, reliz hali e'lon qilinmagan.
+**Avval kerak bo'ladi:**
 
-| Fayl                                  | Nima uchun                                  |
-| ------------------------------------- | ------------------------------------------- |
-| `TeamHouse-<versiya>-x86_64.AppImage` | Ilovaning o'zi (Linux)                      |
-| `SHA256SUMS`                          | Yuklangan fayl buzilmaganini tekshirish     |
-| `TeamHouse-<versiya>-x64-setup.exe`   | Ilovaning o'zi (Windows, sinalmagan)        |
-| `SHA256SUMS-windows`                  | Windows faylini tekshirish                  |
-| `teamhouse-cli-Linux-X64.zip`         | `teamhouse` buyrug'i (Linux)                |
-| `teamhouse-cli-macOS-ARM64.zip`       | `teamhouse` buyrug'i (macOS, Apple Silicon) |
-| `teamhouse-cli-Windows-X64.zip`       | `teamhouse` buyrug'i (Windows)              |
+1. Ishlatmoqchi bo'lgan vosita o'rnatilgan va unga kirilgan. Claude Code uchun: `claude --version` ishlashi va `claude auth status` → `"loggedIn": true`.
+2. Linux x86_64 yoki Windows 10 (1809+) x64, ilova uchun taxminan 130 MB joy.
 
-## Ilovani o'rnatish (Linux)
+TeamHouse Claude hisobi, API kaliti yoki to'lovni bermaydi: vositalar o'z akkauntingiz bilan ishlaydi.
 
-Batafsil qo'llanma: [docs/install.md](docs/install.md).
+### 1. Ilova
 
-1. Relizdan `TeamHouse-<versiya>-x86_64.AppImage` va `SHA256SUMS` ni yuklab, bitta papkaga qo'ying.
-2. Tekshiring (ikkala fayl bir papkada bo'lsin):
-   ```bash
-   sha256sum -c SHA256SUMS
-   ```
-   Natija `TeamHouse-<versiya>-x86_64.AppImage: OK` bo'lishi kerak. `FAILED` chiqsa, faylni qayta yuklang.
-3. Ishga tushiruvchi ruxsatini bering va oching:
-   ```bash
-   chmod +x TeamHouse-<versiya>-x86_64.AppImage
-   ./TeamHouse-<versiya>-x86_64.AppImage
-   ```
-   Agar `libfuse2` yo'q deb xabar bersa, ikki yo'l bor:
-   - `./TeamHouse-<versiya>-x86_64.AppImage --appimage-extract-and-run`
-   - yoki paketni o'rnating (Ubuntu 24.04 va undan yangi): `sudo apt install libfuse2t64`
+Fayllar [Releases](https://github.com/osimxon-dev/team-house/releases) sahifasida. Fayl ko'rinmasa, reliz hali e'lon qilinmagan.
 
-## `teamhouse` buyrug'ini o'rnatish (CLI)
-
-CLI ixtiyoriy. U ishlab turgan ilovaga terminaldan buyruq yuboradi, o'zi alohida ilova emas: ilovani baribir yuqoridagidek o'rnatasiz.
-
-### npm orqali (tavsiya)
-
-Node.js 22.18 yoki yangisi kerak (`node --version`).
-
-```bash
-npm install -g teamhouse
-teamhouse --help
-```
-
-Yangilash: `npm install -g teamhouse@latest`. O'chirish: `npm uninstall -g teamhouse`.
-
-- `EACCES` xatosi chiqsa, `sudo` ishlatmang: Node'ni [nvm](https://github.com/nvm-sh/nvm) orqali o'rnating.
-- Avval zipdagi faylni `~/.local/bin` ga qo'ygan bo'lsangiz, ikkalasidan bittasini qoldiring. Qaysi biri ishlayotganini `which teamhouse` ko'rsatadi.
-- npm paketi Linux'da sinalgan. macOS va Windows'da hali sinalmagan.
-
-### Node'siz: relizdagi zip
+| Tizim   | Fayl                                  | Tekshirish yig'indisi |
+| ------- | ------------------------------------- | --------------------- |
+| Linux   | `TeamHouse-<versiya>-x86_64.AppImage` | `SHA256SUMS`          |
+| Windows | `TeamHouse-<versiya>-x64-setup.exe`   | `SHA256SUMS-windows`  |
 
 **Linux:**
 
 ```bash
-unzip teamhouse-cli-Linux-X64.zip
-mkdir -p ~/.local/bin
-mv teamhouse-linux-x64 ~/.local/bin/teamhouse
-chmod +x ~/.local/bin/teamhouse
-teamhouse --help
+sha256sum -c SHA256SUMS        # ikkala fayl bir papkada; natija "...AppImage: OK"
+chmod +x TeamHouse-<versiya>-x86_64.AppImage
+./TeamHouse-<versiya>-x86_64.AppImage
 ```
 
-Agar `teamhouse: command not found` chiqsa, `~/.local/bin` PATH da emas. Uni `~/.bashrc` ga qo'shing va terminalni qayta oching:
+`libfuse2` yo'q deb xabar bersa: `sudo apt install libfuse2t64` (Ubuntu 24.04+) yoki `--appimage-extract-and-run` bilan ishga tushiring. `teamhouse open` ilovani topishi uchun uni `~/Applications/` ga qo'ying. Batafsil: [docs/install.md](docs/install.md).
+
+**Windows** (haqiqiy kompyuterda hali sinalmagan):
+
+1. [Claude Code](https://code.claude.com/docs/en/setup) 2.1.139 yoki yangisi, tavsiya etilgan native o'rnatuvchi bilan. [Git for Windows](https://git-scm.com/downloads/win) tavsiya etiladi.
+2. `.exe` ni yuklang, yig'indisini tekshiring: PowerShell'da `Get-FileHash <fayl>`, natijani `SHA256SUMS-windows` bilan solishtiring.
+3. Ishga tushiring. Paket imzolanmagan, shuning uchun SmartScreen ogohlantiradi: **More info** → **Run anyway**. Ovoz bilan yozish Windows'da hali yo'q.
+
+### 2. `teamhouse` buyrug'i
+
+Node.js 22.18 yoki yangisi bilan (`node --version`):
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"
+npm install -g teamhouse
+teamhouse --version
 ```
 
-**macOS va Windows:** zipni oching, ichidagi faylni PATH'dagi papkaga qo'ying va `teamhouse --help` ni ishga tushiring. Windows'da fayl `.exe` bo'ladi. Bu ikki platforma hali sinalmagan: xato chiqsa, loyiha egasiga xabar bering.
+Yangilash: `npm install -g teamhouse@latest`. `EACCES` chiqsa `sudo` ishlatmang, Node'ni [nvm](https://github.com/nvm-sh/nvm) orqali o'rnating.
 
-## Birinchi ishga tushirish
+Node'siz: Releases'dagi `teamhouse-linux-x64`, `teamhouse-win32-x64.exe` yoki `teamhouse-darwin-arm64` faylini PATH'dagi papkaga `teamhouse` nomi bilan qo'yib, bajariladigan qiling (Linux: `mv teamhouse-linux-x64 ~/.local/bin/teamhouse && chmod +x ~/.local/bin/teamhouse`). Windows va macOS fayllari hali sinalmagan. Qaysi nusxa ishlayotganini `which teamhouse` ko'rsatadi.
 
-1. **Ilovani oching.** AppImage'ni ikki marta bosing yoki `./TeamHouse-...AppImage` deb ishga tushiring. Yoki CLI bilan: `teamhouse open`.
-2. **Doctor ekrani.** Ochilganda tekshiruv chiqadi. Hamma qatori "yaxshi" bo'lishi kerak. "Claude akkauntga kirgan" qizil bo'lsa, terminalda `claude` ni ishga tushirib kiring, so'ng ilovani qayta oching.
-3. **Ishchi qo'shing.** **Add worker** tugmasini bosing va ishchi uchun papka tanlang. Papka aniq loyiha papkasi bo'lsin, butun uy papkasi emas.
-4. **Ishonch so'rovi.** Claude papkaga birinchi marta kirganda "Yes, I trust this folder" deb so'raydi. Ishchi terminalida o'zingiz tanlang (pastga tugmasi, so'ng Enter). Standart tanlov "No, exit" bo'lgani uchun Enter bosilsa ishchi to'xtaydi.
-5. **Xabar yozing.** Chatda ishchiga yozing. Ishchi javobi chatda ko'rinadi.
+## Qanday ishlatiladi
 
-## Ilovadan foydalanish
+### Birinchi marta
 
-- **Ofis:** ishchilar stollarida ishlaydi va holatini ko'rsatadi.
-- **Terminal:** ishchilarning terminal chiqishi uchun yuqoridagi **Terminal** tabini oching.
-- **Chat:** siz va ishchilar bitta chatda yozishadi.
-- **Ovoz (beta):** chatda mikrofon tugmasi bor. Birinchi marta ishlatganda til modeli yuklab olish so'raladi; model faqat siz rozi bo'lganingizdan keyin yuklanadi. Aniqlik o'lchovlari: [docs/reports/voice-input.md](docs/reports/voice-input.md).
-- **Ruxsatlar va o'zgarishlar:** ishchi biror narsani o'zgartirmoqchi bo'lsa, ruxsat so'raydi. O'zgarishlar panelida qilingan o'zgarishlarni ko'rib, kerak bo'lsa qaytarishingiz mumkin.
+1. **Terminaldan:** loyiha papkasida `teamhouse` yozing. Ilova fonda ishga tushadi, shu papka uchun ishchi ochiladi va uning terminali shu oynada chiqadi. **Yoki ilovadan:** AppImage'ni oching (yoki `teamhouse open`), **Add worker** tugmasini bosing va aniq loyiha papkasini tanlang (butun uy papkasini emas).
+2. Ilova birinchi ochilganda **doctor** ekrani tekshiradi: vosita o'rnatilganmi, kirilganmi, terminal moduli ishlayaptimi. Qizil qator bo'lsa, ekrandagi maslahatga amal qiling.
+3. Vosita papkaga birinchi marta kirganda "bu papkaga ishonasizmi" deb so'raydi. Javobni ishchi terminalida o'zingiz tanlang (Claude'da standart "No, exit", shuning uchun Enter'ni ko'r-ko'rona bosmang).
+4. Ishchiga yozing: terminalda yoki ilovadagi chatda. Javobi o'sha yerda ko'rinadi.
 
-## `teamhouse` buyruqlari
-
-Buyruqlar ilova ishlab turganda ishlaydi.
-
-Loyiha papkasida argumentsiz `teamhouse` yozsangiz, `claude` kabi ishlaydi: shu papkaning ishchisi ochiladi (yo'q bo'lsa yangisi boshlanadi) va uning terminali sizning terminalingizda chiqadi. Yozasiz, javob olasiz, ruxsat va "ishonasizmi" savollariga ham shu yerda javob berasiz. **Ilova oynasi ochilmaydi** (ilova yopiq bo'lsa, fonda ishga tushadi). `Ctrl+]` chiqadi; ilovani siz emas, terminal ishga tushirgan bo'lsa, u ham to'xtaydi va ishchi keyingi safar davom etadi. `Ctrl+C` Claude'ga boradi. Oyna kerak bo'lsa `teamhouse open`.
-
-Claude'ning boshlang'ich oynasida (qisqichbaqa, "Claude Code", versiya) TeamHouse logosi, "TeamHouse Code" va TeamHouse versiyasi ko'rinadi. Bu faqat ekrandagi ko'rinish: ishchi haqiqiy Claude Code, hech narsa o'zgarmaydi. Claude'ning o'z oynasini ko'rish uchun `TEAMHOUSE_NO_BRAND=1 teamhouse`.
-
-Ruxsat so'rovlari: terminal ulangan ishchida so'rov ilovada ushlab turilmaydi, Claude uni o'z terminalida ko'rsatadi (xuddi `claude` ni qo'lda ishga tushirgandek). Terminal ulanmagan ishchilarda avvalgidek ilova oynasida tasdiqlanadi. Buning uchun CLI `0.3.0` va ilovaning shu o'zgarishli versiyasi kerak.
+### Terminalda
 
 ```bash
-teamhouse                            # shu papkaning ishchisi, terminalda
-teamhouse attach api                 # boshqa ishchining terminali
-teamhouse agy                        # shu papkada Antigravity (yoki: claude, codex, gemini)
-teamhouse gemini ~/projects/api      # boshqa papkada
-teamhouse add ~/projects/api --provider codex   # ishchini fonda boshlash
-teamhouse chat                       # guruh chati terminalda
-teamhouse office                     # kim nima qilyapti va qaysi AI bilan (jonli; chiqish: q)
-teamhouse list                       # ishchilar va holati
-teamhouse list --json                # shu narsa JSON ko'rinishida
-teamhouse add ~/projects/api         # papka bilan yangi ishchi
-teamhouse add ~/projects/api --name api
-teamhouse send api "testlarni ishga tushir"   # ishchiga xabar (nomi, id yoki id boshlanishi bilan)
-teamhouse status                     # ilova versiyasi, ishchilar soni, kutilayotgan ruxsatlar
-teamhouse open                       # ilovani ochish yoki oynasini oldinga chiqarish
+teamhouse                         # shu papkaning Claude ishchisi, terminalingizda (Ctrl+] chiqadi)
+teamhouse agy                     # shu papkada Antigravity (yoki: claude, codex, gemini)
+teamhouse gemini ~/projects/api   # boshqa papkada
+teamhouse office                  # kim nima qilyapti va qaysi AI bilan (jonli; chiqish: q)
+teamhouse attach api              # nomi api bo'lgan ishchining terminali
+teamhouse chat                    # guruh chati terminalda
+teamhouse add ~/projects/api --name api --provider codex   # ishchini fonda boshlash
+teamhouse send api "testlarni ishga tushir"                # ishchiga xabar
+teamhouse list                    # ishchilar va holati (--json: mashina o'qiydigan ko'rinish)
+teamhouse status                  # ilova versiyasi, ishchilar soni, kutilayotgan ruxsatlar
+teamhouse open                    # ilova oynasini ochish
 ```
 
-Chiqish kodlari: `0` muvaffaqiyat, `1` xato, `2` noto'g'ri buyruq, `3` ilova ishlamayapti, `4` ishchi topilmadi, `5` ilova so'rovni rad etdi.
+- **Ilova oynasi ochilmaydi.** Terminal ilovani fonda ishga tushiradi va chiqqanda (`Ctrl+]`) uni to'xtatadi; ishchi keyingi safar davom etadi. Oyna kerak bo'lsa: `teamhouse open`.
+- **Ruxsatlar:** terminal ulangan ishchida vosita ruxsat savolini o'z terminalida beradi, siz shu yerda javob berasiz. Ulanmagan ishchilarda ruxsat ilova oynasida tasdiqlanadi.
+- Claude'ning boshlang'ich oynasida TeamHouse logosi va nomi ko'rinadi. Bu faqat ekrandagi ko'rinish, ishchi haqiqiy Claude Code. O'zining oynasi uchun: `TEAMHOUSE_NO_BRAND=1 teamhouse`.
+- `teamhouse office`, `teamhouse <vosita>` va yuqoridagi boshlang'ich oyna keyingi versiyada chiqadi; hozirgi relizda ular bo'lmasligi mumkin (`teamhouse --version` bilan tekshiring).
+- Chiqish kodlari: `0` muvaffaqiyat, `1` xato, `2` noto'g'ri buyruq, `3` ilova ishlamayapti, `4` ishchi topilmadi, `5` ilova so'rovni rad etdi.
+- `teamhouse` ilovani `~/Applications/TeamHouse*.AppImage` (Linux) yoki `%LOCALAPPDATA%\Programs\TeamHouse\TeamHouse.exe` (Windows) dan qidiradi. Boshqa joyda bo'lsa, yo'lini `TEAMHOUSE_APP` ga yozing.
 
-> `teamhouse add` va `teamhouse send` haqiqiy Claude sessiyasini ishga tushiradi va sizning limitingizdan foydalanadi.
+### Ilovada
 
-`teamhouse open` ilovani quyidagi joylardan qidiradi: Linux'da `~/Applications/TeamHouse*.AppImage`, macOS'da `/Applications/TeamHouse.app`, Windows'da `%LOCALAPPDATA%\Programs\TeamHouse\TeamHouse.exe`. Boshqa joyda bo'lsa, yo'lini `TEAMHOUSE_APP` muhit o'zgaruvchisiga yozing.
+- **Ofis:** ishchilar stollarida ishlaydi va holatini ko'rsatadi; bo'sh ishchi oshxonaga chiqib qahva olib keladi.
+- **Terminal:** tanlangan ishchining terminali.
+- **Chat:** siz va ishchilar bitta chatda yozishadi. Koordinator reja tuzadi, siz uni tasdiqlaysiz, ishchilar vazifalarni olib bajaradi. Mikrofon tugmasi (beta): birinchi marta til modeli yuklab olish so'raladi, faqat siz rozi bo'lsangiz ([aniqlik o'lchovlari](docs/reports/voice-input.md)).
+- **Ruxsatlar va o'zgarishlar:** ishchi biror narsani o'zgartirmoqchi bo'lsa, ruxsat so'raydi; o'zgarishlar panelida nima o'zgarganini ko'rib, kerak bo'lsa qaytarasiz.
+- **Limit ko'rsatkichi va xato jurnali** bir joyda.
 
-## Windows ilovasi (sinalmagan) va macOS (hali yig'ilmagan)
+### Ehtiyot bo'ling
 
-Windows o'rnatuvchisi CI'da yig'iladi: u o'sha yerda o'rnatiladi, ilova ochiladi va `teamhouse status` ga javob beradi. Haqiqiy Windows kompyuterida va haqiqiy Claude bilan hali hech kim sinamagan.
+- Ishchilar tanlangan papkadagi fayllarni o'qiydi va o'zgartiradi: aniq loyiha papkasini tanlang.
+- Ruxsatlar va o'zgarishlar panelini muntazam ko'rib turing.
+- `teamhouse add`, `teamhouse send` va papkada `teamhouse` haqiqiy vosita sessiyasini ishga tushiradi va sizning limitingizdan foydalanadi.
 
-1. Talablar: Windows 10 1809 yoki yangisi, x64. [Claude Code](https://code.claude.com/docs/en/setup) 2.1.139 yoki yangisi, tavsiya etilgan native o'rnatuvchi bilan, va unga kirilgan. [Git for Windows](https://git-scm.com/downloads/win) tavsiya etiladi.
-2. `TeamHouse-<versiya>-x64-setup.exe` ni yuklab oling va SHA256 yig'indisini tekshiring (PowerShell: `Get-FileHash <fayl>`, natijani `SHA256SUMS-windows` bilan solishtiring).
-3. Faylni ishga tushiring. Paket imzolanmagan, shuning uchun SmartScreen ogohlantiradi: **"More info"** → **"Run anyway"**.
-
-Windows'da ovoz bilan yozish hozircha yo'q.
-
-- **macOS:** paket imzolanmagan bo'lishi mumkin, Gatekeeper ochishni to'sadi. Finder'da ilovani o'ng tugma bilan bosib **"Open"** ni tanlang. Yoki Terminalda karantin belgisini olib tashlang:
-  ```bash
-  xattr -cr /Applications/TeamHouse.app
-  ```
-
-## Xavfsizlik
-
-- Ishchilar tanlangan papkadagi fayllarni o'qiydi va o'zgartiradi. Papkani ehtiyotkorlik bilan tanlang (butun uy papkasini emas, aniq loyiha papkasini).
-- Ruxsatlar markazi va o'zgarishlar panelini muntazam ko'rib turing.
-- Paket hozircha imzolanmagan. Yuklab olgach SHA256 yig'indisini tekshiring.
-
-## Maxfiylik
-
-- TeamHouse o'zi hech qanday serverga ma'lumot yubormaydi: telemetriya, statistika va avtomatik yangilanish yo'q. Ilova faqat shu kompyuter ichidagi aloqani (`127.0.0.1`) ishlatadi; imlo tekshiruvi ham o'chirilgan, chunki u Linux'da lug'atni internetdan yuklaydi.
-- Ishchilar rasmiy Claude Code (`claude`) orqali ishlaydi. Shuning uchun siz yozgan so'rovlar, chat xabarlari va ishchilar o'qigan fayllar mazmuni Anthropic'ga yuboriladi, xuddi terminalda `claude` ishlatgandagidek. Anthropic'ning shartlari va maxfiylik siyosati amal qiladi.
-- TeamHouse Claude'ning kirish ma'lumotlarini o'qimaydi va global sozlamalaringizni (`~/.claude/settings.json`) o'zgartirmaydi.
-- Ishchilar ro'yxati, chat va jurnal faqat shu kompyuterda saqlanadi. Qayerda ekani [docs/install.md](docs/install.md#malumot-joylashuvi) da.
-
-Ilova ichida xuddi shu matnning qisqa varianti bor: menyu (⋯) → "Ma'lumot".
-
-## Muammolar
+### Muammo bo'lsa
 
 | Belgi                             | Sabab                          | Yechim                                                                  |
 | --------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| `libfuse.so.2` xatosi             | AppImage uchun `libfuse2` yo'q | `libfuse2t64` ni o'rnating yoki `--appimage-extract-and-run` ishlating  |
-| `teamhouse: command not found`    | `~/.local/bin` PATH da emas    | `export PATH="$HOME/.local/bin:$PATH"`                                  |
+| `libfuse.so.2` xatosi             | AppImage uchun `libfuse2` yo'q | `libfuse2t64` ni o'rnating yoki `--appimage-extract-and-run`            |
+| `teamhouse: command not found`    | PATH'da yo'q                   | `export PATH="$HOME/.local/bin:$PATH"` (Linux)                          |
 | `teamhouse open`: "app not found" | Ilova kutilgan joyda emas      | AppImage'ni `~/Applications/` ga qo'ying yoki `TEAMHOUSE_APP` ni yozing |
 | `teamhouse list`: kod 3           | Ilova ishlamayapti             | `teamhouse open`                                                        |
-| Ishchi "ishga tushmoqda"da qoladi | Ishonch so'rovi javobsiz       | Ishchi terminalida tanlovni o'zingiz bajaring                           |
+| Ishchi "ishga tushmoqda"da qoladi | Ishonch savoli javobsiz        | Ishchi terminalida tanlovni o'zingiz bajaring                           |
 
-Batafsil ma'lum muammolar: [docs/install.md](docs/install.md).
+Batafsil: [docs/install.md](docs/install.md).
 
-## Litsenziya
+---
 
-[MIT](LICENSE). Ilovaning grafikasi kodda chiziladi; tashqi rasm to'plamlari ishlatilmagan. Batafsil: [LICENSES.md](LICENSES.md).
-
-## Ishlab chiqish
-
-```bash
-pnpm install --frozen-lockfile
-pnpm --filter @teamhouse/desktop run dev          # ishlab chiqish rejimi
-pnpm --filter @teamhouse/desktop run dist:linux   # AppImage yig'ish -> apps/desktop/dist/
-```
-
-Yig'ilgan paketda `team-mcp.cjs` va `node-pty` `app.asar.unpacked` papkasida turadi. `node-pty` Electron uchun `apps/desktop/scripts/rebuild-pty.mjs` bilan yig'iladi.
-
-Hujjatlar: [docs/README.md](docs/README.md) · o'rnatish: [docs/install.md](docs/install.md) · holat: [docs/STATUS.md](docs/STATUS.md) · hisobotlar: [docs/reports/](docs/reports/)
-
-## Hissa qo'shish
-
-Loyihaga hissa qo'shish qoidalari, xavfsizlik va hamjamiyat me'yorlari bilan tanishing:
-
-- [Hissa qo'shish qo'llanmasi (CONTRIBUTING.md)](CONTRIBUTING.md)
-- [Xavfsizlik siyosati (SECURITY.md)](SECURITY.md)
-- [Hamjamiyat qoidalari (CODE_OF_CONDUCT.md)](CODE_OF_CONDUCT.md)
+[MIT litsenziya](LICENSE) ([LICENSES.md](LICENSES.md)) · [Hujjatlar](docs/README.md) · [Ishlab chiqish](docs/development/setup.md) · [Hissa qo'shish](CONTRIBUTING.md) · [Xavfsizlik siyosati](SECURITY.md) · [Hamjamiyat qoidalari](CODE_OF_CONDUCT.md)
