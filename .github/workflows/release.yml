@@ -1,4 +1,4 @@
-# Linux AppImage and Windows installer builds.
+# Linux AppImage, Windows installer and macOS DMG (arm64, unsigned) builds.
 # - pull_request / manual run: build + checks, the files are uploaded as workflow artifacts (no release).
 # - tag v<semver> (e.g. v0.1.0): build, then create a DRAFT GitHub release with the files and their checksums.
 #   The draft is never published automatically; the owner reviews it and publishes it by hand on GitHub.
@@ -202,9 +202,68 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  build-macos:
+    name: build macOS DMG (unsigned, arm64)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(jq -r .version apps/desktop/package.json)"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.25.1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm -r --workspace-concurrency=1 run typecheck
+
+      - name: Build node-pty for Electron (hard fail)
+        run: |
+          pnpm --filter @teamhouse/desktop run rebuild:pty
+          test -f apps/desktop/node_modules/node-pty/build/Release/pty.node
+
+      - name: Build DMG and checksums
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          pnpm --filter @teamhouse/desktop run build
+          pnpm --filter @teamhouse/desktop exec electron-builder --mac dmg --arm64 --publish never \
+            -c.extraMetadata.version="$APP_VERSION" \
+            -c.artifactName="TeamHouse-$APP_VERSION-arm64.dmg"
+          cd apps/desktop/dist
+          shasum -a 256 TeamHouse-*.dmg > SHA256SUMS-macos
+          shasum -a 256 -c SHA256SUMS-macos
+          ls -la
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: teamhouse-macos-dmg
+          path: |
+            apps/desktop/dist/TeamHouse-*.dmg
+            apps/desktop/dist/SHA256SUMS-macos
+          if-no-files-found: error
+          retention-days: 14
+
   draft-release:
     name: draft release
-    needs: [build-linux, build-windows]
+    needs: [build-linux, build-windows, build-macos]
     # A failed Windows build must not hold back the Linux release; its files are added only when it passed.
     if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-linux.result == 'success'
     runs-on: ubuntu-24.04
@@ -223,6 +282,12 @@ jobs:
           name: teamhouse-windows-installer
           path: dist
 
+      - uses: actions/download-artifact@v8
+        if: needs.build-macos.result == 'success'
+        with:
+          name: teamhouse-macos-dmg
+          path: dist
+
       - name: Create or update the DRAFT release (not published)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -236,6 +301,10 @@ jobs:
           if [[ -f SHA256SUMS-windows ]]; then
             sha256sum -c SHA256SUMS-windows
             FILES+=(TeamHouse-*-setup.exe SHA256SUMS-windows)
+          fi
+          if [[ -f SHA256SUMS-macos ]]; then
+            sha256sum -c SHA256SUMS-macos
+            FILES+=(TeamHouse-*.dmg SHA256SUMS-macos)
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber

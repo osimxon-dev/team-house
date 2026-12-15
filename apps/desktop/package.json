@@ -16,6 +16,7 @@
     "build": "electron-vite build",
     "dist:linux": "electron-vite build && electron-builder --linux AppImage --publish never",
     "dist:win": "electron-vite build && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-vite build && electron-builder --mac dmg --arm64 --publish never",
     "smoke": "install-electron && electron .",
     "postinstall": "install-electron && node scripts/rebuild-pty.mjs --soft",
     "test": "vitest run",
@@ -76,6 +77,19 @@
       "category": "Development",
       "icon": "resources/icons",
       "syncDesktopName": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "resources/icons/512x512.png",
+      "identity": null
     },
     "win": {
       "target": [

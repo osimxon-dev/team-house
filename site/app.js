@@ -9,6 +9,7 @@ const TEXT = {
     lead: 'Har bir ishchi sizning papkangizda ishlaydigan haqiqiy Claude Code sessiyasi. Codex, Gemini va Antigravity ham qo‘shiladi, oddiy terminal sifatida.',
     windows: 'Windows uchun yuklash',
     linux: 'Linux uchun yuklash',
+    macos: 'macOS uchun yuklash',
     checking: 'Relizlar tekshirilmoqda…',
     none: 'Hali reliz e’lon qilinmagan. Tugmalar birinchi relizdan keyin ishlaydi.',
     failed: 'Relizlarni tekshirib bo‘lmadi. Fayllarni GitHub’dagi relizlar sahifasidan oling.',
@@ -25,6 +26,7 @@ const TEXT = {
     lead: 'Every worker is a real Claude Code session in your own folder. Codex, Gemini and Antigravity can join too, as plain terminals.',
     windows: 'Download for Windows',
     linux: 'Download for Linux',
+    macos: 'Download for macOS',
     checking: 'Checking releases…',
     none: 'No release is published yet. The buttons work after the first one.',
     failed: 'Could not check the releases. Get the files from the releases page on GitHub.',
@@ -42,6 +44,7 @@ const TEXT = {
     lead: 'Каждый работник это настоящая сессия Claude Code в вашей папке. Codex, Gemini и Antigravity тоже подключаются, как обычные терминалы.',
     windows: 'Скачать для Windows',
     linux: 'Скачать для Linux',
+    macos: 'Скачать для macOS',
     checking: 'Проверяем релизы…',
     none: 'Релиз ещё не опубликован. Кнопки заработают после первого релиза.',
     failed: 'Не удалось проверить релизы. Скачайте файлы со страницы релизов на GitHub.',
@@ -58,6 +61,7 @@ const TEXT = {
 const BUTTONS = [
   { id: 'get-windows', key: 'windows', file: /-x64-setup\.exe$/ },
   { id: 'get-linux', key: 'linux', file: /-x86_64\.AppImage$/ },
+  { id: 'get-macos', key: 'macos', file: /-arm64\.dmg$/ },
 ];
 
 /** null while asking; then { version, urls } or { error: 'none' | 'failed' }. */
