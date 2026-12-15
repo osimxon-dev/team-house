@@ -15,7 +15,7 @@ Ikki qismdan iborat:
 
 Barcha vositalar ofisda ko'rinadi va ularga yozish mumkin. To'liq bog'lanish (ruxsatlar, limit, jamoa vositalari) faqat Claude Code'da; boshqalari oddiy terminal sifatida ishlaydi.
 
-> **Holat:** alfa. Linux (AppImage) va Windows (o'rnatuvchi) uchun yig'iladi; Windows paketi haqiqiy kompyuterda hali sinalmagan. macOS uchun ilova yo'q, faqat `teamhouse` buyrug'i bor.
+> **Holat:** alfa. Linux (AppImage) va Windows (o'rnatuvchi) uchun yig'iladi; Windows paketi haqiqiy kompyuterda hali sinalmagan. macOS uchun (Apple Silicon) DMG yig'iladi, imzolanmagan va sinalmagan; `teamhouse` buyrug'i ham bor.
 
 ### Maxfiylik
 
