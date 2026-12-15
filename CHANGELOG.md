@@ -7,7 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-First release will be `0.1.0` (not tagged yet).
+## [0.4.0] - 2026-12-15
+
+### Added
+
+- `teamhouse office`: who works on what, with which AI tool (Claude, Codex, Gemini, Antigravity), live in the terminal (#105).
+- `teamhouse claude|agy|codex|gemini [folder]` and `teamhouse add --provider`: one worker per AI tool and folder, attached in your terminal (#106).
+- A TeamHouse welcome box above the worker's terminal, and Claude Code's own welcome box shows TeamHouse's house, "TeamHouse Code" and our version. Display only; `TEAMHOUSE_NO_BRAND=1` shows Claude's own screen (#107, #108).
+- A download page for GitHub Pages (`site/`) that links to the files of the latest published release (#100).
+
+### Changed
+
+- The app API's worker summary now includes `provider` and `activity` (#105).
+- The xterm theme has dark ANSI colours for the light theme (#104).
+- README is in three parts: what it is, how to get it, how to use it (#109).
+
+## [0.3.0] - 2026-12-15
+
+### Added
+
+- `teamhouse` in a project folder opens that folder's worker in your terminal, like `claude`; `Ctrl+]` leaves. `teamhouse attach [worker]` and `teamhouse chat`. While a terminal is attached, TeamHouse does not hold that worker's permission requests: the tool asks in that terminal (#102).
+- App API: `GET /v1/agents/:id/stream`, `POST /v1/agents/:id/input`, `POST /v1/agents/:id/resize` (#102).
+
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- `teamhouse` on npm (`npm install -g teamhouse`); an interactive team chat in the terminal; `GET` and `POST /v1/chat` (#98).
+- `teamhouse` runs the app without its window (`--background`) and stops it on exit (#99).
+- Windows x64 installer built in CI (#97); a coffee break for idle workers (#95).
+
+## [0.1.0] - not tagged
+
+First build: Linux AppImage.
 
 ### Changed
 
