@@ -21,7 +21,7 @@ Usage:
   teamhouse status [--json]                  app version, worker counts, pending permissions
   teamhouse open                             open the app window
 
-The app must be running (except for "open"). Permission requests are answered only in the app.
+The app must be running (except for "open"). Permission requests are answered in the app, or in the worker's own terminal while you are attached.
 Exit codes: 0 ok, 1 error, 2 bad arguments, 3 app not running, 4 worker not found, 5 app refused.`;
 
 /** Runs one command line and returns the exit code. Never throws. */
@@ -29,7 +29,7 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
   try {
     const [cmd, ...rest] = argv;
     // In a terminal, no arguments opens this folder's worker (like `claude`); in a script or a pipe it prints the help.
-    if (cmd === undefined && e.tty) return await runAttach(e, e.tty());
+    if (cmd === undefined && e.tty) return await runAttach(e, e.tty(), { version });
     if (cmd === undefined || cmd === '--help' || cmd === '-h' || cmd === 'help') {
       e.out(HELP);
       return cmd === undefined ? EXIT.usage : EXIT.ok;
@@ -76,7 +76,11 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
       only(1, `teamhouse ${cmd} [folder]`);
       noFlags('json', 'name');
       if (!e.tty) throw new CliError(EXIT.usage, `teamhouse ${cmd} needs a terminal`);
-      return await runAttach(e, e.tty(), { provider: cmd, ...(positionals[0] ? { folder: positionals[0] } : {}) });
+      return await runAttach(e, e.tty(), {
+        version,
+        provider: cmd,
+        ...(positionals[0] ? { folder: positionals[0] } : {}),
+      });
     }
     switch (cmd) {
       case 'list':
@@ -103,7 +107,7 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         only(1, 'teamhouse attach [worker]');
         noFlags('json', 'name');
         if (!e.tty) throw new CliError(EXIT.usage, 'teamhouse attach needs a terminal');
-        return await runAttach(e, e.tty(), { ...(positionals[0] ? { who: positionals[0] } : {}) });
+        return await runAttach(e, e.tty(), { version, ...(positionals[0] ? { who: positionals[0] } : {}) });
       case 'office': {
         only(0, 'teamhouse office [--once] [--json]');
         noFlags('name');
