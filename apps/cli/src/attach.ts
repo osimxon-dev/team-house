@@ -1,7 +1,7 @@
 // `teamhouse` in a folder: the worker's own terminal, the way `claude` looks when you run it by hand. Output streams from
 // the app, keys go back. Ctrl+] leaves. A permission question appears here, in Claude's own prompt.
 import { basename, resolve } from 'node:path';
-import { PROVIDER_COLOR, PROVIDER_LABEL, paint } from './brand.js';
+import { bannerLines } from './banner.js';
 import { api, openStream } from './client.js';
 import { ensureApp, leave } from './shell.js';
 import { CliError, EXIT } from './errors.js';
@@ -45,6 +45,8 @@ export interface Target {
   who?: string;
   provider?: string;
   folder?: string;
+  /** The CLI's own version, shown in the welcome box. */
+  version?: string;
 }
 
 /** Streams the worker's terminal to the screen and the keys to the worker until Ctrl+], or the worker ends. */
@@ -126,10 +128,17 @@ export async function runAttach(e: Env, tty: Tty, target: Target = {}): Promise<
     if (who) worker = resolveWorker(who, (await api<{ agents: Worker[] }>(e, 'GET', '/v1/agents')).agents);
     else worker = await workerForFolder(e, target.folder ? resolve(e.cwd, target.folder) : e.cwd, provider);
     if (!alive(worker)) throw new CliError(EXIT.refused, `${worker.name} is not running`);
-    const tool = worker.provider ?? 'claude';
-    e.out(
-      `${worker.name} ${paint(PROVIDER_COLOR[tool] ?? '#c2b6a3', `(${PROVIDER_LABEL[tool] ?? tool})`, color)}: Ctrl+] leaves. Ctrl+C goes to ${PROVIDER_LABEL[tool] ?? tool}.`,
-    );
+    e.out('');
+    for (const l of bannerLines({
+      version: target.version ?? '',
+      provider: worker.provider ?? 'claude',
+      name: worker.name,
+      folder: worker.projectPath,
+      home: e.home,
+      color,
+    }))
+      e.out(l);
+    e.out('');
     await attach(e, tty, worker);
     e.out('');
     return EXIT.ok;
