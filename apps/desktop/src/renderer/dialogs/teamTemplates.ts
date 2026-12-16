@@ -32,39 +32,44 @@ export async function spawnTeam(
 }
 
 /**
- * The "Team" select, put above the one-worker fields. A team needs only the folder, so those fields are hidden while
- * one is chosen.
+ * The "Team" choices, put above the one-worker fields: one button per option, so a long team wraps instead of being
+ * cut off. A team needs only the folder, so those fields are hidden while one is chosen.
  */
 export function createTeamPicker(single: HTMLElement[]): {
   value(): TeamTemplate | undefined;
   relabel(): void;
   reset(): void;
 } {
-  const select = document.createElement('select');
-  const label = document.createElement('label');
+  const field = document.createElement('div');
+  field.className = 'field';
+  field.setAttribute('role', 'group');
   const title = document.createElement('span');
-  label.append(title, select);
-  single[0]!.before(label);
-  const show = (): void => {
-    for (const el of single) el.hidden = select.value !== '';
-  };
-  select.addEventListener('change', show);
+  title.className = 'field-label';
+  title.id = 'add-team-label';
+  field.setAttribute('aria-labelledby', title.id);
+  single[0]!.before(field);
+  let chosen: TeamTemplate | undefined;
+  const buttons = [undefined, ...(Object.keys(TEAM_TEMPLATES) as TeamTemplate[])].map((key) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'team-choice';
+    b.dataset['team'] = key ?? '';
+    b.addEventListener('click', () => choose(key));
+    return { key, b };
+  });
+  field.append(title, ...buttons.map((x) => x.b));
+  function choose(key: TeamTemplate | undefined): void {
+    chosen = key;
+    for (const x of buttons) x.b.setAttribute('aria-pressed', String(x.key === key));
+    for (const el of single) el.hidden = key !== undefined;
+  }
   return {
-    value: () => (select.value || undefined) as TeamTemplate | undefined,
+    value: () => chosen,
     relabel() {
       title.textContent = t('add.team');
-      const chosen = select.value;
-      select.replaceChildren(
-        new Option(t('add.teamNone'), ''),
-        ...Object.entries(TEAM_TEMPLATES).map(
-          ([key, roles]) => new Option(roles.map((r) => t(`role.${r}`)).join(' + '), key),
-        ),
-      );
-      select.value = chosen;
+      for (const { key, b } of buttons)
+        b.textContent = key ? TEAM_TEMPLATES[key].map((r) => t(`role.${r}`)).join(' + ') : t('add.teamNone');
     },
-    reset() {
-      select.value = '';
-      show();
-    },
+    reset: () => choose(undefined),
   };
 }
