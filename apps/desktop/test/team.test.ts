@@ -359,6 +359,23 @@ describe('G4: several agents, one team server', () => {
     expect(nudges(pw)).toHaveLength(1); // not nudged by its own post
   });
 
+  it('no nudge for what a busy worker already read with team_read; news after the read still nudges', async () => {
+    const { t, wes, pw } = await team({ timing: { nudgeMinMs: 0 } });
+    const wm = await t.mcp(pw);
+    await t.hook(pw, wes.id, 'UserPromptSubmit'); // busy
+    await t.call('chat.send', { text: 'first', mode: 'chat' });
+    await wm.tool('team_read');
+    await t.hook(pw, wes.id, 'Stop');
+    await wait(FAST.readySettleMs + 100);
+    expect(nudges(pw)).toHaveLength(0);
+
+    await t.hook(pw, wes.id, 'UserPromptSubmit');
+    await wm.tool('team_read');
+    await t.call('chat.send', { text: 'second', mode: 'chat' });
+    await t.hook(pw, wes.id, 'Stop');
+    await vi.waitFor(() => expect(nudges(pw)).toHaveLength(1));
+  });
+
   it('at most 3 workers at once; a stopped one frees a slot', async () => {
     const { t, wes } = await team();
     await expect(t.manager.spawn({ projectPath: t.proj })).rejects.toMatchObject({ code: 'conflict' });

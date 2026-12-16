@@ -294,6 +294,12 @@ export class AgentManager {
               .map((a) => ({ id: a.id, isCoordinator: a.isCoordinator })),
           locale: () => this.opts.store?.getSettings().locale ?? 'uz',
           nudge: (ids) => this.notifyTeam(ids),
+          caughtUp: (id) => {
+            const e = this.live.get(id);
+            if (!e) return;
+            e.nudgeDue = 0;
+            e.teamNudge = false;
+          },
           notice: (kind, text) => this.notice(kind, text),
           log: (level, area, msg) => this.opts.log?.[level](area, msg),
           saved: (m, from) => {

@@ -84,6 +84,8 @@ export interface TeamHooks {
   locale?(): Locale;
   /** Tell these agents there is something new in team_read. */
   nudge?(ids: string[]): void;
+  /** This agent just read everything new: a nudge still waiting for it would only cost a turn. */
+  caughtUp?(id: string): void;
   /** Something the user should see (limit hit, loop, plan problem). */
   notice(kind: NoticeKind, text: string): void;
   /** Diagnostics for the error log (no chat text). */
@@ -175,6 +177,7 @@ export class TeamChat {
       msgs = this.store.unreadFor(sessionId, this.store.getCursor(sessionId) ?? 0).slice(-50);
     }
     this.advanceCursor(sessionId);
+    this.hooks.caughtUp?.(sessionId);
     if (msgs.length > 0)
       this.guard.noteRead(sessionId, Math.max(...msgs.filter((m) => m.from !== sessionId).map((m) => m.depth), 0));
     const header =
