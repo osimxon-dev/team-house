@@ -249,6 +249,8 @@
   "usage.hint": "Потраченные токены по работникам и задачам в текущей сессии.",
   "usage.total": "Всего: {total} токенов",
   "usage.inOut": "вход {in} · выход {out}",
+  "usage.cacheRead": "из кеша {cacheRead}",
+  "usage.unknown": "неизвестно",
   "usage.workers": "По работникам",
   "usage.tasks": "По задачам",
   "usage.ended": "завершён",

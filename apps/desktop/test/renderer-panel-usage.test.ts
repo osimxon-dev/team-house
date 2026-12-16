@@ -103,7 +103,14 @@ describe('panels/usage', () => {
       seq: 3,
       ts: '2026-12-16T00:00:00.000Z',
       type: 'usage.updated',
-      payload: { sessionId: a1, inputTokens: 15_000, outputTokens: 2_500 },
+      payload: {
+        sessionId: a1,
+        inputTokens: 80_604,
+        outputTokens: 8,
+        rawInputTokens: 4,
+        cacheCreationTokens: 59_712,
+        cacheReadTokens: 20_888,
+      },
     } as AgentEvent);
 
     const ctx: PanelContext = {
@@ -118,8 +125,60 @@ describe('panels/usage', () => {
 
     createUsageView(ctx).render();
     const text = allText(body);
-    expect(text).toContain('17.5k');
+    expect(text).toContain('80.6k');
+    expect(text).toContain('20.9k');
     expect(text).toContain('Ali');
     expect(text).toContain('Landing');
+  });
+
+  it('renders unknown label in uz, en, ru when transcript cannot be read', () => {
+    vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
+    const title = new FakeEl('h2');
+    const body = new FakeEl('div');
+    const store = new AgentStore();
+    const a1 = '00000000-0000-4000-8000-000000000001';
+    store.apply({
+      v: 1,
+      seq: 1,
+      ts: '2026-12-16T00:00:00.000Z',
+      type: 'agents.snapshot',
+      payload: {
+        agents: [
+          {
+            id: a1,
+            name: 'Ali',
+            role: 'frontend',
+            projectPath: '/tmp/proj',
+            spriteKey: 'worker-1',
+            status: 'idle',
+            isCoordinator: false,
+            startedAt: '2026-12-16T00:00:00.000Z',
+          },
+        ],
+      },
+    });
+    store.apply({
+      v: 1,
+      seq: 2,
+      ts: '2026-12-16T00:00:00.000Z',
+      type: 'usage.updated',
+      payload: { sessionId: a1, inputTokens: 0, outputTokens: 0, usageUnknown: true },
+    } as AgentEvent);
+
+    const ctx: PanelContext = {
+      title: title as unknown as HTMLElement,
+      body: body as unknown as HTMLElement,
+      bridge: {} as Bridge,
+      store,
+      nameOf: (id) => id,
+      kind: () => 'usage',
+      render: () => {},
+    };
+
+    for (const locale of ['uz', 'en', 'ru'] as const) {
+      setLocale(locale);
+      createUsageView(ctx).render();
+      expect(allText(body)).toContain(DICTS[locale]['usage.unknown']);
+    }
   });
 });

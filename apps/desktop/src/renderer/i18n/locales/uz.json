@@ -249,6 +249,8 @@
   "usage.hint": "Joriy seansda har bir ishchi va vazifa bo‘yicha sarflangan tokenlar.",
   "usage.total": "Jami: {total} token",
   "usage.inOut": "kirish {in} · chiqish {out}",
+  "usage.cacheRead": "keshdan o‘qilgan {cacheRead}",
+  "usage.unknown": "nomaʼlum",
   "usage.workers": "Ishchilar bo‘yicha",
   "usage.tasks": "Vazifalar bo‘yicha",
   "usage.ended": "tugagan",

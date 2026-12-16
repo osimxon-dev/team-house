@@ -14,6 +14,11 @@ export function formatTokens(n: number): string {
   return `${(n / 1_000_000).toFixed(2)}M`;
 }
 
+function formatInOut(inputTokens: number, outputTokens: number, cacheReadTokens: number): string {
+  const base = t('usage.inOut', { in: formatTokens(inputTokens), out: formatTokens(outputTokens) });
+  return `${base} · ${t('usage.cacheRead', { cacheRead: formatTokens(cacheReadTokens) })}`;
+}
+
 export function createUsageView(ctx: PanelContext): UsageView {
   const { title, body, store, nameOf } = ctx;
 
@@ -28,12 +33,15 @@ export function createUsageView(ctx: PanelContext): UsageView {
     const workerTotal = workers.reduce((s, w) => s + w.inputTokens + w.outputTokens, 0);
     const totalIn = workers.length > 0 ? workers.reduce((s, w) => s + w.inputTokens, 0) : agg.inputTokens;
     const totalOut = workers.length > 0 ? workers.reduce((s, w) => s + w.outputTokens, 0) : agg.outputTokens;
+    const totalCacheRead = workers.reduce((s, w) => s + w.cacheReadTokens, 0);
     const totalAll = totalIn + totalOut;
+    const anyUnknown = workers.some((w) => w.usageUnknown);
+    const allUnknown = workers.length > 0 && workers.every((w) => w.usageUnknown);
 
     const summary = el('div', 'usage-summary');
     summary.append(
-      el('strong', undefined, t('usage.total', { total: formatTokens(totalAll) })),
-      el('span', 'muted', t('usage.inOut', { in: formatTokens(totalIn), out: formatTokens(totalOut) })),
+      el('strong', undefined, t('usage.total', { total: allUnknown ? t('usage.unknown') : formatTokens(totalAll) })),
+      el('span', 'muted', allUnknown ? t('usage.unknown') : formatInOut(totalIn, totalOut, totalCacheRead)),
     );
     const lim = store.limits();
     if (lim?.fiveHour || lim?.weekly) {
@@ -44,7 +52,7 @@ export function createUsageView(ctx: PanelContext): UsageView {
     }
     wrap.append(summary);
 
-    if (workers.length === 0 && tasks.length === 0 && totalAll === 0) {
+    if (workers.length === 0 && tasks.length === 0 && totalAll === 0 && !anyUnknown) {
       wrap.append(el('p', 'muted', t('usage.empty')));
       body.replaceChildren(wrap);
       return;
@@ -64,15 +72,15 @@ export function createUsageView(ctx: PanelContext): UsageView {
         head.append(el('strong', undefined, w.name));
         if (w.role) head.append(el('span', 'muted', `· ${w.role}`));
         if (!w.active) head.append(el('span', 'muted', `(${t('usage.ended')})`));
-        head.append(el('span', 'usage-total', `${formatTokens(sum)} (${pct}%)`));
+        head.append(el('span', 'usage-total', w.usageUnknown ? t('usage.unknown') : `${formatTokens(sum)} (${pct}%)`));
         const meta = el(
           'p',
           'usage-meta muted',
-          t('usage.inOut', { in: formatTokens(w.inputTokens), out: formatTokens(w.outputTokens) }),
+          w.usageUnknown ? t('usage.unknown') : formatInOut(w.inputTokens, w.outputTokens, w.cacheReadTokens),
         );
         const bar = el('div', 'usage-bar');
         const fill = el('span', 'usage-fill');
-        fill.style.width = `${pct}%`;
+        fill.style.width = `${w.usageUnknown ? 0 : pct}%`;
         bar.append(fill);
         li.append(head, meta, bar);
         ul.append(li);
@@ -98,7 +106,7 @@ export function createUsageView(ctx: PanelContext): UsageView {
         const meta = el(
           'p',
           'usage-meta muted',
-          t('usage.inOut', { in: formatTokens(task.inputTokens), out: formatTokens(task.outputTokens) }),
+          formatInOut(task.inputTokens, task.outputTokens, task.cacheReadTokens),
         );
         li.append(head, meta);
         ul.append(li);
