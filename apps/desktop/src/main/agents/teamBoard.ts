@@ -24,6 +24,8 @@ export interface BoardDeps {
   /** A short line from TeamHouse itself to the user's chat (a worker ended, a task failed). Never sent to agents as a nudge. */
   say(text: string, i18n?: { key: string; params?: Record<string, string | number> }): void;
   now(): string;
+  /** Set while new tasks must not start because the 5-hour window is nearly used up. */
+  limitHold?(): { usedPct: number; resetsAt?: string | undefined } | undefined;
 }
 export interface TaskInput {
   key: string;
@@ -47,6 +49,9 @@ const TERMINAL = new Set(['done', 'failed', 'cancelled']);
 const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 export class TaskBoard {
+  /** The reset time already announced in chat: one line per window, not one per refused claim. */
+  private heldFor: string | undefined;
+
   constructor(
     private readonly store: SqliteStore,
     private readonly guard: TeamGuard,
@@ -215,6 +220,7 @@ export class TaskBoard {
       : mine.find((t) => t.status === 'claimed');
     if (!task) throw new BoardError(taskId ? 'that task is not assigned to you' : 'you have no task ready to claim');
     if (task.status === 'running') throw new BoardError('you are already running that task');
+    this.checkLimit();
     const r = this.store.claimTask(task.id, sessionId, LIMITS.maxRunning);
     if (r === 'busy') throw new BoardError('you already have a running task: finish it with team_task_done first');
     if (r === 'full')
@@ -225,6 +231,30 @@ export class TaskBoard {
     if (r === 'taken') throw new BoardError(`task ${task.key} is not ready (status ${task.status})`);
     this.publish(plan.id, task.id);
     return this.store.getTask(task.id) as StoredTask;
+  }
+
+  /** Running tasks go on; only a new start is refused. */
+  private checkLimit(): void {
+    const hold = this.deps.limitHold?.();
+    if (!hold) return;
+    const window = hold.resetsAt ?? 'unknown';
+    if (this.heldFor !== window) {
+      this.heldFor = window;
+      const time = hold.resetsAt
+        ? new Date(hold.resetsAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+        : undefined;
+      // shortcut: nobody is woken when the window resets, the user writes to the team; add a timer if that is missed.
+      this.deps.say(
+        `The 5-hour limit is ${hold.usedPct}% used, so no new task starts.${time ? ` It resets at ${time}.` : ''} Write to the team after the reset to continue.`,
+        {
+          key: time ? 'chat.system.limitHoldUntil' : 'chat.system.limitHold',
+          params: { pct: hold.usedPct, ...(time ? { time } : {}) },
+        },
+      );
+    }
+    throw new BoardError(
+      `The 5-hour limit is ${hold.usedPct}% used: do not start new tasks. Stop and wait for the user.`,
+    );
   }
 
   done(sessionId: string, taskId: string, result: string, ok: boolean): PlanInfo {

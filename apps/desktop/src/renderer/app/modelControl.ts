@@ -1,4 +1,4 @@
-// The ⋯ menu's two model choices. They apply to workers started or resumed afterwards.
+// The ⋯ menu's limit saving: two model choices (for workers started or resumed afterwards) and the 80% guard.
 import type { WorkerModel } from '@teamhouse/shared';
 import type { Bridge } from '../ipc/bridge';
 import { $ } from '../utils/dom';
@@ -17,9 +17,14 @@ export function setupModelControl(bridge: Bridge): void {
     box.addEventListener('change', () => {
       void bridge.invoke('settings.set', { [key]: box.value as WorkerModel });
     });
+  const guard = $<HTMLInputElement>('#menu-limit-guard');
+  guard.addEventListener('change', () => {
+    void bridge.invoke('settings.set', { limitGuard: guard.checked });
+  });
   void bridge.invoke('settings.get', {}).then((r) => {
     if (!r.ok) return;
     boxes.coordinatorModel.value = r.data.coordinatorModel ?? 'default';
     boxes.workerModel.value = r.data.workerModel ?? 'default';
+    guard.checked = r.data.limitGuard ?? false;
   });
 }

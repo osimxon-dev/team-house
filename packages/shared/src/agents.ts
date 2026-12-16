@@ -420,6 +420,8 @@ export const agentCommands = {
       /** Model of the coordinator and of the other workers. Absent: `default`. */
       coordinatorModel: workerModel.optional(),
       workerModel: workerModel.optional(),
+      /** Start no new task above 80% of the 5-hour window. Off by default. */
+      limitGuard: z.boolean().optional(),
     }),
   },
   /** `permissionMode` applies to workers started or resumed after the change. */
@@ -434,6 +436,7 @@ export const agentCommands = {
       voiceAutoSend: z.boolean().optional(),
       coordinatorModel: workerModel.optional(),
       workerModel: workerModel.optional(),
+      limitGuard: z.boolean().optional(),
     }),
     output: none,
   },
