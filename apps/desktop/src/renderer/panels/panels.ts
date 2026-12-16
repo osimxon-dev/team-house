@@ -10,6 +10,7 @@ import { createChangesView } from './changes';
 import { createTimelineView } from './timeline';
 import { createDoctorView } from './doctor';
 import { createHistoryView } from './history';
+import { createUsageView } from './usage';
 import { renderAbout } from './about';
 import { renderGuest } from './guest';
 
@@ -45,6 +46,7 @@ export function createPanels(
   const timeline = createTimelineView(ctx);
   const doctor = createDoctorView(ctx);
   const history = createHistoryView(ctx);
+  const usage = createUsageView(ctx);
 
   closeBtn.addEventListener('click', () => api.close());
   dlg.addEventListener('close', () => {
@@ -61,6 +63,7 @@ export function createPanels(
     else if (kind === 'timeline') timeline.render();
     else if (kind === 'doctor') doctor.render();
     else if (kind === 'history') history.render();
+    else if (kind === 'usage') usage.render();
     else if (kind === 'about') renderAbout(ctx);
     else if (kind === 'guest') renderGuest(ctx, guestId);
   }
@@ -85,7 +88,7 @@ export function createPanels(
       kind = null;
     },
     refresh() {
-      if (kind === 'permissions' || kind === 'guest') render();
+      if (kind === 'permissions' || kind === 'guest' || kind === 'usage') render();
       if (kind === 'changes') changes.refresh();
     },
     handleEvent(e) {

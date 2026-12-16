@@ -53,6 +53,7 @@ describe('app/menu', () => {
     const nodes = new Map<string, FakeNode>([
       ['#menu-changes', makeNode()],
       ['#menu-timeline', makeNode()],
+      ['#menu-usage', makeNode()],
       ['#menu-history', makeNode()],
       ['#menu-welcome', makeNode()],
       ['#menu-doctor', makeNode()],
