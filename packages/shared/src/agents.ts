@@ -305,6 +305,7 @@ export const agentErrorReason = z.enum([
   'folder_not_found',
   'claude_not_started',
   'too_many_workers',
+  'worktree_gone',
   'already_running',
   'no_transcript',
   'agent_gone',
@@ -422,6 +423,8 @@ export const agentCommands = {
       workerModel: workerModel.optional(),
       /** Start no new task above 80% of the 5-hour window. Off by default. */
       limitGuard: z.boolean().optional(),
+      /** Each new worker except the coordinator gets its own git worktree and branch. Off by default. */
+      worktrees: z.boolean().optional(),
       /** Saving mode. Off by default. */
       savingMode: z.boolean().optional(),
     }),
@@ -440,6 +443,7 @@ export const agentCommands = {
       workerModel: workerModel.optional(),
       limitGuard: z.boolean().optional(),
       savingMode: z.boolean().optional(),
+      worktrees: z.boolean().optional(),
     }),
     output: none,
   },

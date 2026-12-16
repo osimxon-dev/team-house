@@ -43,6 +43,7 @@ import {
   type ChatMessageOut,
   type TeamServer,
 } from './team.js';
+import { addWorktree, type Worktree } from './worktree.js';
 import { BoardError, TaskBoard } from './teamBoard.js';
 import { SubagentTracker, subagentSignal } from './subagents.js';
 import { liveLimits, lowestLeft, mergeLimits, readRateLimits, type LimitWindows } from './limitState.js';
@@ -68,6 +69,8 @@ export class AgentError extends Error {
 export interface ManagerOptions {
   /** Where per-session settings files live (userData/sessions). */
   dataDir: string;
+  /** Where the workers' git worktrees are made (the `worktrees` setting). Default: `<dataDir>/worktrees`. */
+  worktreeDir?: string;
   spawnPty: SpawnPty;
   emit: (event: AgentEvent) => void;
   /** Saved workers, projects and settings. Without it the manager is memory-only (unit tests of stage A). */
@@ -242,7 +245,7 @@ export class AgentManager {
         dir: this.opts.dataDir,
         sessionOf: (id) => {
           const s = this.list().find((a) => a.id === id);
-          return s ? { id: s.id, projectPath: s.projectPath } : undefined;
+          return s ? { id: s.id, projectPath: s.worktreePath ?? s.projectPath } : undefined;
         },
         ...(this.opts.gitCheck ? { git: this.opts.gitCheck } : {}),
         log: (msg) => this.opts.log?.warn('changes', msg),
@@ -582,7 +585,34 @@ export class AgentManager {
       isCoordinator: role.toLowerCase() === 'coordinator',
       startedAt: new Date().toISOString(),
     };
-    return this.launch(session, integrated ? ['--session-id', id] : [], !!input.role?.trim());
+    const tree = await this.isolate(session);
+    try {
+      return await this.launch(session, integrated ? ['--session-id', id] : [], !!input.role?.trim());
+    } catch (e) {
+      await tree?.undo();
+      throw e;
+    }
+  }
+
+  /** The `worktrees` setting: a new worker (not the coordinator) gets its own copy. Without git it shares the folder, and says so. */
+  private async isolate(session: AgentSession): Promise<Worktree | undefined> {
+    if (!this.opts.store?.getSettings().worktrees || session.isCoordinator) return undefined;
+    const root = this.opts.worktreeDir ?? join(this.opts.dataDir, 'worktrees');
+    try {
+      const tree = await addWorktree(session.projectPath, root, session.id);
+      session.worktreePath = tree.cwd;
+      return tree;
+    } catch (e) {
+      this.opts.log?.warn('worktree', e instanceof Error ? e.message : 'failed');
+      this.chat?.system(
+        `${session.name} got no worktree (the folder needs git and a commit): it works in the folder itself.`,
+        {
+          key: 'chat.system.noWorktree',
+          params: { name: session.name },
+        },
+      );
+      return undefined;
+    }
   }
 
   private checkCapacity(): void {
@@ -615,6 +645,11 @@ export class AgentManager {
         'Claude has no conversation saved for this worker (nothing was ever sent to it), so it cannot be resumed',
         'no_transcript',
       );
+    // Claude finds the conversation by folder, and the work is there: never fall back to the main folder.
+    if (saved.worktreePath)
+      await resolveFolder(saved.worktreePath).catch(() => {
+        throw new AgentError('not_found', `the worker's worktree is gone: ${saved.worktreePath}`, 'worktree_gone');
+      });
     const session = toSession({ ...saved, projectPath }, 'starting');
     return this.launch(session, ['--resume', sessionId], saved.role !== 'worker');
   }
@@ -668,10 +703,17 @@ export class AgentManager {
       args.push('--mcp-config', mcpPath, '--allowedTools', TEAM_TOOLS.join(','));
       args.push('--append-system-prompt', teamSystemPrompt(session.name, role, session.isCoordinator));
     } else if (spec.integrated && withRole) args.push('--append-system-prompt', `Your role in this team: ${role}.`);
+    if (spec.integrated && session.worktreePath) {
+      const note =
+        'You work in your own git worktree, on your own branch. Teammates do not see your files until you commit and the branches are merged: commit your work, and say which branch it is on when you report.';
+      const at = args.indexOf('--append-system-prompt');
+      if (at < 0) args.push('--append-system-prompt', note);
+      else args[at + 1] = `${args[at + 1]}\n${note}`;
+    }
     let pty: PtyProc;
     try {
       pty = this.opts.spawnPty(spec.integrated ? (this.opts.claudeBin ?? 'claude') : spec.bin, args, {
-        cwd: projectPath,
+        cwd: session.worktreePath ?? projectPath,
         env: cleanEnv(this.opts.env ?? process.env),
         cols: this.opts.cols ?? 120,
         rows: this.opts.rows ?? 30,
@@ -1186,6 +1228,7 @@ function toSession(s: StoredSession, status: AgentStatus): AgentSession {
     name: s.name,
     role: s.role,
     projectPath: s.projectPath,
+    ...(s.worktreePath ? { worktreePath: s.worktreePath } : {}),
     spriteKey: s.spriteKey,
     ...(s.provider ? { provider: s.provider } : {}),
     status,

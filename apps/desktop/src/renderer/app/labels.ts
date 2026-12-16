@@ -39,6 +39,8 @@ export function applyLabels(
   $('#menu-notifications-label').textContent = t('menu.notifications');
   $('#menu-sounds-label').textContent = t('menu.sounds');
   $('#menu-limit-guard-label').textContent = t('menu.limitGuard');
+  $('#menu-worktrees-label').textContent = t('menu.worktrees');
+  $('#menu-worktrees-hint').textContent = t('menu.worktreesHint');
   $('#menu-saving-mode-label').textContent = t('menu.savingMode');
   $('#menu-limit-heading').textContent = t('menu.limitHeading');
   $('#menu-saving-hint').textContent = t('menu.savingHint');

@@ -17,6 +17,10 @@ export function setupModelControl(bridge: Bridge): void {
     box.addEventListener('change', () => {
       void bridge.invoke('settings.set', { [key]: box.value as WorkerModel });
     });
+  const trees = $<HTMLInputElement>('#menu-worktrees');
+  trees.addEventListener('change', () => {
+    void bridge.invoke('settings.set', { worktrees: trees.checked });
+  });
   const guard = $<HTMLInputElement>('#menu-limit-guard');
   const saving = $<HTMLInputElement>('#menu-saving-mode');
   // The group's heading and what saving mode does; applyLabels gives them their text.
@@ -47,6 +51,7 @@ export function setupModelControl(bridge: Bridge): void {
     boxes.workerModel.value = r.data.workerModel ?? 'default';
     guardChoice = r.data.limitGuard ?? false;
     saving.checked = r.data.savingMode ?? false;
+    trees.checked = r.data.worktrees ?? false;
     showGuard();
   });
 }

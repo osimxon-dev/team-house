@@ -41,6 +41,8 @@ describe('app/labels', () => {
       '#menu-doctor',
       '#menu-about',
       '#menu-settings',
+      '#menu-worktrees-label',
+      '#menu-worktrees-hint',
       '#settings-title',
       '#settings-close',
       '#btn-menu',

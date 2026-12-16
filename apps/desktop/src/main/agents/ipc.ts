@@ -137,6 +137,7 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
       coordinatorModel?: WorkerModel;
       workerModel?: WorkerModel;
       limitGuard?: boolean;
+      worktrees?: boolean;
       savingMode?: boolean;
     }) => {
       // `--dangerously-skip-permissions` is never enabled (project rule), so turning it on is refused instead of silently ignored.
@@ -158,6 +159,7 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
         ...(i.coordinatorModel ? { coordinatorModel: i.coordinatorModel } : {}),
         ...(i.workerModel ? { workerModel: i.workerModel } : {}),
         ...(i.limitGuard !== undefined ? { limitGuard: i.limitGuard } : {}),
+        ...(i.worktrees !== undefined ? { worktrees: i.worktrees } : {}),
         ...(i.savingMode !== undefined ? { savingMode: i.savingMode } : {}),
       });
       return {};

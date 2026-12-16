@@ -160,6 +160,7 @@ void app.whenReady().then(async () => {
   });
   const m = new AgentManager({
     dataDir: join(app.getPath('userData'), 'sessions'),
+    worktreeDir: join(app.getPath('userData'), 'worktrees'),
     spawnPty: nodePtySpawn(),
     store,
     log: logger,
