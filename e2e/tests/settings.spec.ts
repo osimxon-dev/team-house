@@ -18,7 +18,7 @@ test('the chosen language is saved and comes back after the app is closed and op
   const second = await launch();
   await expect(second.page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(second.page.locator('#btn-add')).toHaveText(tr('ru', 'bar.add'));
-  await expect(second.page.locator('#menu [data-lang="ru"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(second.page.locator('#settings-dialog [data-lang="ru"]')).toHaveAttribute('aria-pressed', 'true');
   expect(await storageGet(second.page, 'teamhouse.locale')).toBe('ru');
   expect((await savedSettings(second.page)).locale).toBe('ru');
   // The first-open dialog was seen before the restart and does not come back.

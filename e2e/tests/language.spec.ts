@@ -13,7 +13,10 @@ async function expectLanguage(page: Page, l: Locale): Promise<void> {
   await expect(page.locator('#menu-lang-label')).toHaveText(tr(l, 'bar.language'));
   await expect(page.locator('#btn-menu')).toHaveAttribute('aria-label', tr(l, 'bar.menu'));
   for (const other of ['uz', 'en', 'ru'] as const) {
-    await expect(page.locator(`#menu [data-lang="${other}"]`)).toHaveAttribute('aria-pressed', String(other === l));
+    await expect(page.locator(`#settings-dialog [data-lang="${other}"]`)).toHaveAttribute(
+      'aria-pressed',
+      String(other === l),
+    );
   }
 }
 
@@ -27,7 +30,7 @@ test('switching the language between uz, en and ru changes the texts on screen',
   for (const l of ['en', 'ru', 'uz'] as const) {
     await chooseLanguage(page, l);
     await expectLanguage(page, l);
-    // The menu closes and focus goes back to the ⋯ button.
+    // The settings close and focus goes back to the ⋯ button.
     await expect(page.locator('#menu')).toBeHidden();
     await expect(page.locator('#btn-menu')).toBeFocused();
   }

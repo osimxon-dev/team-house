@@ -23,41 +23,8 @@
           <button type="button" id="menu-history"></button>
           <button type="button" id="menu-welcome"></button>
           <button type="button" id="menu-doctor"></button>
+          <button type="button" id="menu-settings"></button>
           <button type="button" id="menu-about"></button>
-          <span id="menu-lang-label"></span>
-          <div class="lang-row">
-            <button type="button" data-lang="uz">O‘zbek</button>
-            <button type="button" data-lang="en">English</button>
-            <button type="button" data-lang="ru">Русский</button>
-          </div>
-          <label class="menu-toggle">
-            <input type="checkbox" id="menu-notifications" checked>
-            <span id="menu-notifications-label"></span>
-          </label>
-          <label class="menu-toggle">
-            <input type="checkbox" id="menu-sounds">
-            <span id="menu-sounds-label"></span>
-          </label>
-          <label class="menu-toggle">
-            <input type="checkbox" id="menu-voice-autosend">
-            <span id="menu-voice-autosend-label"></span>
-          </label>
-          <label class="menu-toggle">
-            <input type="checkbox" id="menu-saving-mode">
-            <span id="menu-saving-mode-label"></span>
-          </label>
-          <label class="menu-toggle">
-            <input type="checkbox" id="menu-limit-guard">
-            <span id="menu-limit-guard-label"></span>
-          </label>
-          <label class="menu-model">
-            <span id="menu-model-coordinator-label"></span>
-            <select id="menu-model-coordinator"></select>
-          </label>
-          <label class="menu-model">
-            <span id="menu-model-worker-label"></span>
-            <select id="menu-model-worker"></select>
-          </label>
         </div>
       </div>
     </div>
@@ -194,6 +161,24 @@
       <button type="submit" class="primary"></button>
     </div>
   </form>
+</dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <div class="settings-body">
+    <div class="settings-head"><h2 id="settings-title"></h2><button type="button" id="settings-close">×</button></div>
+    <span id="menu-lang-label"></span>
+    <div class="lang-row">
+      <button type="button" data-lang="uz">O‘zbek</button>
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="ru">Русский</button>
+    </div>
+    <label class="menu-toggle"><input type="checkbox" id="menu-notifications" checked><span id="menu-notifications-label"></span></label>
+    <label class="menu-toggle"><input type="checkbox" id="menu-sounds"><span id="menu-sounds-label"></span></label>
+    <label class="menu-toggle"><input type="checkbox" id="menu-voice-autosend"><span id="menu-voice-autosend-label"></span></label>
+    <label class="menu-toggle"><input type="checkbox" id="menu-saving-mode"><span id="menu-saving-mode-label"></span></label>
+    <label class="menu-toggle"><input type="checkbox" id="menu-limit-guard"><span id="menu-limit-guard-label"></span></label>
+    <label class="menu-model"><span id="menu-model-coordinator-label"></span><select id="menu-model-coordinator"></select></label>
+    <label class="menu-model"><span id="menu-model-worker-label"></span><select id="menu-model-worker"></select></label>
+  </div>
 </dialog>
 <script type="module" src="./app/main.ts"></script>
 </body>
