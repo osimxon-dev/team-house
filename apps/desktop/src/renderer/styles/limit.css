@@ -165,6 +165,11 @@
 
 /* ---- Narrow windows: the gauges get their own row under the title; each chip shares the width ---- */
 @media (max-width: 600px) {
+  /* The right chip's tip opens leftwards: even hidden, it would widen the page past the window. */
+  .lim:last-child .lim-tip {
+    left: auto;
+    right: 0;
+  }
   .bar {
     flex-wrap: wrap;
   }
