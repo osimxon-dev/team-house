@@ -26,6 +26,7 @@ Hozirgi holat (kodda tekshirilgan): limitni tejaydigan funksiya yo'q. `claude` i
 Hozir faqat `claude` uchun qilingan: kirish oynasidagi mascot o'rniga bizning uy logotipi, "Claude Code" o'rniga "TeamHouse Code" va bizning versiya (`apps/cli/src/rewrite.ts`, PR #108). `agy`, `codex` va `gemini` ning o'z kirish oynalari o'zgarishsiz chiqadi.
 
 Qilinadigan ish:
+
 1. Har vositaning haqiqiy kirish oynasini yozib olish (agy va gemini avval kirilmagan edi, kirib yozib olinadi; codex hali yozib olinmagan). Faqat foydalanuvchi ruxsati bilan.
 2. Har biri uchun `rewrite.ts` ga alohida qoida. Faqat nom ("TeamHouse Code"), logotip shakli va versiya bizniki. Accent rangi har doim agentniki: logotip ham o'sha rangda chiziladi (claude `#e0896a`, agy `#6fd3a6`, codex `#f5f5f5`, gemini `#7aa7ff`). TeamHouse amber rangi bu oynalarga kirmaydi.
 3. Noma'lum shakl bo'lsa tegmaslik (hozirgi xavfsiz qoida saqlanadi), `TEAMHOUSE_NO_BRAND=1` hammasini o'chiradi.

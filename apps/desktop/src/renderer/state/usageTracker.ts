@@ -90,9 +90,7 @@ export class UsageTracker {
   }
 
   workerUsages(): WorkerUsage[] {
-    return [...this.workers.values()].sort(
-      (a, b) => b.inputTokens + b.outputTokens - (a.inputTokens + a.outputTokens),
-    );
+    return [...this.workers.values()].sort((a, b) => b.inputTokens + b.outputTokens - (a.inputTokens + a.outputTokens));
   }
 
   taskUsages(): TaskUsage[] {

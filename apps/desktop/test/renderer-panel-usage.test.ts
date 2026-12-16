@@ -84,7 +84,13 @@ describe('panels/usage', () => {
       isCoordinator: false,
       startedAt: '2026-12-16T00:00:00.000Z',
     };
-    store.apply({ v: 1, seq: 1, ts: '2026-12-16T00:00:00.000Z', type: 'agents.snapshot', payload: { agents: [agent] } });
+    store.apply({
+      v: 1,
+      seq: 1,
+      ts: '2026-12-16T00:00:00.000Z',
+      type: 'agents.snapshot',
+      payload: { agents: [agent] },
+    });
     store.apply({
       v: 1,
       seq: 2,

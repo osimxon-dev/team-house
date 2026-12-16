@@ -12,6 +12,7 @@
 ## Tekshirish
 
 `npx pnpm@12.25.1 install --frozen-lockfile && npx pnpm@12.25.1 typecheck && npx pnpm@12.25.1 test && npx pnpm@12.25.1 build` — exit `0`:
+
 - `packages/shared`: 9 fayl, 105 test o‘tdi
 - `packages/tokens`: 1 fayl, 5 test o‘tdi
 - `apps/cli`: 7 fayl, 78 test o‘tdi

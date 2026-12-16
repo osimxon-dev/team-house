@@ -65,7 +65,11 @@ export function createUsageView(ctx: PanelContext): UsageView {
         if (w.role) head.append(el('span', 'muted', `· ${w.role}`));
         if (!w.active) head.append(el('span', 'muted', `(${t('usage.ended')})`));
         head.append(el('span', 'usage-total', `${formatTokens(sum)} (${pct}%)`));
-        const meta = el('p', 'usage-meta muted', t('usage.inOut', { in: formatTokens(w.inputTokens), out: formatTokens(w.outputTokens) }));
+        const meta = el(
+          'p',
+          'usage-meta muted',
+          t('usage.inOut', { in: formatTokens(w.inputTokens), out: formatTokens(w.outputTokens) }),
+        );
         const bar = el('div', 'usage-bar');
         const fill = el('span', 'usage-fill');
         fill.style.width = `${pct}%`;
@@ -91,7 +95,11 @@ export function createUsageView(ctx: PanelContext): UsageView {
         const who = task.assigneeId ? ` · ${nameOf(task.assigneeId)}` : '';
         head.append(el('span', 'muted', `${task.status}${who}`));
         head.append(el('span', 'usage-total', formatTokens(sum)));
-        const meta = el('p', 'usage-meta muted', t('usage.inOut', { in: formatTokens(task.inputTokens), out: formatTokens(task.outputTokens) }));
+        const meta = el(
+          'p',
+          'usage-meta muted',
+          t('usage.inOut', { in: formatTokens(task.inputTokens), out: formatTokens(task.outputTokens) }),
+        );
         li.append(head, meta);
         ul.append(li);
       }
