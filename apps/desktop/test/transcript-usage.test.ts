@@ -106,6 +106,20 @@ describe('TranscriptUsageTracker', () => {
     });
   });
 
+  it('counts a message once when a resumed transcript repeats it', async () => {
+    const dir = await makeTempDir();
+    const t1 = join(dir, 'first.jsonl');
+    const t2 = join(dir, 'resumed.jsonl');
+    const tracker = new TranscriptUsageTracker();
+
+    await writeFile(t1, msgLine('msg_1', 2, 40277, 0, 4) + '\n');
+    await tracker.ingest('s1', t1);
+    await writeFile(t2, [msgLine('msg_1', 2, 40277, 0, 4), msgLine('msg_2', 2, 19435, 20888, 4)].join('\n') + '\n');
+    await tracker.ingest('s1', t2);
+
+    expect(tracker.get('s1')).toMatchObject({ inputTokens: 80604, outputTokens: 8 });
+  });
+
   it('reports unknown when transcript cannot be read and recovers once readable', async () => {
     const dir = await makeTempDir();
     const missing = join(dir, 'missing.jsonl');

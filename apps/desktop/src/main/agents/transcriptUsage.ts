@@ -28,7 +28,6 @@ interface FileState {
   decoder: StringDecoder;
   remainder: string;
   messages: Map<string, MessageTokens>;
-  totals: TokenBreakdown;
   readable: boolean;
   failed: boolean;
   queue: Promise<boolean>;
@@ -115,7 +114,6 @@ export class TranscriptUsageTracker {
         decoder: new StringDecoder('utf8'),
         remainder: '',
         messages: new Map(),
-        totals: { ...ZERO },
         readable: false,
         failed: false,
         queue: Promise.resolve(false),
@@ -130,28 +128,16 @@ export class TranscriptUsageTracker {
   get(sessionId: string): SessionTranscriptUsage {
     const files = this.sessions.get(sessionId);
     if (!files || files.size === 0) return { ...ZERO, unknown: true };
-    let rawInputTokens = 0;
-    let cacheCreationTokens = 0;
-    let cacheReadTokens = 0;
-    let outputTokens = 0;
     let anyReadable = false;
     let anyFailed = false;
+    // A resumed or forked transcript repeats earlier messages, so message ids are counted once per session, not per file.
+    const messages = new Map<string, MessageTokens>();
     for (const f of files.values()) {
       if (f.readable) anyReadable = true;
       if (f.failed) anyFailed = true;
-      rawInputTokens += f.totals.rawInputTokens;
-      cacheCreationTokens += f.totals.cacheCreationTokens;
-      cacheReadTokens += f.totals.cacheReadTokens;
-      outputTokens += f.totals.outputTokens;
+      for (const [id, tokens] of f.messages) messages.set(id, tokens);
     }
-    return {
-      rawInputTokens,
-      cacheCreationTokens,
-      cacheReadTokens,
-      outputTokens,
-      inputTokens: rawInputTokens + cacheCreationTokens + cacheReadTokens,
-      unknown: !anyReadable && anyFailed,
-    };
+    return { ...sumMessages(messages), unknown: !anyReadable && anyFailed };
   }
 
   deleteSession(sessionId: string): void {
@@ -177,7 +163,6 @@ export class TranscriptUsageTracker {
       state.decoder = new StringDecoder('utf8');
       state.remainder = '';
       state.messages.clear();
-      state.totals = { ...ZERO };
       changed = true;
     }
 
@@ -224,10 +209,7 @@ export class TranscriptUsageTracker {
         state.remainder = '';
       }
 
-      if (parsedAny) {
-        state.totals = sumMessages(state.messages);
-        changed = true;
-      }
+      if (parsedAny) changed = true;
       return changed;
     } catch {
       if (!state.readable) state.failed = true;

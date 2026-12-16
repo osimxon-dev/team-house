@@ -8,6 +8,12 @@
 - `apps/desktop/src/renderer/state/usageTracker.ts`, `apps/desktop/src/renderer/panels/usage.ts`, `apps/desktop/src/renderer/i18n/locales/{uz,en,ru}.json`: `WorkerUsage` va `TaskUsage` da kirish, keshga yozilgan, keshdan o‘qilgan va chiqish tokenlari alohida saqlanadi; vazifalar bo‘yicha sarf shu jamlanma o‘sishidan hisoblanadi; panelda keshdan o‘qilgan tokenlar alohida ko‘rsatiladi (`uz`, `en`, `ru`) va transcript o‘qib bo‘lmaganda raqam o‘rniga `nomaʼlum` / `unknown` / `неизвестно` chiqadi.
 - Testlar: `apps/desktop/test/transcript-usage.test.ts` qo‘shildi (`[2, 40277, 0, 4]` va `[2, 19435, 20888, 4]` -> kirish `80604`, chiqish `8`, keshga yozilgan `59712`, keshdan o‘qilgan `20888`, `message.id` dublikati, `/clear`, `agent_transcript_path`, o‘qib bo‘lmaydigan fayl); `runtime-next.test.ts`, `renderer-usage.test.ts` va `renderer-panel-usage.test.ts` yangilandi.
 
+## Ko‘rikdan keyingi tuzatishlar
+
+- Oyna qayta yuklanganda sarf rejadan oldin yuboriladi, shuning uchun faol vazifaga butun sessiya sarfi yozilmaydi (vazifaning qayta yuklashdan oldingi sarfi 0 dan boshlanadi).
+- `message.id` endi sessiyaning barcha transcript fayllari bo‘yicha bir marta sanaladi.
+- Barcha tekshiruvlar exit `0`, `apps/desktop`: 809 test o‘tdi, 2 o‘tkazib yuborildi. Ilova oynasida qayta yuklash qo‘lda sinalmadi.
+
 ## Subagent sarfi
 
 - `SubagentStop` hook payloadida `agent_transcript_path` kelganida subagentning alohida transcript fayli ham ota ishchi sessiyasi hisobiga qo‘shiladi (`TranscriptUsageTracker`).

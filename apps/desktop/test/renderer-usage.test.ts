@@ -63,6 +63,19 @@ describe('UsageTracker via AgentStore', () => {
     expect(store.workerUsages().find((w) => w.sessionId === a1)?.inputTokens).toBe(1200);
   });
 
+  it('does not charge a task with spend replayed before the plan (page reload)', () => {
+    const store = new AgentStore();
+    const a1 = '00000000-0000-4000-8000-000000000001';
+
+    // main/index.ts replays in this order: workers, usage, then the plan.
+    store.apply(ev(1, 'agents.snapshot', { agents: [makeAgent(a1, 'Ali')] }));
+    store.apply(ev(2, 'usage.updated', { sessionId: a1, inputTokens: 80000, outputTokens: 8 }));
+    store.apply(ev(3, 'task.updated', { id: 't1', title: 'Task 1', status: 'running', assigneeId: a1 }));
+    store.apply(ev(4, 'usage.updated', { sessionId: a1, inputTokens: 80100, outputTokens: 10 }));
+
+    expect(store.taskUsages()[0]).toMatchObject({ inputTokens: 100, outputTokens: 2 });
+  });
+
   it('attributes cumulative transcript deltas (including cache tokens) to the active task of that worker', () => {
     const store = new AgentStore();
     const a1 = '00000000-0000-4000-8000-000000000001';
