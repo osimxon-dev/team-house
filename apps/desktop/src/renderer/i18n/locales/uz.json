@@ -47,6 +47,7 @@
   "chat.system.taskFailedNoWorker": "\"{key}\" vazifasi bajarilmadi: {name} ishchisi yakunlandi va boshqa ishlayotgan ishchi yo‘q.",
   "chat.system.taskReassignedRetry": "{name} ishchisi \"{key}\" vazifasini bajarayotganda yakunlandi. \"{key}\" vazifasi {nextName} ga berildi (bitta qayta urinish).",
   "chat.system.taskReassigned": "{name} ishchisi yakunlandi. \"{key}\" vazifasi {nextName} ga berildi.",
+  "chat.system.compactHint": "{name}: suhbat uzayib ketdi, endi har navbat limitni ko‘proq sarflaydi. Uning terminalida /compact deb yozing yoki to‘xtatib, yangi ishchi qo‘shing.",
   "chat.system.limitHoldUntil": "5 soatlik limitning {pct}% i ishlatildi, yangi vazifa boshlanmaydi. {time} da yangilanadi. Davom ettirish uchun shundan keyin jamoaga yozing.",
   "chat.system.limitHold": "5 soatlik limitning {pct}% i ishlatildi, yangi vazifa boshlanmaydi. Limit yangilangach jamoaga yozing.",
   "plan.title": "Reja",

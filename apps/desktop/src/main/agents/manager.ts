@@ -48,6 +48,7 @@ import { SubagentTracker, subagentSignal } from './subagents.js';
 import { liveLimits, lowestLeft, mergeLimits, readRateLimits, type LimitWindows } from './limitState.js';
 import { LIMITS, TeamGuard, type NoticeKind } from './teamLimits.js';
 import { TranscriptUsageTracker } from './transcriptUsage.js';
+import { ContextAdvice } from './contextAdvice.js';
 
 /**
  * A refusal the user may see. `message` is short technical English (for logs and tests); `reason` + `detail` let the UI
@@ -217,6 +218,7 @@ export class AgentManager {
   >();
   private readonly transcriptUsage = new TranscriptUsageTracker();
   private accountLimits: LimitWindows | undefined;
+  private readonly contextAdvice = new ContextAdvice();
   /**
    * Other session ids our workers' hooks reported (a worker that ran `/clear` writes a new transcript under a new id,
    * while its hooks still come to its own URL). Owned too, so such a transcript is never shown as a guest.
@@ -1123,6 +1125,13 @@ export class AgentManager {
         this.opts.emit(this.build('agent.updated', { id: entry.session.id, patch: { contextLeftPct: left } }));
       }
     }
+    // `total_input_tokens` is the size of the context right now, not what the session has spent.
+    const { name } = entry.session;
+    if (this.contextAdvice.check(entry.session.id, num(cw['total_input_tokens']), used))
+      this.chat?.system(
+        `${name}: the conversation is long, so every turn now costs more of the limit. Type /compact in its terminal, or stop it and add a new worker.`,
+        { key: 'chat.system.compactHint', params: { name } },
+      );
     // Account-wide: every session reports the same two windows, so reports are merged, not taken one by one (a session
     // that idled through a reset must not bring back the old number). Neither present (API key, Claude still fetching
     // them, older Claude) = unknown, never a guess.

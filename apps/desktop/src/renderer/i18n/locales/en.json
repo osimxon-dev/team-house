@@ -47,6 +47,7 @@
   "chat.system.taskFailedNoWorker": "Task \"{key}\" failed: worker {name} ended and no other worker is running.",
   "chat.system.taskReassignedRetry": "Worker {name} ended while running task \"{key}\". Task \"{key}\" was given to {nextName} (one retry).",
   "chat.system.taskReassigned": "Worker {name} ended. Task \"{key}\" was given to {nextName}.",
+  "chat.system.compactHint": "{name}: the conversation is long, so every turn now costs more of the limit. Type /compact in its terminal, or stop it and add a new worker.",
   "chat.system.limitHoldUntil": "{pct}% of the 5-hour limit is used, so no new task starts. It resets at {time}. Write to the team after that to continue.",
   "chat.system.limitHold": "{pct}% of the 5-hour limit is used, so no new task starts. Write to the team after the limit resets.",
   "plan.title": "Plan",
