@@ -293,6 +293,10 @@ export type AgentEvent = z.infer<typeof agentEvent>;
 export const workerPermissionMode = z.enum(['default', 'acceptEdits', 'plan']);
 export type WorkerPermissionMode = z.infer<typeof workerPermissionMode>;
 
+/** What a `claude` worker gets as `--model` (a CLI alias). `default` = no flag, Claude picks as before. */
+export const workerModel = z.enum(['default', 'opus', 'sonnet', 'haiku']);
+export type WorkerModel = z.infer<typeof workerModel>;
+
 /**
  * Why a command failed, for the UI to say it in the user's language. Optional: without it the UI falls back to `code`.
  * `detail` carries the one value the text needs (a full folder path, a number).
@@ -413,6 +417,9 @@ export const agentCommands = {
       voiceLang: locale.optional(),
       /** Send the dictated text at once (chat mode only). Off by default. */
       voiceAutoSend: z.boolean().optional(),
+      /** Model of the coordinator and of the other workers. Absent: `default`. */
+      coordinatorModel: workerModel.optional(),
+      workerModel: workerModel.optional(),
     }),
   },
   /** `permissionMode` applies to workers started or resumed after the change. */
@@ -425,6 +432,8 @@ export const agentCommands = {
       sounds: z.boolean().optional(),
       voiceLang: locale.optional(),
       voiceAutoSend: z.boolean().optional(),
+      coordinatorModel: workerModel.optional(),
+      workerModel: workerModel.optional(),
     }),
     output: none,
   },

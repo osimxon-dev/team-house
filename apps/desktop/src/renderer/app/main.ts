@@ -34,6 +34,7 @@ import { renderLimitPanel } from '../agents/limitPanel';
 import { SubagentBoard } from '../agents/subagents';
 import { $ } from '../utils/dom';
 import { applyLabels } from './labels';
+import { setupModelControl } from './modelControl';
 import { setupMenu } from './menu';
 import { createSoundPlayer } from './sound';
 import { createSoundControl } from './soundControl';
@@ -144,6 +145,7 @@ setupMenu(
   () => welcome.open(),
 );
 
+setupModelControl(bridge);
 const tabs = setupTabs(app, () => selectedId);
 setInterval(() => { if (store.guests().length > 0) paint(); }, 30_000); // keeps "N min ago" of guests current
 

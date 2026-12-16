@@ -619,6 +619,9 @@ export class AgentManager {
     // or team settings it does not know.
     const spec = PROVIDERS[providerOf(session.provider)];
     const args = spec.integrated ? [...sessionArgs, '--permission-mode', mode, '--settings', settingsPath] : [];
+    const settings = this.opts.store?.getSettings();
+    const model = session.isCoordinator ? settings?.coordinatorModel : settings?.workerModel;
+    if (spec.integrated && model && model !== 'default') args.push('--model', model);
     if (spec.integrated && this.team && this.opts.teamMcpPath) {
       const mcpPath = join(dir, 'mcp.json');
       // The token is in this 0600 file (not in argv, so not in `ps`).
