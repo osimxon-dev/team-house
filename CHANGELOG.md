@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
+### Added
+
+- A usage panel: tokens spent per worker and per task, with cache reads shown apart (#118, #119).
+- Choose the model of the coordinator and of the other workers: default, Opus, Sonnet or Haiku (#120).
+- Ready teams in the "Add worker" dialog, and a `developer` role (#123).
+- An option to start no new team task once more than 80% of the 5-hour limit is used (#121). Off by default.
+- Saving mode: that guard, at most 2 workers, and Sonnet for workers without a chosen model (#122). Off by default.
+- A chat hint to run `/compact` when a worker's context grows large (#124).
+
+### Fixed
+
+- The "Add worker" dialog no longer scrolls sideways in a narrow window (#123).
+
+### Not yet tried with a real `claude`
+
+- The 80% guard and the `/compact` hint are covered by unit tests only. How much each option saves has not been measured.
+
 ## [0.4.1] - 2026-12-15
 
 ### Added
