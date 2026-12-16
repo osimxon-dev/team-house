@@ -1,9 +1,9 @@
-// The ⋯ menu in the header: Changes, Check, About, and the language buttons.
+// The ⋯ menu in the header (the views) and the settings dialog it opens (language and switches).
 import type { Locale } from '../i18n';
 import type { Panels } from '../panels/panels';
 import { $ } from '../utils/dom';
 
-/** Wires the menu. `chooseLocale` runs before the menu closes and gives focus back to the ⋯ button. */
+/** Wires the menu and the settings dialog. */
 export function setupMenu(
   panels: Panels,
   chooseLocale: (l: Locale) => void,
@@ -35,6 +35,17 @@ export function setupMenu(
     setMenu(false);
     panels.open('doctor');
   });
+  $('#menu-settings').addEventListener('click', () => {
+    setMenu(false);
+    $<HTMLDialogElement>('#settings-dialog').showModal();
+  });
+  const settings = $<HTMLDialogElement>('#settings-dialog');
+  $('#settings-close').addEventListener('click', () => settings.close());
+  settings.addEventListener('click', (e) => {
+    if (e.target === settings) settings.close();
+  });
+  // The item that opened it is hidden again by then, so focus goes to the menu button.
+  settings.addEventListener('close', () => menuBtn.focus());
   $('#menu-about').addEventListener('click', () => {
     setMenu(false);
     panels.open('about');
@@ -49,8 +60,6 @@ export function setupMenu(
   for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-lang]')))
     b.addEventListener('click', () => {
       chooseLocale(b.dataset['lang'] as Locale);
-      setMenu(false);
-      menuBtn.focus();
     });
   $<HTMLInputElement>('#menu-notifications').addEventListener('change', (e) => {
     toggleNotifications?.((e.currentTarget as HTMLInputElement).checked);

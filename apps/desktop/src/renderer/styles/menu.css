@@ -1,7 +1,27 @@
-/* The ⋯ menu's limit saving group. The menu never leaves a narrow window: long lines wrap instead. */
-#menu {
-  width: max-content;
-  max-width: min(340px, calc(100vw - 32px));
+/* The settings dialog: language, switches and the limit saving group. */
+#settings-dialog {
+  width: min(420px, calc(100vw - 32px));
+}
+.settings-body {
+  display: grid;
+  gap: 2px;
+}
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.settings-head h2 {
+  margin: 0;
+}
+/* Rows, not form fields: undo the dialog's field label and input sizes. */
+#settings-dialog label > span {
+  color: inherit;
+  font-size: var(--text-sm);
+}
+#settings-dialog input {
+  min-height: 0;
+  padding: 0;
 }
 
 .menu-hint {

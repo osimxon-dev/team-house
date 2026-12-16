@@ -13,8 +13,10 @@ export function tr(locale: Locale, key: Key, vars: Record<string, string> = {}):
   return DICTS[locale][key].replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? `{${k}}`);
 }
 
-/** Opens the ⋯ menu and presses a language button, like a person would. */
+/** Opens the settings from the ⋯ menu, presses a language button and closes them, like a person would. */
 export async function chooseLanguage(page: Page, locale: Locale): Promise<void> {
   await page.locator('#btn-menu').click();
-  await page.locator(`#menu [data-lang="${locale}"]`).click();
+  await page.locator('#menu-settings').click();
+  await page.locator(`#settings-dialog [data-lang="${locale}"]`).click();
+  await page.locator('#settings-close').click();
 }

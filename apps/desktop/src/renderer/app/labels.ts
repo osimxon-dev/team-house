@@ -31,6 +31,9 @@ export function applyLabels(
   $('#menu-welcome').textContent = t('menu.welcome');
   $('#menu-doctor').textContent = t('menu.doctor');
   $('#menu-about').textContent = t('menu.about');
+  $('#menu-settings').textContent = t('menu.settings');
+  $('#settings-title').textContent = t('menu.settings');
+  $('#settings-close').setAttribute('aria-label', t('panel.close'));
   $('#btn-menu').setAttribute('aria-label', t('bar.menu'));
   $('#menu-lang-label').textContent = t('bar.language');
   $('#menu-notifications-label').textContent = t('menu.notifications');

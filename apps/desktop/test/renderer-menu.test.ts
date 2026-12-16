@@ -58,6 +58,9 @@ describe('app/menu', () => {
       ['#menu-welcome', makeNode()],
       ['#menu-doctor', makeNode()],
       ['#menu-about', makeNode()],
+      ['#menu-settings', makeNode()],
+      ['#settings-close', makeNode()],
+      ['#settings-dialog', Object.assign(makeNode(), { showModal: vi.fn(), close: vi.fn() })],
       ['#menu', makeNode()],
       ['#btn-menu', makeNode()],
       ['#menu-notifications', makeNode()],
@@ -117,11 +120,17 @@ describe('app/menu', () => {
     nodes.get('#menu-about')!.trigger('click');
     expect(panels.open).toHaveBeenCalledWith('about');
 
-    // Language button calls chooseLocale, closes menu, and focuses menuBtn.
+    // Settings opens its dialog; a language button calls chooseLocale; closing gives focus back to the menu button.
+    const dialog = nodes.get('#settings-dialog') as FakeNode & { showModal(): void; close(): void };
     menuBtn.trigger('click');
+    nodes.get('#menu-settings')!.trigger('click');
+    expect(dialog.showModal).toHaveBeenCalled();
+    expect(menu.hidden).toBe(true);
     langButtons[1]!.trigger('click');
     expect(chooseLocale).toHaveBeenCalledWith('en');
-    expect(menu.hidden).toBe(true);
+    nodes.get('#settings-close')!.trigger('click');
+    expect(dialog.close).toHaveBeenCalled();
+    dialog.trigger('close');
     expect(menuBtn.focused).toBe(1);
 
     // Checkboxes forward checked state.
