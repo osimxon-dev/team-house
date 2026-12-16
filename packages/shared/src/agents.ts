@@ -422,6 +422,8 @@ export const agentCommands = {
       workerModel: workerModel.optional(),
       /** Start no new task above 80% of the 5-hour window. Off by default. */
       limitGuard: z.boolean().optional(),
+      /** Saving mode. Off by default. */
+      savingMode: z.boolean().optional(),
     }),
   },
   /** `permissionMode` applies to workers started or resumed after the change. */
@@ -437,6 +439,7 @@ export const agentCommands = {
       coordinatorModel: workerModel.optional(),
       workerModel: workerModel.optional(),
       limitGuard: z.boolean().optional(),
+      savingMode: z.boolean().optional(),
     }),
     output: none,
   },

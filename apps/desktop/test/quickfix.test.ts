@@ -123,6 +123,25 @@ describe('T1: workers start in the `default` permission mode', () => {
     m.accountLimits = window(10, '2000-01-01T00:00:00.000Z');
     expect(m.limitHold()).toBeUndefined();
   });
+  it('saving mode: two workers, sonnet for workers without a choice, the guard on; off restores', async () => {
+    const s = await setup();
+    const modelOf = (i: number): string | undefined => {
+      const a = s.sp.ptys[i]!.args;
+      return a.includes('--model') ? a[a.indexOf('--model') + 1] : undefined;
+    };
+    expect((await s.call('settings.set', { savingMode: true })).ok).toBe(true);
+    await s.manager.spawn({ projectPath: s.proj, role: 'coordinator' });
+    await s.manager.spawn({ projectPath: s.proj });
+    expect([modelOf(0), modelOf(1)]).toEqual([undefined, 'sonnet']);
+    await expect(s.manager.spawn({ projectPath: s.proj })).rejects.toThrow('at most 2 workers');
+    const m = s.manager as unknown as { accountLimits: unknown; limitHold(): unknown };
+    m.accountLimits = { fiveHour: { leftPct: 10, resetsAt: '2030-01-01T00:00:00.000Z' } };
+    expect(m.limitHold()).toBeDefined();
+    await s.call('settings.set', { savingMode: false });
+    expect(m.limitHold()).toBeUndefined();
+    await s.manager.spawn({ projectPath: s.proj });
+    expect(modelOf(2)).toBeUndefined();
+  });
   it('modes without prompts are refused (validation) and nothing is saved', async () => {
     const s = await setup();
     for (const bad of ['bypassPermissions', 'auto', 'dontAsk', 'manual', '']) {
@@ -230,9 +249,7 @@ describe('T3: errors say what happened and what to do, in the user language', ()
     const full = await s.call('agent.spawn', { projectPath: s.proj });
     expect(full.error).toMatchObject({ code: 'conflict', reason: 'too_many_workers', detail: '1' });
     setLocale('uz');
-    expect(errorText(full.error!)).toBe(
-      'Bir vaqtda koʻpi bilan 1 ta ishchi ishlay oladi (xotira yetmaydi). Avval bittasini toʻxtating.',
-    );
+    expect(errorText(full.error!)).toBe('Bir vaqtda koʻpi bilan 1 ta ishchi ishlay oladi. Avval bittasini toʻxtating.');
     const unsafe = await s.call('settings.set', { skipPermissions: true });
     expect(unsafe.error).toMatchObject({ code: 'validation', reason: 'unsafe_permissions' });
     const gone = await s.call('permission.answer', { requestId: 'r1', allow: true });

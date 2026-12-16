@@ -353,9 +353,10 @@ export class AgentManager {
     this.opts.emit(this.build('team.notice', { kind, text, at: new Date().toISOString() }));
   }
 
-  /** The opt-in `limitGuard` setting: more than 80% of the 5-hour window used. An unknown or reset window holds nothing. */
+  /** The opt-in `limitGuard` setting (saving mode turns it on too): more than 80% of the 5-hour window used. An unknown or reset window holds nothing. */
   private limitHold(): { usedPct: number; resetsAt?: string | undefined } | undefined {
-    if (!this.opts.store?.getSettings().limitGuard) return undefined;
+    const settings = this.opts.store?.getSettings();
+    if (!settings?.limitGuard && !settings?.savingMode) return undefined;
     const w = liveLimits(this.accountLimits, Date.now())?.fiveHour;
     return w && w.leftPct < 20 ? { usedPct: 100 - w.leftPct, resetsAt: w.resetsAt } : undefined;
   }
@@ -577,11 +578,12 @@ export class AgentManager {
   }
 
   private checkCapacity(): void {
-    const max = this.opts.maxWorkers ?? LIMITS.maxWorkers;
+    const full = this.opts.maxWorkers ?? LIMITS.maxWorkers;
+    const max = this.opts.store?.getSettings().savingMode ? Math.min(full, LIMITS.savingWorkers) : full;
     if (this.live.size >= max)
       throw new AgentError(
         'conflict',
-        `at most ${max} workers can run at once (memory). Stop one first.`,
+        `at most ${max} workers can run at once. Stop one first.`,
         'too_many_workers',
         String(max),
       );
@@ -628,7 +630,9 @@ export class AgentManager {
     const spec = PROVIDERS[providerOf(session.provider)];
     const args = spec.integrated ? [...sessionArgs, '--permission-mode', mode, '--settings', settingsPath] : [];
     const settings = this.opts.store?.getSettings();
-    const model = session.isCoordinator ? settings?.coordinatorModel : settings?.workerModel;
+    let model = session.isCoordinator ? settings?.coordinatorModel : settings?.workerModel;
+    // Saving mode picks a cheaper model for workers only where the user has not chosen one.
+    if (settings?.savingMode && !session.isCoordinator && (model ?? 'default') === 'default') model = 'sonnet';
     if (spec.integrated && model && model !== 'default') args.push('--model', model);
     if (spec.integrated && this.team && this.opts.teamMcpPath) {
       const mcpPath = join(dir, 'mcp.json');
