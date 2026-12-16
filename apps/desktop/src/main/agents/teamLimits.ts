@@ -9,6 +9,8 @@ export const LIMITS = {
   questionDepth: 4,
   /** Workers alive at once (7 GB machine). */
   maxWorkers: 3,
+  /** Workers alive at once in saving mode. */
+  savingWorkers: 2,
   /** Tasks running at once. */
   maxRunning: 3,
   maxTasks: 8,

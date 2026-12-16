@@ -137,6 +137,7 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
       coordinatorModel?: WorkerModel;
       workerModel?: WorkerModel;
       limitGuard?: boolean;
+      savingMode?: boolean;
     }) => {
       // `--dangerously-skip-permissions` is never enabled (project rule), so turning it on is refused instead of silently ignored.
       // Modes without prompts (bypassPermissions, auto, dontAsk) are not in the schema: they fail validation before this runs.
@@ -157,6 +158,7 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
         ...(i.coordinatorModel ? { coordinatorModel: i.coordinatorModel } : {}),
         ...(i.workerModel ? { workerModel: i.workerModel } : {}),
         ...(i.limitGuard !== undefined ? { limitGuard: i.limitGuard } : {}),
+        ...(i.savingMode !== undefined ? { savingMode: i.savingMode } : {}),
       });
       return {};
     },

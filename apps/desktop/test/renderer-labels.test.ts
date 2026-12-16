@@ -45,6 +45,7 @@ describe('app/labels', () => {
       '#menu-notifications-label',
       '#menu-sounds-label',
       '#menu-limit-guard-label',
+      '#menu-saving-mode-label',
       '#menu-model-coordinator-label',
       '#menu-model-worker-label',
       '#menu-model-coordinator option[value="default"]',
