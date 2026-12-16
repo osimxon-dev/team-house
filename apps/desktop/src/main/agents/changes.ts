@@ -570,7 +570,8 @@ export class ChangeTracker {
   }
 
   private projectOf(sessionId: string): string | undefined {
-    return this.opts.sessionOf(sessionId)?.projectPath ?? this.store.getSession(sessionId)?.projectPath;
+    const saved = this.store.getSession(sessionId);
+    return this.opts.sessionOf(sessionId)?.projectPath ?? saved?.worktreePath ?? saved?.projectPath;
   }
 
   async list(sessionId?: string): Promise<{ git: boolean; warning?: string; changes: ChangeView[] }> {
@@ -586,7 +587,7 @@ export class ChangeTracker {
     }
     if (rows.length === 0)
       for (const s of [...this.store.activeSessions(), ...this.store.historySessions()])
-        if (!sessionId || s.id === sessionId) projects.add(s.projectPath);
+        if (!sessionId || s.id === sessionId) projects.add(s.worktreePath ?? s.projectPath);
     let git = true;
     for (const p of projects) if (!(await this.isGit(p))) git = false;
     return {

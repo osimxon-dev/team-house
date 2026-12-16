@@ -81,6 +81,8 @@ export interface StoredSession {
   name: string;
   role: string;
   projectPath: string;
+  /** The worker's own git worktree, where it runs instead of `projectPath`. */
+  worktreePath?: string;
   spriteKey: string;
   /** Missing = Claude (sessions saved before providers existed). */
   provider?: AgentProvider;
@@ -112,6 +114,7 @@ export interface Settings {
   workerModel?: WorkerModel;
   /** Start no new task above 80% of the 5-hour window. Off when absent. */
   limitGuard?: boolean;
+  worktrees?: boolean;
   /** Cheaper worker model, the limit guard and fewer workers, without overwriting those choices. Off when absent. */
   savingMode?: boolean;
 }
@@ -191,6 +194,12 @@ export class SqliteStore {
     } catch {
       /* column already there */
     }
+    try {
+      // The worker's own git worktree (the `worktrees` setting). NULL = it runs in the project folder.
+      this.db.exec('ALTER TABLE sessions ADD COLUMN worktree_path TEXT');
+    } catch {
+      /* column already there */
+    }
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS changes (
         session_id TEXT NOT NULL, path TEXT NOT NULL, existed INTEGER NOT NULL, snapshot TEXT, after_hash TEXT,
@@ -220,10 +229,11 @@ export class SqliteStore {
   saveSession(s: AgentSession): void {
     this.db
       .prepare(
-        `INSERT INTO sessions (id, name, role, project_path, sprite_key, is_coordinator, started_at, active, provider)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+        `INSERT INTO sessions (id, name, role, project_path, sprite_key, is_coordinator, started_at, active, provider, worktree_path)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
        ON CONFLICT(id) DO UPDATE SET name = excluded.name, role = excluded.role, project_path = excluded.project_path,
          sprite_key = excluded.sprite_key, is_coordinator = excluded.is_coordinator, provider = excluded.provider,
+         worktree_path = COALESCE(excluded.worktree_path, worktree_path),
          active = 1, ended_at = NULL, end_reason = NULL, forgotten = 0`,
       )
       .run(
@@ -235,6 +245,7 @@ export class SqliteStore {
         s.isCoordinator ? 1 : 0,
         s.startedAt,
         s.provider ?? 'claude',
+        s.worktreePath ?? null,
       );
   }
 
@@ -574,6 +585,7 @@ export class SqliteStore {
       if (key === 'voiceLang' && (value === 'uz' || value === 'en' || value === 'ru')) out.voiceLang = value;
       if (key === 'voiceAutoSend') out.voiceAutoSend = value === 'true';
       if (key === 'limitGuard') out.limitGuard = value === 'true';
+      if (key === 'worktrees') out.worktrees = value === 'true';
       if (key === 'savingMode') out.savingMode = value === 'true';
       if (key === 'coordinatorModel' || key === 'workerModel') {
         const m = workerModel.safeParse(value);
@@ -595,6 +607,7 @@ export class SqliteStore {
     if (patch.voiceLang !== undefined) put.run('voiceLang', patch.voiceLang);
     if (patch.voiceAutoSend !== undefined) put.run('voiceAutoSend', String(patch.voiceAutoSend));
     if (patch.limitGuard !== undefined) put.run('limitGuard', String(patch.limitGuard));
+    if (patch.worktrees !== undefined) put.run('worktrees', String(patch.worktrees));
     if (patch.savingMode !== undefined) put.run('savingMode', String(patch.savingMode));
     for (const key of ['coordinatorModel', 'workerModel'] as const)
       if (patch[key] !== undefined) put.run(key, workerModel.parse(patch[key]));
@@ -609,6 +622,7 @@ function toSession(r: Row): StoredSession {
     name: str(r['name']),
     role: str(r['role']),
     projectPath: str(r['project_path']),
+    ...(typeof r['worktree_path'] === 'string' ? { worktreePath: r['worktree_path'] } : {}),
     spriteKey: str(r['sprite_key']),
     ...(typeof r['provider'] === 'string' ? { provider: r['provider'] as AgentProvider } : {}),
     isCoordinator: Number(r['is_coordinator']) === 1,
