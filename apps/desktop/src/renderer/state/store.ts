@@ -1,5 +1,6 @@
 // Agent list kept in step with main's events. Pure: no DOM, so it is unit tested.
 import type { AgentEvent, AgentSession, GuestSession, LimitWindow } from '@teamhouse/shared';
+import { UsageTracker, type TaskUsage, type WorkerUsage } from './usageTracker';
 
 export interface PendingPermission {
   requestId: string;
@@ -30,6 +31,7 @@ export class AgentStore {
   private taskMap = new Map<string, { id: string; title: string; status: string }>();
   private permMap = new Map<string, PendingPermission>();
   private usageBySession = new Map<string, UsageState>();
+  private usageTracker = new UsageTracker();
   private lastLimits: LimitWindows | undefined;
   private changeBump = 0;
   private listeners = new Set<Listener>();
@@ -87,6 +89,12 @@ export class AgentStore {
       ? { inputTokens: i, outputTokens: o }
       : { inputTokens: i, outputTokens: o, limitLeftPct: pct };
   }
+  workerUsages(): WorkerUsage[] {
+    return this.usageTracker.workerUsages();
+  }
+  taskUsages(): TaskUsage[] {
+    return this.usageTracker.taskUsages();
+  }
   /** Grows with every file.changed / conflict.detected, so panels know to reload their list. */
   changeVersion(): number {
     return this.changeBump;
@@ -106,6 +114,7 @@ export class AgentStore {
     if (e.type === 'agents.snapshot') {
       this.map = new Map(e.payload.agents.map((a) => [a.id, a]));
       this.permMap.clear(); // unanswered requests are re-sent right after a snapshot
+      this.usageTracker.apply(e);
       this.lastSeq = e.seq;
       this.stale = false;
       this.emit();
@@ -114,6 +123,7 @@ export class AgentStore {
     if (e.seq <= this.lastSeq) return; // duplicate or old
     if (this.lastSeq > 0 && e.seq > this.lastSeq + 1) this.stale = true;
     this.lastSeq = e.seq;
+    this.usageTracker.apply(e);
     switch (e.type) {
       case 'agent.added':
         this.map.set(e.payload.id, e.payload);
@@ -162,6 +172,8 @@ export class AgentStore {
       case 'task.updated':
         this.taskMap.set(e.payload.id, { id: e.payload.id, title: e.payload.title, status: e.payload.status });
         break;
+      case 'plan.updated':
+        break;
       default:
         return;
     }
@@ -171,6 +183,7 @@ export class AgentStore {
   /** Used by the UI after a successful agent.spawn so the character does not wait for the event. */
   upsert(a: AgentSession): void {
     this.map.set(a.id, a);
+    this.usageTracker.apply({ v: 1, seq: this.lastSeq, ts: a.startedAt, type: 'agent.added', payload: a });
     this.emit();
   }
 }

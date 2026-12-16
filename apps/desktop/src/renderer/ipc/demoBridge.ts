@@ -172,23 +172,22 @@ export function createDemoBridge(): Bridge {
         if (!empty && params.get('subagents') !== 'none') for (const list of demoSubagents({ many: agents[1]!.id, one: agents[3]!.id, two: agents[0]!.id })) l({ v: 1, seq: ++seq, ts: ts(), type: 'subagents.updated', payload: { parentId: list[0]!.parentId, subagents: list } });
         if (!empty && params.get('guests') !== 'none') l({ v: 1, seq: ++seq, ts: ts(), type: 'guests.updated', payload: { guests: demoGuests(Date.now()) } });
         if (plan) l({ v: 1, seq: ++seq, ts: ts(), type: 'plan.updated', payload: plan } as AgentEvent);
-        for (const t of empty ? [] : DEMO_TASKS) l({ v: 1, seq: ++seq, ts: ts(), type: 'task.updated', payload: { ...t } });
+        for (const t of empty ? [] : DEMO_TASKS) {
+          const assigneeId = ({ t1: agents[1]?.id, t3: agents[2]?.id, t6: agents[4]?.id } as Record<string, string | undefined>)[t.id];
+          l({ v: 1, seq: ++seq, ts: ts(), type: 'task.updated', payload: { ...t, ...(assigneeId ? { assigneeId } : {}) } });
+        }
         if (!empty && params.get('perms') !== 'none') for (const p of perms) l({ v: 1, seq: ++seq, ts: ts(), type: 'permission.requested', payload: { ...p } });
         const lim = params.get('limit');
-        if (lim !== null) l({ v: 1, seq: ++seq, ts: ts(), type: 'usage.updated', payload: { inputTokens: 184_000, outputTokens: 22_000, ...demoLimits(lim) } });
-        else if (!params.has('nolimit')) l({ v: 1, seq: ++seq, ts: ts(), type: 'usage.updated', payload: { inputTokens: 184_000, outputTokens: 22_000, limitLeftPct: 62, limits: { fiveHour: { leftPct: 77, resetsAt: new Date(Date.now() + 2 * 3600_000).toISOString() }, weekly: { leftPct: 62, resetsAt: new Date(Date.now() + 4 * 86_400_000).toISOString() } } } });
-        else l({ v: 1, seq: ++seq, ts: ts(), type: 'usage.updated', payload: { inputTokens: 184_000, outputTokens: 22_000 } });
-      });
-      start();
-      return () => { listeners.delete(l); };
+        const limExtra = lim !== null ? demoLimits(lim) : !params.has('nolimit') ? { limitLeftPct: 62, limits: { fiveHour: { leftPct: 77, resetsAt: new Date(Date.now() + 2 * 3600_000).toISOString() }, weekly: { leftPct: 62, resetsAt: new Date(Date.now() + 4 * 86_400_000).toISOString() } } } : {};
+        const shares = empty ? [] : [[68_000, 7_500], [54_000, 6_800], [32_000, 4_200], [18_000, 2_100], [12_000, 1_400]] as const;
+        if (!shares.length) l({ v: 1, seq: ++seq, ts: ts(), type: 'usage.updated', payload: { inputTokens: 184_000, outputTokens: 22_000, ...limExtra } });
+        else shares.forEach(([inputTokens, outputTokens], i) => agents[i] && l({ v: 1, seq: ++seq, ts: ts(), type: 'usage.updated', payload: { sessionId: agents[i].id, inputTokens, outputTokens, ...limExtra } }));
+      }); start(); return () => { listeners.delete(l); };
     },
   };
 }
 
-/**
- * `?limit=<5h>,<week>` for screenshots of each limit state, e.g. `?limit=20,8`. A window given as `-` is one Claude did
- * not report. Reset times are demo values: in 2 hours and in 4 days.
- */
+/** `?limit=<5h>,<week>` for screenshots of each limit state, e.g. `?limit=20,8`. */
 export function demoLimits(spec: string): { limitLeftPct?: number; limits?: { fiveHour?: LimitWindow; weekly?: LimitWindow } } {
   const [a, b] = spec.split(',').map((x) => (x === undefined || x.trim() === '-' || x.trim() === '' ? undefined : Number(x)));
   const ok = (n: number | undefined): n is number => n !== undefined && Number.isFinite(n) && n >= 0 && n <= 100;

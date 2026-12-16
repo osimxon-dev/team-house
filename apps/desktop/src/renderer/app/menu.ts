@@ -19,6 +19,10 @@ export function setupMenu(
     setMenu(false);
     panels.open('timeline');
   });
+  $('#menu-usage').addEventListener('click', () => {
+    setMenu(false);
+    panels.open('usage');
+  });
   $('#menu-history').addEventListener('click', () => {
     setMenu(false);
     panels.open('history');
