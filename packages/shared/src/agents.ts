@@ -306,6 +306,13 @@ export const agentErrorReason = z.enum([
   'claude_not_started',
   'too_many_workers',
   'worktree_gone',
+  'not_worktree',
+  'nothing_to_push',
+  'not_github',
+  'gh_missing',
+  'gh_auth',
+  'push_failed',
+  'pr_failed',
   'already_running',
   'no_transcript',
   'agent_gone',
@@ -389,7 +396,30 @@ export const agentCommands = {
   /** The list of files workers changed. `git: false` = the project is not in a git repository: the list is shown but nothing can be reverted. */
   'change.list': {
     input: z.strictObject({ sessionId: sessionId.optional() }),
-    output: z.object({ git: z.boolean(), warning: z.string().optional(), changes: z.array(changeInfo) }),
+    output: z.object({
+      git: z.boolean(),
+      warning: z.string().optional(),
+      changes: z.array(changeInfo),
+      /** Workers that run in their own worktree: a pull request can be opened for them. */
+      worktrees: z.array(z.object({ sessionId, name: z.string() })).optional(),
+    }),
+  },
+  /** What "Open PR" would publish from this worker's worktree branch. Read-only. */
+  'change.prPreview': {
+    input: z.strictObject({ sessionId }),
+    output: z.object({
+      repo: z.string(),
+      branch: z.string(),
+      base: z.string(),
+      commits: z.array(z.string()),
+      files: z.string(),
+      uncommitted: z.number().int().min(0),
+    }),
+  },
+  /** Pushes that branch and opens a pull request with `gh`. Never merges or forces. */
+  'change.openPr': {
+    input: z.strictObject({ sessionId, title: z.string().trim().min(1).max(200) }),
+    output: z.object({ url: z.string() }),
   },
   /** Only valid when the request had `answerable: true`. */
   'permission.answer': { input: z.strictObject({ requestId: evId, allow: z.boolean() }), output: none },

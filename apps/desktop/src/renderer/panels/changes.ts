@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import { button, el } from '../utils/dom';
 import type { PanelContext } from './context';
 import { KIND, REASON, renderDiff } from './changeParts';
+import { createPrView } from './openPr';
 
 export interface ChangesView {
   render(): void;
@@ -19,9 +20,10 @@ export interface ChangesView {
 export function createChangesView(ctx: PanelContext): ChangesView {
   const { title, body, bridge, store, nameOf } = ctx;
   const render = (): void => ctx.render();
+  const pr = createPrView(ctx);
   let seenChangeVersion = -1;
   // changes view state
-  let changes: { git: boolean; warning?: string; list: ChangeInfoT[] } | null = null;
+  let changes: { git: boolean; warning?: string; list: ChangeInfoT[]; trees: Map<string, string> } | null = null;
   // Errors are kept as main sent them and turned into text when drawn, so a language switch re-translates them.
   let changesError: AgentErrorInfo | null = null;
   let pending: { items: ChangeInfoT[]; sessionId: string } | null = null;
@@ -35,13 +37,20 @@ export function createChangesView(ctx: PanelContext): ChangesView {
       changes = null;
     } else {
       changesError = null;
-      changes = { git: r.data.git, ...(r.data.warning ? { warning: r.data.warning } : {}), list: r.data.changes };
+      const trees = new Map((r.data.worktrees ?? []).map((w) => [w.sessionId, w.name]));
+      changes = {
+        git: r.data.git,
+        ...(r.data.warning ? { warning: r.data.warning } : {}),
+        list: r.data.changes,
+        trees,
+      };
     }
     if (ctx.kind() === 'changes') render();
   }
 
   function renderChanges(): void {
     title.textContent = t('changes.title');
+    if (pr.active()) return pr.render();
     if (pending) {
       renderConfirm();
       return;
@@ -59,13 +68,15 @@ export function createChangesView(ctx: PanelContext): ChangesView {
     if (!changes.git) wrap.append(el('p', 'notice', changes.warning ?? t('changes.nogit')));
     if (revertNote) wrap.append(el('p', 'notice', revertNote));
     wrap.append(el('p', 'muted', t('changes.bash')));
-    if (changes.list.length === 0) wrap.append(el('p', 'muted', t('changes.empty')));
-    const bySession = new Map<string, ChangeInfoT[]>();
+    if (changes.list.length === 0 && changes.trees.size === 0) wrap.append(el('p', 'muted', t('changes.empty')));
+    // A worker with a worktree is listed even with no tracked file: its commits can still become a pull request.
+    const bySession = new Map<string, ChangeInfoT[]>([...changes.trees.keys()].map((id) => [id, []]));
     for (const c of changes.list) bySession.set(c.sessionId, [...(bySession.get(c.sessionId) ?? []), c]);
     for (const [sid, items] of bySession) {
       const sec = el('section', 'change-group');
       const head = el('div', 'row-head');
-      head.append(el('h3', undefined, nameOf(sid)));
+      head.append(el('h3', undefined, changes.trees.get(sid) ?? nameOf(sid)));
+      if (changes.trees.has(sid)) head.append(button(t('pr.title'), '', () => pr.open(sid)));
       const all = items.filter((c) => c.revertible);
       const ra = button(t('changes.revertAll'), '', () => {
         pending = { items: all, sessionId: sid };
@@ -179,10 +190,11 @@ export function createChangesView(ctx: PanelContext): ChangesView {
     open() {
       pending = null;
       revertNote = '';
+      pr.close();
       void loadChanges();
     },
     refresh() {
-      if (!pending && store.changeVersion() !== seenChangeVersion) void loadChanges();
+      if (!pending && !pr.active() && store.changeVersion() !== seenChangeVersion) void loadChanges();
     },
   };
 }
