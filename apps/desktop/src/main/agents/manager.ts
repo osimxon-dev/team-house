@@ -44,6 +44,7 @@ import {
   type TeamServer,
 } from './team.js';
 import { addWorktree, type Worktree } from './worktree.js';
+import { openPr, PrError, prPreview, type PrDeps, type PrPreview } from './openPr.js';
 import { BoardError, TaskBoard } from './teamBoard.js';
 import { SubagentTracker, subagentSignal } from './subagents.js';
 import { liveLimits, lowestLeft, mergeLimits, readRateLimits, type LimitWindows } from './limitState.js';
@@ -71,6 +72,8 @@ export interface ManagerOptions {
   dataDir: string;
   /** Where the workers' git worktrees are made (the `worktrees` setting). Default: `<dataDir>/worktrees`. */
   worktreeDir?: string;
+  /** Tests: a fake `gh`. */
+  ghBin?: string;
   spawnPty: SpawnPty;
   emit: (event: AgentEvent) => void;
   /** Saved workers, projects and settings. Without it the manager is memory-only (unit tests of stage A). */
@@ -1105,8 +1108,37 @@ export class AgentManager {
     if (!this.changes) throw new AgentError('internal', 'change tracking needs storage');
     return this.changes;
   }
-  async changeList(sessionId?: string): ReturnType<ChangeTracker['list']> {
-    return this.tracker().list(sessionId);
+  async changeList(sessionId?: string) {
+    const listed = await this.tracker().list(sessionId);
+    const store = this.opts.store;
+    const worktrees = [...(store?.activeSessions() ?? []), ...(store?.historySessions() ?? [])]
+      .filter((s) => s.worktreePath && (!sessionId || s.id === sessionId))
+      .map((s) => ({ sessionId: s.id, name: s.name }));
+    return { ...listed, worktrees };
+  }
+
+  prPreview(sessionId: string): Promise<PrPreview> {
+    return this.withPr(sessionId, prPreview);
+  }
+
+  openPr(sessionId: string, title: string): Promise<{ url: string }> {
+    return this.withPr(sessionId, (cwd, deps) => openPr(cwd, title, deps));
+  }
+
+  /** The worker is looked up in the store: a pull request is usually opened after it has ended. */
+  private async withPr<T>(sessionId: string, job: (cwd: string, deps: PrDeps) => Promise<T>): Promise<T> {
+    const cwd = this.opts.store?.getSession(sessionId)?.worktreePath;
+    try {
+      if (!cwd) throw new PrError('not_worktree', 'this worker has no worktree');
+      return await job(cwd, {
+        root: this.opts.worktreeDir ?? join(this.opts.dataDir, 'worktrees'),
+        ...(this.opts.env ? { env: this.opts.env } : {}),
+        ...(this.opts.ghBin ? { gh: this.opts.ghBin } : {}),
+      });
+    } catch (e) {
+      if (e instanceof PrError) throw new AgentError('conflict', e.message, e.reason, e.detail);
+      throw e;
+    }
   }
   async changeRevert(sessionId: string, paths: string[] | undefined, force: boolean): Promise<{ conflicts: string[] }> {
     try {

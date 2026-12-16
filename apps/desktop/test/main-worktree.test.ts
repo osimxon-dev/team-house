@@ -87,6 +87,10 @@ describe('the worktrees setting', () => {
     await t.hook(pty, wes.id, 'PostToolUse', tool);
     const listed = (await t.call('change.list', {})).data;
     expect(listed.changes.map((c: { path: string }) => c.path)).toEqual([join(wes.worktreePath!, 'app', 'a.txt')]);
+    // The panel is told which workers have a worktree; a worker without one cannot open a pull request.
+    expect(listed.worktrees).toEqual([{ sessionId: wes.id, name: wes.name }]);
+    const refused = await t.call('change.prPreview', { sessionId: '00000000-0000-4000-8000-000000000000' });
+    expect(refused.error?.code).toBe('conflict');
     // Undoing the worker's change writes in its worktree only.
     expect((await t.call('change.revert', { sessionId: wes.id, force: false })).data).toEqual({ conflicts: [] });
     expect(readFileSync(join(wes.worktreePath!, 'app', 'a.txt'), 'utf8')).toBe('one\n');

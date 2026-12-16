@@ -109,6 +109,8 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
     'change.list': (i: { sessionId?: string }) => manager.changeList(i.sessionId),
     'change.revert': (i: { sessionId: string; paths?: string[]; force: boolean }) =>
       manager.changeRevert(i.sessionId, i.paths, i.force),
+    'change.prPreview': (i: { sessionId: string }) => manager.prPreview(i.sessionId),
+    'change.openPr': (i: { sessionId: string; title: string }) => manager.openPr(i.sessionId, i.title),
     'doctor.run': async () => {
       if (!opts.doctor) throw new AgentError('internal', 'doctor is not available');
       return { checks: await opts.doctor() };
