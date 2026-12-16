@@ -18,18 +18,35 @@ export function setupModelControl(bridge: Bridge): void {
       void bridge.invoke('settings.set', { [key]: box.value as WorkerModel });
     });
   const guard = $<HTMLInputElement>('#menu-limit-guard');
+  const saving = $<HTMLInputElement>('#menu-saving-mode');
+  // The group's heading and what saving mode does; applyLabels gives them their text.
+  const heading = Object.assign(document.createElement('span'), {
+    id: 'menu-limit-heading',
+    className: 'menu-heading',
+  });
+  const hint = Object.assign(document.createElement('span'), { id: 'menu-saving-hint', className: 'menu-hint' });
+  saving.parentElement!.before(heading);
+  saving.parentElement!.after(hint);
+  // Saving mode includes the guard, so its box shows that; the user's own choice comes back when the mode is off.
+  let guardChoice = false;
+  const showGuard = (): void => {
+    guard.checked = saving.checked || guardChoice;
+    guard.disabled = saving.checked;
+  };
   guard.addEventListener('change', () => {
+    guardChoice = guard.checked;
     void bridge.invoke('settings.set', { limitGuard: guard.checked });
   });
-  const saving = $<HTMLInputElement>('#menu-saving-mode');
   saving.addEventListener('change', () => {
+    showGuard();
     void bridge.invoke('settings.set', { savingMode: saving.checked });
   });
   void bridge.invoke('settings.get', {}).then((r) => {
     if (!r.ok) return;
     boxes.coordinatorModel.value = r.data.coordinatorModel ?? 'default';
     boxes.workerModel.value = r.data.workerModel ?? 'default';
-    guard.checked = r.data.limitGuard ?? false;
+    guardChoice = r.data.limitGuard ?? false;
     saving.checked = r.data.savingMode ?? false;
+    showGuard();
   });
 }

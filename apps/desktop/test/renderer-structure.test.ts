@@ -25,6 +25,7 @@ const STYLE_ORDER = [
   'voice',
   'welcome',
   'limit',
+  'menu',
   'polish',
   'motion',
 ];
