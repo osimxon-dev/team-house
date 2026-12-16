@@ -1,5 +1,4 @@
 import '@teamhouse/tokens/tokens.css';
-// The old style.css, cut into contiguous parts: keep this order (later rules override earlier ones).
 import '../styles/base.css';
 import '../styles/layout.css';
 import '../styles/agents.css';
@@ -11,6 +10,7 @@ import '../styles/chat.css';
 import '../styles/voice.css';
 import '../styles/welcome.css';
 import '../styles/limit.css';
+import '../styles/menu.css';
 import '../styles/polish.css';
 import '../styles/motion.css';
 import { summarize } from '@teamhouse/world';
