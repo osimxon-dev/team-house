@@ -342,20 +342,57 @@ describe('B6: changes and revert', () => {
   });
 });
 
-describe('B7: usage (from the status line feed)', () => {
-  it('reports context left, tokens and the tighter rate limit; missing limits stay unknown', async () => {
+describe('B7: usage (transcript spend + status line context/limits)', () => {
+  const row = (id: string, input: number, cacheCreation: number, cacheRead: number, output: number) =>
+    JSON.stringify({
+      type: 'assistant',
+      message: {
+        id,
+        role: 'assistant',
+        usage: {
+          input_tokens: input,
+          cache_creation_input_tokens: cacheCreation,
+          cache_read_input_tokens: cacheRead,
+          output_tokens: output,
+        },
+      },
+    });
+
+  it('reports context left, transcript token totals and tighter rate limit; missing/unreadable transcript stays unknown', async () => {
     const t = await setup();
     const w = await t.manager.spawn({ projectPath: t.proj });
     const pty = t.sp.ptys[0]!;
     await idle(t, pty, w.id);
+
+    const transcript = join(t.proj, 'transcript.jsonl');
+    await writeFile(
+      transcript,
+      [row('m1', 2, 40277, 0, 4), row('m1', 2, 40277, 0, 4), row('m2', 2, 19435, 20888, 4)].join('\n') + '\n',
+    );
+
+    // StatusLine reports context_window.total_input_tokens as 40325 (current context), which must NOT be used as total spend.
     await t.hook(pty, w.id, 'StatusLine', {
-      context_window: { used_percentage: 30, total_input_tokens: 1200, total_output_tokens: 80 },
+      transcript_path: transcript,
+      context_window: { used_percentage: 30, total_input_tokens: 40325, total_output_tokens: 4 },
     });
-    expect(of(t, 'usage.updated').at(-1)!.payload).toEqual({ sessionId: w.id, inputTokens: 1200, outputTokens: 80 }); // no limit info: no limitLeftPct
+    expect(of(t, 'usage.updated').at(-1)!.payload).toEqual({
+      sessionId: w.id,
+      inputTokens: 80604,
+      outputTokens: 8,
+      rawInputTokens: 4,
+      cacheCreationTokens: 59712,
+      cacheReadTokens: 20888,
+    }); // no limit info: no limitLeftPct
     expect(of(t, 'agent.updated').at(-1)!.payload.patch).toEqual({ contextLeftPct: 70 });
+
+    const futureReset = Math.floor(Date.now() / 1000) + 3600;
     const full = {
-      context_window: { used_percentage: 31, total_input_tokens: 1300, total_output_tokens: 90 },
-      rate_limits: { five_hour: { used_percentage: 23.5 }, seven_day: { used_percentage: 41 } },
+      transcript_path: transcript,
+      context_window: { used_percentage: 31, total_input_tokens: 40325, total_output_tokens: 4 },
+      rate_limits: {
+        five_hour: { used_percentage: 23.5, resets_at: futureReset },
+        seven_day: { used_percentage: 41, resets_at: futureReset },
+      },
     };
     await t.hook(pty, w.id, 'StatusLine', full);
     const u = of(t, 'usage.updated').at(-1)!;
@@ -366,6 +403,21 @@ describe('B7: usage (from the status line feed)', () => {
     expect(of(t, 'usage.updated')).toHaveLength(count); // same numbers: no new event
     await t.hook(pty, w.id, 'StatusLine', { nonsense: true });
     expect(of(t, 'usage.updated')).toHaveLength(count);
+
+    // Unreadable transcript emits usageUnknown: true instead of 0
+    const w2 = await t.manager.spawn({ projectPath: t.proj });
+    const pty2 = t.sp.ptys[1]!;
+    await idle(t, pty2, w2.id);
+    await t.hook(pty2, w2.id, 'StatusLine', {
+      transcript_path: join(t.proj, 'does-not-exist.jsonl'),
+      context_window: { used_percentage: 10 },
+    });
+    expect(of(t, 'usage.updated').at(-1)!.payload).toMatchObject({
+      sessionId: w2.id,
+      inputTokens: 0,
+      outputTokens: 0,
+      usageUnknown: true,
+    });
   });
   it('the settings file wires the status line to the local receiver and prints nothing', async () => {
     const t = await setup();

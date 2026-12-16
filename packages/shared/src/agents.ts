@@ -204,6 +204,10 @@ export const usage = z.object({
   sessionId: sessionId.optional(),
   inputTokens: z.number().int().nonnegative(),
   outputTokens: z.number().int().nonnegative(),
+  rawInputTokens: z.number().int().nonnegative().optional(),
+  cacheCreationTokens: z.number().int().nonnegative().optional(),
+  cacheReadTokens: z.number().int().nonnegative().optional(),
+  usageUnknown: z.boolean().optional(),
   /** Subscription limit left, when known. Never invented. The lower of the two windows below. */
   limitLeftPct: z.number().min(0).max(100).optional(),
   /** Each window as Claude reports it (status line `rate_limits`). A window Claude does not report is absent. */

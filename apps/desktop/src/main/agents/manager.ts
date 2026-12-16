@@ -47,6 +47,7 @@ import { BoardError, TaskBoard } from './teamBoard.js';
 import { SubagentTracker, subagentSignal } from './subagents.js';
 import { liveLimits, lowestLeft, mergeLimits, readRateLimits, type LimitWindows } from './limitState.js';
 import { LIMITS, TeamGuard, type NoticeKind } from './teamLimits.js';
+import { TranscriptUsageTracker } from './transcriptUsage.js';
 
 /**
  * A refusal the user may see. `message` is short technical English (for logs and tests); `reason` + `detail` let the UI
@@ -203,7 +204,18 @@ export class AgentManager {
   private changes: ChangeTracker | null = null;
   private readonly lastUsageKey = new Map<string, string>();
   /** Latest token counts per live worker, and the account-wide limit windows merged from every status line. */
-  private readonly lastTokens = new Map<string, { inputTokens: number; outputTokens: number }>();
+  private readonly lastTokens = new Map<
+    string,
+    {
+      inputTokens: number;
+      outputTokens: number;
+      rawInputTokens?: number;
+      cacheCreationTokens?: number;
+      cacheReadTokens?: number;
+      usageUnknown?: boolean;
+    }
+  >();
+  private readonly transcriptUsage = new TranscriptUsageTracker();
   private accountLimits: LimitWindows | undefined;
   /**
    * Other session ids our workers' hooks reported (a worker that ran `/clear` writes a new transcript under a new id,
@@ -835,6 +847,7 @@ export class AgentManager {
     this.team?.unregister(entry.session.id);
     this.lastUsageKey.delete(entry.session.id);
     this.lastTokens.delete(entry.session.id);
+    this.transcriptUsage.deleteSession(entry.session.id);
     // Its sub-agents go with it, also when the row stays (Stop with kill emits `agent.updated`, not `agent.removed`).
     if (this.subagents.clear(entry.session.id)) this.opts.emit(this.subagentsEvent(entry.session.id));
     for (const p of [...this.pending.values()]) if (p.ask.sessionId === entry.session.id) p.settle('none', 'terminal');
@@ -864,8 +877,11 @@ export class AgentManager {
     const reported = payload['session_id'];
     if (typeof reported === 'string' && reported !== sessionId && reported.length <= 100) this.aliases.add(reported);
     if (event === 'StatusLine') {
-      this.onStatusLine(entry, payload);
+      await this.onStatusLine(entry, payload);
       return {};
+    }
+    if (typeof payload['transcript_path'] === 'string' || typeof payload['agent_transcript_path'] === 'string') {
+      await this.ingestTranscriptUsage(entry, payload);
     }
     if (event === 'SessionStart') {
       entry.ready = true;
@@ -1037,8 +1053,48 @@ export class AgentManager {
   }
 
   // ---- usage ----
-  /** The status line JSON Claude hands to its status command: context size, tokens, and (subscribers only) rate limits. Fields that are missing stay unknown. */
-  private onStatusLine(entry: Live, p: HookPayload): void {
+  private async ingestTranscriptUsage(entry: Live, p: HookPayload): Promise<boolean> {
+    let changed = false;
+    const tp = typeof p['transcript_path'] === 'string' && p['transcript_path'] ? p['transcript_path'] : undefined;
+    const atp =
+      typeof p['agent_transcript_path'] === 'string' && p['agent_transcript_path']
+        ? p['agent_transcript_path']
+        : undefined;
+    if (tp && (await this.transcriptUsage.ingest(entry.session.id, tp))) changed = true;
+    if (atp && (await this.transcriptUsage.ingest(entry.session.id, atp))) changed = true;
+    if (changed) this.emitSessionUsage(entry);
+    return changed;
+  }
+
+  private emitSessionUsage(entry: Live): void {
+    const limits = this.accountLimits;
+    const limitLeftPct = lowestLeft(limits);
+    const u = this.transcriptUsage.get(entry.session.id);
+    const tokens = u.unknown
+      ? { inputTokens: 0, outputTokens: 0, usageUnknown: true as const }
+      : {
+          inputTokens: u.inputTokens,
+          outputTokens: u.outputTokens,
+          rawInputTokens: u.rawInputTokens,
+          cacheCreationTokens: u.cacheCreationTokens,
+          cacheReadTokens: u.cacheReadTokens,
+        };
+    const key = `${entry.session.id}|${limitLeftPct}|${u.unknown}|${u.rawInputTokens}|${u.cacheCreationTokens}|${u.cacheReadTokens}|${u.outputTokens}|${JSON.stringify(limits ?? null)}`;
+    this.lastTokens.set(entry.session.id, tokens);
+    if (key === this.lastUsageKey.get(entry.session.id)) return;
+    this.lastUsageKey.set(entry.session.id, key);
+    this.opts.emit(
+      this.build('usage.updated', {
+        sessionId: entry.session.id,
+        ...tokens,
+        ...(limitLeftPct !== undefined ? { limitLeftPct } : {}),
+        ...(limits ? { limits } : {}),
+      }),
+    );
+  }
+
+  /** The status line JSON Claude hands to its status command: context size and (subscribers only) rate limits. Session spend is read from the transcript. */
+  private async onStatusLine(entry: Live, p: HookPayload): Promise<void> {
     const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
     const obj = (v: unknown): Record<string, unknown> =>
       v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
@@ -1055,28 +1111,15 @@ export class AgentManager {
     // Account-wide: every session reports the same two windows, so reports are merged, not taken one by one (a session
     // that idled through a reset must not bring back the old number). Neither present (API key, Claude still fetching
     // them, older Claude) = unknown, never a guess.
+    const prevLimitsJson = JSON.stringify(this.accountLimits ?? null);
     this.accountLimits = mergeLimits(this.accountLimits, readRateLimits(rl), Date.now());
-    const limits = this.accountLimits;
-    const limitLeftPct = lowestLeft(limits);
-    const inputTokens = num(cw['total_input_tokens']);
-    const outputTokens = num(cw['total_output_tokens']);
-    const key = `${entry.session.id}|${limitLeftPct}|${inputTokens}|${outputTokens}|${JSON.stringify(limits ?? null)}`;
-    this.lastTokens.set(entry.session.id, { inputTokens: inputTokens ?? 0, outputTokens: outputTokens ?? 0 });
-    if (
-      key === this.lastUsageKey.get(entry.session.id) ||
-      (inputTokens === undefined && outputTokens === undefined && limitLeftPct === undefined)
-    )
-      return;
-    this.lastUsageKey.set(entry.session.id, key);
-    this.opts.emit(
-      this.build('usage.updated', {
-        sessionId: entry.session.id,
-        inputTokens: Math.max(0, Math.trunc(inputTokens ?? 0)),
-        outputTokens: Math.max(0, Math.trunc(outputTokens ?? 0)),
-        ...(limitLeftPct !== undefined ? { limitLeftPct } : {}),
-        ...(limits ? { limits } : {}),
-      }),
-    );
+    const limitsChanged = JSON.stringify(this.accountLimits ?? null) !== prevLimitsJson;
+    const tpChanged = await this.ingestTranscriptUsage(entry, p);
+    const u = this.transcriptUsage.get(entry.session.id);
+    const hasSignal = !u.unknown || typeof p['transcript_path'] === 'string' || this.accountLimits !== undefined;
+    if (!tpChanged && (limitsChanged || (!this.lastUsageKey.has(entry.session.id) && hasSignal))) {
+      this.emitSessionUsage(entry);
+    }
   }
 
   /**

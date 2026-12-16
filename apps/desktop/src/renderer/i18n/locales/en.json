@@ -249,6 +249,8 @@
   "usage.hint": "Tokens spent per worker and per task in the current session.",
   "usage.total": "Total: {total} tokens",
   "usage.inOut": "in {in} · out {out}",
+  "usage.cacheRead": "cache read {cacheRead}",
+  "usage.unknown": "unknown",
   "usage.workers": "By worker",
   "usage.tasks": "By task",
   "usage.ended": "ended",
