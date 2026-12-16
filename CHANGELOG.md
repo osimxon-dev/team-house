@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-16
+
+### Changed
+
+- Settings moved from the menu into their own dialog; the menu keeps the views (#129).
+- The limit saving options are grouped under one heading, and the 80% guard shows as on while saving mode is on (#127).
+- Ready teams are buttons instead of a list, so long teams are no longer cut off (#130).
+
+### Fixed
+
+- The "No workers" button has side padding (#126).
+- A hidden limit tip no longer makes a narrow window scroll sideways (#128).
+
 ## [0.5.0] - 2026-12-16
 
 ### Added
