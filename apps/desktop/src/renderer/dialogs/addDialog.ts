@@ -4,8 +4,9 @@ import type { AgentSession } from '@teamhouse/shared';
 import type { Bridge } from '../ipc/bridge';
 import { errorText } from '../ipc/errors';
 import { t } from '../i18n';
+import { createTeamPicker, spawnTeam } from './teamTemplates';
 
-export const ROLES = ['coordinator', 'frontend', 'backend', 'tests', 'reviewer', 'docs'] as const;
+export const ROLES = ['coordinator', 'developer', 'frontend', 'backend', 'tests', 'reviewer', 'docs'] as const;
 const LAST_FOLDER = 'teamhouse.lastFolder';
 
 export interface AddDialog {
@@ -35,6 +36,15 @@ export function freeSprite(used: readonly string[]): string {
   return order.find((k) => !used.includes(k)) ?? order[used.length % order.length]!;
 }
 
+function spriteQueue(used: readonly string[]): () => string {
+  const taken = [...used];
+  return () => {
+    const k = freeSprite(taken);
+    taken.push(k);
+    return k;
+  };
+}
+
 export function createAddDialog(
   dialog: HTMLDialogElement,
   bridge: Bridge,
@@ -53,7 +63,7 @@ export function createAddDialog(
   const submit = $<HTMLButtonElement>('[type=submit]');
   const cancel = $<HTMLButtonElement>('[data-cancel]');
   let sprite: string = SPRITE_KEYS[1];
-
+  const team = createTeamPicker([role.parentElement!, name.parentElement!, sprites.parentElement!]);
   const relabel = (): void => {
     $('[data-t=title]').textContent = t('add.title');
     $('[data-t=folder]').textContent = t('add.folder');
@@ -65,6 +75,7 @@ export function createAddDialog(
     $('[data-t=sprite]').textContent = t('add.sprite');
     submit.textContent = t('add.submit');
     cancel.textContent = t('add.cancel');
+    team.relabel();
     const cur = role.value;
     role.replaceChildren(...ROLES.map((r) => new Option(t(`role.${r}`), r)));
     if (cur) role.value = cur;
@@ -118,7 +129,27 @@ export function createAddDialog(
     submit.disabled = true;
     submit.textContent = t('add.busy');
     const label = name.value.trim();
+    const remember = (): void => {
+      void bridge.invoke('projects.add', { path }); // best effort; may not exist yet
+      try {
+        localStorage.setItem(LAST_FOLDER, path);
+      } catch {
+        /* storage unavailable */
+      }
+    };
     void (async () => {
+      const chosen = team.value();
+      if (chosen) {
+        const res = await spawnTeam(bridge, path, chosen, spriteQueue(usedSprites()), onAdded);
+        submit.disabled = false;
+        submit.textContent = t('add.submit');
+        if (res.added > 0) remember();
+        if (res.error) {
+          error.hidden = false;
+          error.textContent = t('add.errorTeam', { n: res.added, msg: res.error });
+        } else dialog.close();
+        return;
+      }
       const r = await bridge.invoke('agent.spawn', {
         projectPath: path,
         role: role.value,
@@ -132,12 +163,7 @@ export function createAddDialog(
         error.textContent = t('add.errorSpawn', { msg: errorText(r.error) });
         return;
       }
-      void bridge.invoke('projects.add', { path }); // best effort; may not exist yet
-      try {
-        localStorage.setItem(LAST_FOLDER, path);
-      } catch {
-        /* storage unavailable */
-      }
+      remember();
       dialog.close();
       onAdded(r.data);
     })();
@@ -155,6 +181,7 @@ export function createAddDialog(
     relabel,
     open() {
       error.hidden = true;
+      team.reset();
       let last = '';
       try {
         last = localStorage.getItem(LAST_FOLDER) ?? '';

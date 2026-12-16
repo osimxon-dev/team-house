@@ -16,11 +16,14 @@ dialog h2 {
 }
 dialog form {
   display: grid;
+  /* a long option text must not widen the dialog past a narrow window */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 dialog label,
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
 }
 .field-label,
