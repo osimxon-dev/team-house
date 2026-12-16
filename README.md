@@ -1,133 +1,152 @@
 # TeamHouse
 
-## Nima bu
+[Download page](https://osimxon-dev.github.io/team-house/) · [Releases](https://github.com/osimxon-dev/team-house/releases) · [Changelog](CHANGELOG.md)
 
-[Yuklab olish sahifasi](https://osimxon-dev.github.io/team-house/) · [Releases](https://github.com/osimxon-dev/team-house/releases)
+TeamHouse runs several AI coding agents in one pixel-art office. Each agent (**worker**) is a real terminal tool working in its own project folder: [Claude Code](https://code.claude.com), Antigravity (`agy`), Gemini CLI or Codex CLI. Workers talk in a group chat and take work from a shared task board, while you watch them, answer permission requests, and review or revert their changes.
 
-TeamHouse: bir nechta AI kod agentini bitta piksel ofisda boshqaradigan dastur. Har bir agent (**ishchi**) o'z papkasida ishlaydigan haqiqiy terminal vositasi: [Claude Code](https://code.claude.com), Antigravity (`agy`), Gemini CLI yoki Codex CLI. Ishchilar guruh chatida yozishadi va umumiy vazifalar taxtasidan ish olishadi, siz esa ularni kuzatasiz, ruxsatlarni boshqarasiz va o'zgarishlarni ko'rib qaytarasiz.
+![The office: workers at their desks](docs/reports/office-life/1440-walk.png)
 
-![Ofis: ishchilar stollarida ishlayapti](docs/reports/office-life/1440-walk.png)
+It comes in two parts:
 
-Ikki qismdan iborat:
+- **The app:** office, chat, terminals, permissions and changes panels, limit gauges, token usage, voice input (beta).
+- **The `teamhouse` command:** control the same workers from your terminal. It works like `claude`; no app window opens.
 
-- **Ilova**: ofis, chat, terminal, ruxsatlar va o'zgarishlar paneli, limit ko'rsatkichi, ovoz bilan yozish (beta).
-- **`teamhouse` buyrug'i**: shu ishchilarni terminaldan boshqarish. `claude` kabi ishlaydi, ilova oynasi ochilmaydi.
+Every tool shows up in the office and can be written to. Full integration (permissions, limits, team tools) is Claude Code only; the others run as plain terminals.
 
-Barcha vositalar ofisda ko'rinadi va ularga yozish mumkin. To'liq bog'lanish (ruxsatlar, limit, jamoa vositalari) faqat Claude Code'da; boshqalari oddiy terminal sifatida ishlaydi.
+> **Status:** alpha. Builds exist for Linux (AppImage), Windows (installer) and macOS on Apple Silicon (DMG). The Windows and macOS builds are unsigned and have not been tested on real machines.
 
-> **Holat:** alfa. Linux (AppImage) va Windows (o'rnatuvchi) uchun yig'iladi; Windows paketi haqiqiy kompyuterda hali sinalmagan. macOS uchun (Apple Silicon) DMG yig'iladi, imzolanmagan va sinalmagan; `teamhouse` buyrug'i ham bor.
+## Requirements
 
-### Maxfiylik
+1. The tool you want to use is installed and signed in. For Claude Code, `claude --version` works and `claude auth status` shows `"loggedIn": true`.
+2. Linux x86_64, Windows 10 (1809+) x64, or macOS on Apple Silicon.
 
-- TeamHouse o'zi hech qanday serverga ma'lumot yubormaydi: telemetriya, statistika va avtomatik yangilanish yo'q. Ilova faqat shu kompyuter ichidagi aloqani (`127.0.0.1`) ishlatadi; imlo tekshiruvi ham o'chirilgan, chunki u Linux'da lug'atni internetdan yuklaydi.
-- Ishchilar rasmiy vositalar orqali ishlaydi. Shuning uchun siz yozgan so'rovlar, chat xabarlari va ishchilar o'qigan fayllar mazmuni o'sha vositaning kompaniyasiga (Claude uchun Anthropic) yuboriladi, xuddi terminalda o'zi ishlatgandagidek. Ularning shartlari va maxfiylik siyosati amal qiladi.
-- TeamHouse Claude'ning kirish ma'lumotlarini o'qimaydi va global sozlamalaringizni (`~/.claude/settings.json`) o'zgartirmaydi.
-- Ishchilar ro'yxati, chat va jurnal faqat shu kompyuterda saqlanadi. Qayerda ekani: [docs/install.md](docs/install.md#malumot-joylashuvi). Ilovada: menyu (⋯) → "Ma'lumot".
+TeamHouse provides no Claude account, API key or payment: the tools run with your own account.
 
-## Qanday yuklanadi
+## Install
 
-**Avval kerak bo'ladi:**
+### The app
 
-1. Ishlatmoqchi bo'lgan vosita o'rnatilgan va unga kirilgan. Claude Code uchun: `claude --version` ishlashi va `claude auth status` → `"loggedIn": true`.
-2. Linux x86_64 yoki Windows 10 (1809+) x64, ilova uchun taxminan 130 MB joy.
+Use the button for your system on the [download page](https://osimxon-dev.github.io/team-house/). All files are also on [Releases](https://github.com/osimxon-dev/team-house/releases).
 
-TeamHouse Claude hisobi, API kaliti yoki to'lovni bermaydi: vositalar o'z akkauntingiz bilan ishlaydi.
+| System  | File                                  | Checksums            |
+| ------- | ------------------------------------- | -------------------- |
+| Linux   | `TeamHouse-<version>-x86_64.AppImage` | `SHA256SUMS`         |
+| Windows | `TeamHouse-<version>-x64-setup.exe`   | `SHA256SUMS-windows` |
+| macOS   | `TeamHouse-<version>-arm64.dmg`       | `SHA256SUMS-macos`   |
 
-### 1. Ilova
-
-Eng oson yo'l: [yuklab olish sahifasi](https://osimxon-dev.github.io/team-house/): tizimingiz uchun tugma shu yerda. Barcha fayllar [Releases](https://github.com/osimxon-dev/team-house/releases) sahifasida ham bor. Fayl ko'rinmasa, reliz hali e'lon qilinmagan.
-
-| Tizim   | Fayl                                  | Tekshirish yig'indisi |
-| ------- | ------------------------------------- | --------------------- |
-| Linux   | `TeamHouse-<versiya>-x86_64.AppImage` | `SHA256SUMS`          |
-| Windows | `TeamHouse-<versiya>-x64-setup.exe`   | `SHA256SUMS-windows`  |
-
-**Linux:**
+**Linux**
 
 ```bash
-sha256sum -c SHA256SUMS        # ikkala fayl bir papkada; natija "...AppImage: OK"
-chmod +x TeamHouse-<versiya>-x86_64.AppImage
-./TeamHouse-<versiya>-x86_64.AppImage
+sha256sum -c SHA256SUMS        # both files in one folder; prints "...AppImage: OK"
+chmod +x TeamHouse-<version>-x86_64.AppImage
+./TeamHouse-<version>-x86_64.AppImage
 ```
 
-`libfuse2` yo'q deb xabar bersa: `sudo apt install libfuse2t64` (Ubuntu 24.04+) yoki `--appimage-extract-and-run` bilan ishga tushiring. `teamhouse open` ilovani topishi uchun uni `~/Applications/` ga qo'ying. Batafsil: [docs/install.md](docs/install.md).
+If it reports that `libfuse2` is missing: `sudo apt install libfuse2t64` (Ubuntu 24.04+), or run it with `--appimage-extract-and-run`. Put the file in `~/Applications/` so that `teamhouse open` can find it.
 
-**Windows** (haqiqiy kompyuterda hali sinalmagan):
+**Windows** (not yet tested on a real machine)
 
-1. [Claude Code](https://code.claude.com/docs/en/setup) 2.1.139 yoki yangisi, tavsiya etilgan native o'rnatuvchi bilan. [Git for Windows](https://git-scm.com/downloads/win) tavsiya etiladi.
-2. `.exe` ni yuklang, yig'indisini tekshiring: PowerShell'da `Get-FileHash <fayl>`, natijani `SHA256SUMS-windows` bilan solishtiring.
-3. Ishga tushiring. Paket imzolanmagan, shuning uchun SmartScreen ogohlantiradi: **More info** → **Run anyway**. Ovoz bilan yozish Windows'da hali yo'q.
+1. Install [Claude Code](https://code.claude.com/docs/en/setup) 2.1.139 or newer (the native installer is recommended). [Git for Windows](https://git-scm.com/downloads/win) is recommended.
+2. Download the `.exe` and compare `Get-FileHash <file>` (PowerShell) with `SHA256SUMS-windows`.
+3. Run it. It is unsigned, so SmartScreen warns you: **More info** → **Run anyway**. Voice input is not available on Windows yet.
 
-### 2. `teamhouse` buyrug'i
+**macOS** (not yet tested on a real machine)
 
-Node.js 22.18 yoki yangisi bilan (`node --version`):
+1. Open the `.dmg` and drag TeamHouse into Applications.
+2. It is unsigned and not notarized: on first launch, right-click the app and choose **Open**.
+
+### The `teamhouse` command
+
+With Node.js 22.18 or newer:
 
 ```bash
 npm install -g teamhouse
 teamhouse --version
 ```
 
-Yangilash: `npm install -g teamhouse@latest`. `EACCES` chiqsa `sudo` ishlatmang, Node'ni [nvm](https://github.com/nvm-sh/nvm) orqali o'rnating.
+If you get `EACCES`, do not use `sudo`; install Node with [nvm](https://github.com/nvm-sh/nvm).
 
-Node'siz: Releases'dagi `teamhouse-linux-x64`, `teamhouse-win32-x64.exe` yoki `teamhouse-darwin-arm64` faylini PATH'dagi papkaga `teamhouse` nomi bilan qo'yib, bajariladigan qiling (Linux: `mv teamhouse-linux-x64 ~/.local/bin/teamhouse && chmod +x ~/.local/bin/teamhouse`). Windows va macOS fayllari hali sinalmagan. Qaysi nusxa ishlayotganini `which teamhouse` ko'rsatadi.
+Without Node: take `teamhouse-linux-x64`, `teamhouse-win32-x64.exe` or `teamhouse-darwin-arm64` from Releases, rename it to `teamhouse`, put it in a folder on your `PATH` and make it executable. On Linux: `mv teamhouse-linux-x64 ~/.local/bin/teamhouse && chmod +x ~/.local/bin/teamhouse`.
 
-## Qanday ishlatiladi
+## Update
 
-### Birinchi marta
+TeamHouse does **not** update itself. To see whether there is a new version, check [Releases](https://github.com/osimxon-dev/team-house/releases) or the download page. Stop your workers and quit the app first.
 
-1. **Terminaldan:** loyiha papkasida `teamhouse` yozing. Ilova fonda ishga tushadi, shu papka uchun ishchi ochiladi va uning terminali shu oynada chiqadi. **Yoki ilovadan:** AppImage'ni oching (yoki `teamhouse open`), **Add worker** tugmasini bosing va aniq loyiha papkasini tanlang (butun uy papkasini emas).
-2. Ilova birinchi ochilganda **doctor** ekrani tekshiradi: vosita o'rnatilganmi, kirilganmi, terminal moduli ishlayaptimi. Qizil qator bo'lsa, ekrandagi maslahatga amal qiling.
-3. Vosita papkaga birinchi marta kirganda "bu papkaga ishonasizmi" deb so'raydi. Javobni ishchi terminalida o'zingiz tanlang (Claude'da standart "No, exit", shuning uchun Enter'ni ko'r-ko'rona bosmang).
-4. Ishchiga yozing: terminalda yoki ilovadagi chatda. Javobi o'sha yerda ko'rinadi.
+Your settings, worker list and chat are stored outside the program, so they stay after an update.
 
-### Terminalda
+| What                  | How to update                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Linux app             | Download the new AppImage, `chmod +x` it, put it in `~/Applications/` and **delete the old AppImage**.      |
+| Windows app           | Download the new `setup.exe` and run it over the existing installation.                                     |
+| macOS app             | Download the new `.dmg`, drag TeamHouse into Applications, choose **Replace**, then right-click → **Open**. |
+| `teamhouse` (npm)     | `npm install -g teamhouse@latest`                                                                           |
+| `teamhouse` (no Node) | Download the new binary and replace the old file.                                                           |
+
+The command and the app are versioned and published separately, so their numbers can differ. `which teamhouse` shows which copy of the command is running.
+
+## Use
+
+### First run
+
+1. **From a terminal:** type `teamhouse` in your project folder. The app starts in the background, a worker opens for that folder and its terminal appears in the same window. **Or from the app:** open it (or `teamhouse open`), press **Add worker** and pick a specific project folder, not your whole home folder. You can also start a ready-made team.
+2. On first launch a **doctor** screen checks that the tool is installed and signed in and that the terminal module works. Follow the advice on any red row.
+3. The first time a tool enters a folder it asks whether you trust it. Choose the answer yourself in the worker's terminal (Claude defaults to "No, exit", so do not press Enter blindly).
+4. Write to the worker, in its terminal or in the app's chat.
+
+### In the terminal
 
 ```bash
-teamhouse                         # shu papkaning Claude ishchisi, terminalingizda (Ctrl+] chiqadi)
-teamhouse agy                     # shu papkada Antigravity (yoki: claude, codex, gemini)
-teamhouse gemini ~/projects/api   # boshqa papkada
-teamhouse office                  # kim nima qilyapti va qaysi AI bilan (jonli; chiqish: q)
-teamhouse attach api              # nomi api bo'lgan ishchining terminali
-teamhouse chat                    # guruh chati terminalda
-teamhouse add ~/projects/api --name api --provider codex   # ishchini fonda boshlash
-teamhouse send api "testlarni ishga tushir"                # ishchiga xabar
-teamhouse list                    # ishchilar va holati (--json: mashina o'qiydigan ko'rinish)
-teamhouse status                  # ilova versiyasi, ishchilar soni, kutilayotgan ruxsatlar
-teamhouse open                    # ilova oynasini ochish
+teamhouse                         # this folder's Claude worker, in your terminal (Ctrl+] leaves)
+teamhouse agy                     # Antigravity in this folder (or: claude, codex, gemini)
+teamhouse gemini ~/projects/api   # in another folder
+teamhouse office                  # who is doing what, with which AI (live; q quits)
+teamhouse attach api              # the terminal of the worker named api
+teamhouse chat                    # the team chat
+teamhouse add ~/projects/api --name api --provider codex   # start a worker in the background
+teamhouse send api "run the tests"                         # message a worker
+teamhouse list                    # workers and their state (--json for machine-readable output)
+teamhouse status                  # app version, worker count, pending permissions
+teamhouse open                    # open the app window
 ```
 
-- **Ilova oynasi ochilmaydi.** Terminal ilovani fonda ishga tushiradi va chiqqanda (`Ctrl+]`) uni to'xtatadi; ishchi keyingi safar davom etadi. Oyna kerak bo'lsa: `teamhouse open`.
-- **Ruxsatlar:** terminal ulangan ishchida vosita ruxsat savolini o'z terminalida beradi, siz shu yerda javob berasiz. Ulanmagan ishchilarda ruxsat ilova oynasida tasdiqlanadi.
-- Claude'ning boshlang'ich oynasida TeamHouse logosi va nomi ko'rinadi. Bu faqat ekrandagi ko'rinish, ishchi haqiqiy Claude Code. O'zining oynasi uchun: `TEAMHOUSE_NO_BRAND=1 teamhouse`.
-- Chiqish kodlari: `0` muvaffaqiyat, `1` xato, `2` noto'g'ri buyruq, `3` ilova ishlamayapti, `4` ishchi topilmadi, `5` ilova so'rovni rad etdi.
-- `teamhouse` ilovani `~/Applications/TeamHouse*.AppImage` (Linux) yoki `%LOCALAPPDATA%\Programs\TeamHouse\TeamHouse.exe` (Windows) dan qidiradi. Boshqa joyda bo'lsa, yo'lini `TEAMHOUSE_APP` ga yozing.
+- **No app window opens.** The terminal starts the app in the background and stops it when you leave (`Ctrl+]`); the worker resumes next time. For the window: `teamhouse open`.
+- **Permissions:** a worker attached to your terminal asks there. Other workers' requests are answered in the app.
+- Claude's start screen shows the TeamHouse logo. It is only what you see; the worker is real Claude Code. For Claude's own screen: `TEAMHOUSE_NO_BRAND=1 teamhouse`.
+- Exit codes: `0` success, `1` error, `2` wrong usage, `3` app not running, `4` no such worker, `5` request refused.
+- The command looks for the app in `~/Applications/TeamHouse*.AppImage` (Linux), `/Applications/TeamHouse.app` (macOS) or `%LOCALAPPDATA%\Programs\TeamHouse\` (Windows). Elsewhere, set `TEAMHOUSE_APP` to its path.
 
-### Ilovada
+### In the app
 
-- **Ofis:** ishchilar stollarida ishlaydi va holatini ko'rsatadi; bo'sh ishchi oshxonaga chiqib qahva olib keladi.
-- **Terminal:** tanlangan ishchining terminali.
-- **Chat:** siz va ishchilar bitta chatda yozishadi. Koordinator reja tuzadi, siz uni tasdiqlaysiz, ishchilar vazifalarni olib bajaradi. Mikrofon tugmasi (beta): birinchi marta til modeli yuklab olish so'raladi, faqat siz rozi bo'lsangiz ([aniqlik o'lchovlari](docs/reports/voice-input.md)).
-- **Ruxsatlar va o'zgarishlar:** ishchi biror narsani o'zgartirmoqchi bo'lsa, ruxsat so'raydi; o'zgarishlar panelida nima o'zgarganini ko'rib, kerak bo'lsa qaytarasiz.
-- **Limit ko'rsatkichi va xato jurnali** bir joyda.
+- **Office:** workers sit at their desks and show what they are doing.
+- **Terminal:** the selected worker's terminal.
+- **Chat:** you and the workers in one chat. The coordinator drafts a plan, you approve it, the workers take the tasks. The microphone button (beta) asks before downloading a language model.
+- **Permissions and changes:** answer requests, see what changed, revert it if needed.
+- **Usage and limits:** tokens per worker and task, and your 5-hour and weekly limit.
+- **Settings** (menu ⋯): language, notifications, models per role, and limit saving options (off by default).
 
-### Ehtiyot bo'ling
+### Be careful
 
-- Ishchilar tanlangan papkadagi fayllarni o'qiydi va o'zgartiradi: aniq loyiha papkasini tanlang.
-- Ruxsatlar va o'zgarishlar panelini muntazam ko'rib turing.
-- `teamhouse add`, `teamhouse send` va papkada `teamhouse` haqiqiy vosita sessiyasini ishga tushiradi va sizning limitingizdan foydalanadi.
+- Workers read and change files in the folder you choose. Choose a specific project folder.
+- Check the permissions and changes panels regularly.
+- `teamhouse`, `teamhouse add` and `teamhouse send` run real tool sessions and use your own limit.
 
-### Muammo bo'lsa
+## Privacy
 
-| Belgi                             | Sabab                          | Yechim                                                                  |
-| --------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| `libfuse.so.2` xatosi             | AppImage uchun `libfuse2` yo'q | `libfuse2t64` ni o'rnating yoki `--appimage-extract-and-run`            |
-| `teamhouse: command not found`    | PATH'da yo'q                   | `export PATH="$HOME/.local/bin:$PATH"` (Linux)                          |
-| `teamhouse open`: "app not found" | Ilova kutilgan joyda emas      | AppImage'ni `~/Applications/` ga qo'ying yoki `TEAMHOUSE_APP` ni yozing |
-| `teamhouse list`: kod 3           | Ilova ishlamayapti             | `teamhouse open`                                                        |
-| Ishchi "ishga tushmoqda"da qoladi | Ishonch savoli javobsiz        | Ishchi terminalida tanlovni o'zingiz bajaring                           |
+- TeamHouse itself sends nothing to any server: no telemetry, no statistics, no automatic updates. The app only talks to itself on this computer (`127.0.0.1`); spell checking is off because on Linux it downloads a dictionary.
+- Workers run through the official tools. Your prompts, chat messages and the files they read go to that tool's company (Anthropic for Claude), exactly as when you use it yourself. Their terms and privacy policy apply.
+- TeamHouse does not read Claude's credentials and does not change your global settings (`~/.claude/settings.json`).
+- The worker list, chat and log stay on this computer. Where: [docs/install.md](docs/install.md#malumot-joylashuvi) (in Uzbek), or menu (⋯) → "About".
 
-Batafsil: [docs/install.md](docs/install.md).
+## Troubleshooting
+
+| Symptom                           | Cause                         | Fix                                                        |
+| --------------------------------- | ----------------------------- | ---------------------------------------------------------- |
+| `libfuse.so.2` error              | AppImage needs `libfuse2`     | Install `libfuse2t64`, or use `--appimage-extract-and-run` |
+| `teamhouse: command not found`    | Not on `PATH`                 | `export PATH="$HOME/.local/bin:$PATH"` (Linux)             |
+| `teamhouse open`: "app not found" | App is not where it is sought | Move it to `~/Applications/`, or set `TEAMHOUSE_APP`       |
+| `teamhouse list`: exit code 3     | The app is not running        | `teamhouse open`                                           |
+| Worker stays "starting"           | Trust question not answered   | Answer it in the worker's terminal                         |
 
 ---
 
-[MIT litsenziya](LICENSE) ([LICENSES.md](LICENSES.md)) · [Hujjatlar](docs/README.md) · [Ishlab chiqish](docs/development/setup.md) · [Hissa qo'shish](CONTRIBUTING.md) · [Xavfsizlik siyosati](SECURITY.md) · [Hamjamiyat qoidalari](CODE_OF_CONDUCT.md)
+[MIT license](LICENSE) ([LICENSES.md](LICENSES.md)) · [Docs](docs/README.md) · [Development](docs/development/setup.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
