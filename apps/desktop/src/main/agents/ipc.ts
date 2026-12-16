@@ -5,6 +5,7 @@ import {
   type AgentCommand,
   type AgentErrorInfo,
   type AgentEvent,
+  type WorkerModel,
   type WorkerPermissionMode,
 } from '@teamhouse/shared';
 import { basename } from 'node:path';
@@ -133,6 +134,8 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
       sounds?: boolean;
       voiceLang?: 'uz' | 'en' | 'ru';
       voiceAutoSend?: boolean;
+      coordinatorModel?: WorkerModel;
+      workerModel?: WorkerModel;
     }) => {
       // `--dangerously-skip-permissions` is never enabled (project rule), so turning it on is refused instead of silently ignored.
       // Modes without prompts (bypassPermissions, auto, dontAsk) are not in the schema: they fail validation before this runs.
@@ -150,6 +153,8 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
         ...(i.sounds !== undefined ? { sounds: i.sounds } : {}),
         ...(i.voiceLang ? { voiceLang: i.voiceLang } : {}),
         ...(i.voiceAutoSend !== undefined ? { voiceAutoSend: i.voiceAutoSend } : {}),
+        ...(i.coordinatorModel ? { coordinatorModel: i.coordinatorModel } : {}),
+        ...(i.workerModel ? { workerModel: i.workerModel } : {}),
       });
       return {};
     },

@@ -9,6 +9,8 @@ import {
   type AgentSession,
   type Locale,
   type WorkerPermissionMode,
+  workerModel,
+  type WorkerModel,
 } from '@teamhouse/shared';
 
 export interface StoredMessage {
@@ -105,6 +107,9 @@ export interface Settings {
   voiceLang?: Locale;
   /** Send dictated text at once. Off when absent. */
   voiceAutoSend?: boolean;
+  /** `--model` for the coordinator and for the other workers; absent means `default`. */
+  coordinatorModel?: WorkerModel;
+  workerModel?: WorkerModel;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -564,6 +569,10 @@ export class SqliteStore {
       if (key === 'sounds') out.sounds = value === 'true';
       if (key === 'voiceLang' && (value === 'uz' || value === 'en' || value === 'ru')) out.voiceLang = value;
       if (key === 'voiceAutoSend') out.voiceAutoSend = value === 'true';
+      if (key === 'coordinatorModel' || key === 'workerModel') {
+        const m = workerModel.safeParse(value);
+        if (m.success) out[key] = m.data;
+      }
     }
     return out;
   }
@@ -579,6 +588,8 @@ export class SqliteStore {
     if (patch.sounds !== undefined) put.run('sounds', String(patch.sounds));
     if (patch.voiceLang !== undefined) put.run('voiceLang', patch.voiceLang);
     if (patch.voiceAutoSend !== undefined) put.run('voiceAutoSend', String(patch.voiceAutoSend));
+    for (const key of ['coordinatorModel', 'workerModel'] as const)
+      if (patch[key] !== undefined) put.run(key, workerModel.parse(patch[key]));
   }
 }
 

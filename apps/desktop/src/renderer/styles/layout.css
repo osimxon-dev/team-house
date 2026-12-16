@@ -81,6 +81,16 @@
   background: var(--color-accent-soft);
   color: var(--color-text);
 }
+.menu-model {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+}
+.menu-model select {
+  width: auto;
+}
 .menu-toggle {
   display: flex;
   align-items: center;

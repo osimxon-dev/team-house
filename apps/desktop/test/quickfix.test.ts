@@ -96,6 +96,20 @@ describe('T1: workers start in the `default` permission mode', () => {
     expect(last.slice(0, 2)).toEqual(['--resume', w.id]);
     expect(modeOf(last)).toBe('acceptEdits');
   });
+  it('each role gets its own --model; `default` adds no flag', async () => {
+    const s = await setup();
+    const modelOf = (i: number): string | undefined => {
+      const a = s.sp.ptys[i]!.args;
+      return a.includes('--model') ? a[a.indexOf('--model') + 1] : undefined;
+    };
+    await s.manager.spawn({ projectPath: s.proj });
+    expect(modelOf(0)).toBeUndefined();
+    expect((await s.call('settings.set', { coordinatorModel: 'opus', workerModel: 'haiku' })).ok).toBe(true);
+    await s.manager.spawn({ projectPath: s.proj });
+    await s.manager.spawn({ projectPath: s.proj, role: 'coordinator' });
+    expect([modelOf(1), modelOf(2)]).toEqual(['haiku', 'opus']);
+    expect((await s.call('settings.set', { workerModel: '--dangerous' })).error?.code).toBe('validation');
+  });
   it('modes without prompts are refused (validation) and nothing is saved', async () => {
     const s = await setup();
     for (const bad of ['bypassPermissions', 'auto', 'dontAsk', 'manual', '']) {
