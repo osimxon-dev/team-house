@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
@@ -80,12 +80,17 @@ describe('the worktrees setting', () => {
     const wes = await t.manager.spawn({ projectPath: dir });
     const pty = t.sp.ptys[0]!;
     const tool = { tool_name: 'Bash', tool_input: { command: 'x' }, tool_use_id: 'toolu_w' };
+    // The user's own uncommitted edit of the same file, in the main checkout.
+    writeFileSync(join(dir, 'app', 'a.txt'), 'mine\n');
     await t.hook(pty, wes.id, 'PreToolUse', tool);
     writeFileSync(join(wes.worktreePath!, 'app', 'a.txt'), 'two\n');
     await t.hook(pty, wes.id, 'PostToolUse', tool);
     const listed = (await t.call('change.list', {})).data;
     expect(listed.changes.map((c: { path: string }) => c.path)).toEqual([join(wes.worktreePath!, 'app', 'a.txt')]);
-    expect(git(dir, 'status', '--porcelain')).toBe('');
+    // Undoing the worker's change writes in its worktree only.
+    expect((await t.call('change.revert', { sessionId: wes.id, force: false })).data).toEqual({ conflicts: [] });
+    expect(readFileSync(join(wes.worktreePath!, 'app', 'a.txt'), 'utf8')).toBe('one\n');
+    expect(readFileSync(join(dir, 'app', 'a.txt'), 'utf8')).toBe('mine\n');
   });
 
   it('is off by default', async () => {

@@ -233,7 +233,7 @@ export class SqliteStore {
        VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
        ON CONFLICT(id) DO UPDATE SET name = excluded.name, role = excluded.role, project_path = excluded.project_path,
          sprite_key = excluded.sprite_key, is_coordinator = excluded.is_coordinator, provider = excluded.provider,
-         worktree_path = excluded.worktree_path,
+         worktree_path = COALESCE(excluded.worktree_path, worktree_path),
          active = 1, ended_at = NULL, end_reason = NULL, forgotten = 0`,
       )
       .run(
