@@ -276,6 +276,7 @@ export class AgentManager {
         nudge: (ids) => this.notifyTeam(ids),
         isLive: (id) => this.live.has(id),
         say: (text, i18n) => this.chat?.system(text, i18n),
+        limitHold: () => this.limitHold(),
         now: () => new Date().toISOString(),
       });
       this.chat = new TeamChat(
@@ -350,6 +351,13 @@ export class AgentManager {
   private notice(kind: NoticeKind, text: string): void {
     this.opts.log?.warn('team', `notice: ${kind}`);
     this.opts.emit(this.build('team.notice', { kind, text, at: new Date().toISOString() }));
+  }
+
+  /** The opt-in `limitGuard` setting: more than 80% of the 5-hour window used. An unknown or reset window holds nothing. */
+  private limitHold(): { usedPct: number; resetsAt?: string | undefined } | undefined {
+    if (!this.opts.store?.getSettings().limitGuard) return undefined;
+    const w = liveLimits(this.accountLimits, Date.now())?.fiveHour;
+    return w && w.leftPct < 20 ? { usedPct: 100 - w.leftPct, resetsAt: w.resetsAt } : undefined;
   }
 
   // ---- team chat ----

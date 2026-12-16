@@ -110,6 +110,19 @@ describe('T1: workers start in the `default` permission mode', () => {
     expect([modelOf(1), modelOf(2)]).toEqual(['haiku', 'opus']);
     expect((await s.call('settings.set', { workerModel: '--dangerous' })).error?.code).toBe('validation');
   });
+  it('the limit guard is opt-in and holds only above 80% of a live 5-hour window', async () => {
+    const s = await setup();
+    const m = s.manager as unknown as { accountLimits: unknown; limitHold(): { usedPct: number } | undefined };
+    const window = (leftPct: number, resetsAt = '2030-01-01T00:00:00.000Z') => ({ fiveHour: { leftPct, resetsAt } });
+    m.accountLimits = window(10);
+    expect(m.limitHold()).toBeUndefined();
+    expect((await s.call('settings.set', { limitGuard: true })).ok).toBe(true);
+    expect(m.limitHold()?.usedPct).toBe(90);
+    m.accountLimits = window(20);
+    expect(m.limitHold()).toBeUndefined();
+    m.accountLimits = window(10, '2000-01-01T00:00:00.000Z');
+    expect(m.limitHold()).toBeUndefined();
+  });
   it('modes without prompts are refused (validation) and nothing is saved', async () => {
     const s = await setup();
     for (const bad of ['bypassPermissions', 'auto', 'dontAsk', 'manual', '']) {

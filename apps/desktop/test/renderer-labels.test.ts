@@ -44,6 +44,7 @@ describe('app/labels', () => {
       '#menu-lang-label',
       '#menu-notifications-label',
       '#menu-sounds-label',
+      '#menu-limit-guard-label',
       '#menu-model-coordinator-label',
       '#menu-model-worker-label',
       '#menu-model-coordinator option[value="default"]',

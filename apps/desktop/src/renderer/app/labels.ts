@@ -35,6 +35,7 @@ export function applyLabels(
   $('#menu-lang-label').textContent = t('bar.language');
   $('#menu-notifications-label').textContent = t('menu.notifications');
   $('#menu-sounds-label').textContent = t('menu.sounds');
+  $('#menu-limit-guard-label').textContent = t('menu.limitGuard');
   for (const k of ['coordinator', 'worker'] as const) {
     $(`#menu-model-${k}-label`).textContent = t(`menu.model.${k}`);
     $(`#menu-model-${k} option[value="default"]`).textContent = t('menu.model.default');

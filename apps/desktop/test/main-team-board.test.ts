@@ -30,6 +30,7 @@ beforeEach(() => {
   tasks = [];
   nudged = [];
   said = [];
+  hold = undefined;
   board = new TaskBoard(store, guard, {
     workers: () => workers,
     emitPlan: (p) => plans.push(p),
@@ -38,9 +39,11 @@ beforeEach(() => {
     isLive: (id) => live.has(id),
     say: (text, i18n) => said.push({ text, ...(i18n ? { key: i18n.key } : {}) }),
     now: () => '2025-01-01T00:00:00.000Z',
+    limitHold: () => hold,
   });
 });
 afterEach(() => store.close());
+let hold: { usedPct: number; resetsAt?: string } | undefined;
 
 const err = (fn: () => unknown): BoardError => {
   try {
@@ -61,6 +64,19 @@ const approved = (
   const p = board.propose(C, inputs);
   return board.approve(p.id);
 };
+
+describe('limit guard', () => {
+  it('refuses a new task while held, says so once, and lets it start afterwards', () => {
+    approved([{ key: 'a', title: 'A', assignee: 'Ali' }]);
+    const who = store.tasksOf(store.openPlan()!.id)[0]!.assignee!;
+    hold = { usedPct: 85, resetsAt: '2030-01-01T10:00:00.000Z' };
+    expect(err(() => board.claim(who, 'a')).message).toContain('85% used');
+    err(() => board.claim(who, 'a'));
+    expect(said.map((s) => s.key)).toEqual(['chat.system.limitHoldUntil']);
+    hold = undefined;
+    expect(board.claim(who, 'a').status).toBe('running');
+  });
+});
 
 describe('plan states', () => {
   it('startDraft refuses a second open plan; a draft is filled by propose and keeps its id', () => {
