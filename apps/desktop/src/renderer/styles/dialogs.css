@@ -44,6 +44,12 @@ dialog select {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+.team-choice {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+.team-choice[aria-pressed='true'],
 .sprite-choice[aria-pressed='true'] {
   border-color: var(--color-accent);
   background: var(--color-accent-soft);
