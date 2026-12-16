@@ -1,5 +1,6 @@
 # Linux AppImage, Windows installer and macOS DMG (arm64, unsigned) builds.
 # - pull_request / manual run: build + checks, the files are uploaded as workflow artifacts (no release).
+#   macOS is built only for tags and manual runs.
 # - tag v<semver> (e.g. v0.1.0): build, then create a DRAFT GitHub release with the files and their checksums.
 #   The draft is never published automatically; the owner reviews it and publishes it by hand on GitHub.
 # electron-builder runs with --publish never, so it cannot upload anything by itself.
@@ -204,6 +205,8 @@ jobs:
 
   build-macos:
     name: build macOS DMG (unsigned, arm64)
+    # Not on pull requests: hosted macOS runners are often not free, and the job was cancelled after 15 minutes of waiting.
+    if: github.event_name != 'pull_request'
     runs-on: macos-15
     timeout-minutes: 45
     steps:
