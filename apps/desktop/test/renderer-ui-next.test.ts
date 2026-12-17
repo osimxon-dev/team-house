@@ -73,6 +73,8 @@ describe('diff helpers', () => {
   it('shortens long paths', () => {
     expect(shortPath('/a/b/c/d/e.ts')).toBe('…/c/d/e.ts');
     expect(shortPath('/a/b.ts')).toBe('/a/b.ts');
+    expect(shortPath('/home/u/.config/TeamHouse/worktrees/57d2f90a/app/hello.txt')).toBe('app/hello.txt');
+    expect(shortPath('/home/u/.config/TeamHouse/worktrees/57d2f90a/app/src/ui/x.ts')).toBe('…/src/ui/x.ts');
   });
 });
 
