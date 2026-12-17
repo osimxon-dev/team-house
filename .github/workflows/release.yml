@@ -281,6 +281,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Only CHANGELOG.md, for the release notes.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+          path: src
+
       - uses: actions/download-artifact@v8
         with:
           name: teamhouse-linux-appimage
@@ -316,12 +323,20 @@ jobs:
             sha256sum -c SHA256SUMS-macos
             FILES+=(TeamHouse-*.dmg SHA256SUMS-macos)
           fi
+          # The notes are this version's CHANGELOG section, so the draft is ready to publish as it is.
+          awk -v v="${TAG#v}" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {if (f) exit} f' ../src/CHANGELOG.md > ../notes.md
+          [ -s ../notes.md ] || echo "No CHANGELOG section for ${TAG#v}." > ../notes.md
+          printf '\nVerify the downloads: `sha256sum -c SHA256SUMS`\n' >> ../notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
+            # cli-binaries.yml may have created the draft first, with placeholder notes; a published release is left alone.
+            if [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true ]; then
+              gh release edit "$TAG" --notes-file ../notes.md
+            fi
           else
             gh release create "$TAG" "${FILES[@]}" \
               --draft \
               --verify-tag \
               --title "TeamHouse $TAG" \
-              --notes "Qoralama. Tekshirib chiqing, so'ng qo'lda e'lon qiling. Tekshirish: sha256sum -c SHA256SUMS"
+              --notes-file ../notes.md
           fi
