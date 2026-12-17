@@ -40,6 +40,8 @@ export function diffStats(diff: string): { add: number; del: number } {
 
 /** Shortens an absolute path to `…/last/two` for a row, keeping the full path for the tooltip. */
 export function shortPath(p: string): string {
-  const parts = p.split('/').filter(Boolean);
-  return parts.length <= 3 ? p : `…/${parts.slice(-3).join('/')}`;
+  // A worker's worktree (`…/worktrees/<id>/<repo>/file`): the folder up to the id says nothing to the reader.
+  const rest = p.replace(/^.*\/worktrees\/[0-9a-f]{8}\//, '');
+  const parts = rest.split('/').filter(Boolean);
+  return parts.length <= 3 ? rest : `…/${parts.slice(-3).join('/')}`;
 }
