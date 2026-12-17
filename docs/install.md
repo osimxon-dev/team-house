@@ -1,114 +1,105 @@
-# TeamHouse: o'rnatish va birinchi ochilish
+# TeamHouse: install and first launch
 
-Bu hujjat Linux AppImage uchun batafsil qo'llanma. Qisqa variant: [README.md](../README.md).
+A detailed guide for the Linux AppImage. The short version, with Windows, macOS and updating: [README.md](../README.md).
 
-> Holat: hozir faqat Linux x86_64 AppImage yig'iladi (hozirgi versiya `0.1.0`: `TeamHouse-0.1.0-x86_64.AppImage`; 2026-12-04 dagi lokal sinovda versiya hali `0.0.0` edi). Sinov: 2026-12-04, Linux 7.0, Wayland sessiyasi, Electron 45.5.0. Windows o'rnatuvchisi CI'da yig'iladi, haqiqiy Windows kompyuterida sinalmagan (quyidagi natijalar faqat Linux'niki); macOS paketi yo'q. Quyidagi natijalar shu sinovda kuzatilganlar; sinalmagan narsalar [hisobotda](reports/release-next.md).
+> Status: Linux x86_64 AppImage, Windows x64 installer and macOS arm64 DMG are built for every release. The Windows and macOS builds have not been tested on real machines. The test results below were observed on Linux (2026-12-04, Linux 7.0, Wayland session, Electron 45.5.0); untested items are in the [report](reports/release-next.md).
 
-## 1. Talablarni tekshirish
+## 1. Check the requirements
 
-Terminalda:
+In a terminal:
 
 ```bash
-claude --version          # Claude Code o'rnatilgan bo'lishi kerak
-claude auth status        # "loggedIn": true bo'lishi kerak
+claude --version          # Claude Code must be installed
+claude auth status        # must show "loggedIn": true
 ```
 
-Agar `loggedIn` `false` bo'lsa, terminalda `claude` ni ishga tushiring va akkauntingiz bilan kiring, so'ng `claude auth status` ni qayta tekshiring.
+If `loggedIn` is `false`, run `claude` in a terminal, sign in with your account, then run `claude auth status` again.
 
-TeamHouse `claude` ni `PATH` dan qidiradi. Agar `claude` faqat bitta shell profilida bo'lsa, ilovani o'sha shelldan ishga tushiring yoki `PATH` ni umumiy qiling.
+TeamHouse looks for `claude` on `PATH`. If `claude` is only on the `PATH` of one shell profile, start the app from that shell or make the `PATH` global.
 
-## 2. Yuklab olish va tekshirish
+## 2. Download and verify
 
-Relizdan ikki fayl kerak: `TeamHouse-<versiya>-x86_64.AppImage` va `SHA256SUMS`. Ikkalasini bitta papkaga qo'ying:
+You need two files from the release: `TeamHouse-<version>-x86_64.AppImage` and `SHA256SUMS`. Put both in one folder:
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-Kutilayotgan natija:
+Expected output:
 
 ```
-TeamHouse-<versiya>-x86_64.AppImage: OK
+TeamHouse-<version>-x86_64.AppImage: OK
 ```
 
-`FAILED` chiqsa, faylni qayta yuklang. Checksum mos kelmasa ilovani ishga tushirmang.
+If it says `FAILED`, download the file again. Do not run the app if the checksum does not match.
 
-## 3. Ishga tushirish
+## 3. Run
 
 ```bash
-chmod +x TeamHouse-<versiya>-x86_64.AppImage
-./TeamHouse-<versiya>-x86_64.AppImage
+chmod +x TeamHouse-<version>-x86_64.AppImage
+./TeamHouse-<version>-x86_64.AppImage
 ```
 
-AppImage ichida TeamHouse ikonkasi (16–512 px) va `teamhouse.desktop` yorlig'i bor; ochiq oyna shu yorliq bilan bog'lanishi uchun `StartupWMClass=teamhouse` yozilgan. Menyuga qo'shish (masalan, AppImageLauncher orqali) va panelda oyna-yorliq bog'lanishi hali haqiqiy ish stolida sinalmagan.
+The AppImage contains the TeamHouse icon (16–512 px) and a `teamhouse.desktop` entry with `StartupWMClass=teamhouse`, so the open window belongs to that entry. Adding it to the menu (for example with AppImageLauncher) and the window-to-launcher match in a panel have not been tested on a real desktop yet.
 
-Ma'lum muammolar:
+Known issues:
 
-- **`libfuse2` yo'q.** AppImage `dlopen(): error loading libfuse.so.2` deb xato beradi. Yechim: `./TeamHouse-<versiya>-x86_64.AppImage --appimage-extract-and-run`, yoki `libfuse2` paketini o'rnating (Ubuntu 24.04+ da nomi `libfuse2t64`).
-- **Konsolda `--ozone-platform=wayland is not compatible with Vulkan` yozuvi.** Sinovda bu ogohlantirish chiqdi, ilova baribir ishladi.
-- **Sandbox xatosi.** Sinovda `--no-sandbox` kerak bo'lmadi. Agar Chromium sandbox xatosi chiqsa, repo egasiga xabar bering; `--no-sandbox` ni doimiy qilib qo'shmang.
+- **`libfuse2` is missing.** The AppImage fails with `dlopen(): error loading libfuse.so.2`. Fix: `./TeamHouse-<version>-x86_64.AppImage --appimage-extract-and-run`, or install `libfuse2` (named `libfuse2t64` on Ubuntu 24.04+).
+- **`--ozone-platform=wayland is not compatible with Vulkan` in the console.** This warning appeared in testing; the app still worked.
+- **Sandbox error.** `--no-sandbox` was not needed in testing. If you get a Chromium sandbox error, tell the maintainer; do not add `--no-sandbox` permanently.
 
-## 4. Birinchi ochilish: doctor
+## 4. First launch: doctor
 
-Ilova ochilganda tekshiruv ekrani (doctor) quyidagilarni ko'rsatadi:
+When the app opens, the check screen (doctor) shows:
 
-| Tekshiruv                     | Nima anglatadi                             | Yetishmasa                                          |
-| ----------------------------- | ------------------------------------------ | --------------------------------------------------- |
-| Claude o'rnatilgan            | `claude --version` ishlaydi                | Claude Code ni o'rnating                            |
-| Claude akkauntga kirgan       | `claude auth status` → `loggedIn`          | Terminalda `claude` orqali kiring                   |
-| TeamHouse hooklari ishlayapti | ichki hook sinovi                          | Ilovani qayta oching                                |
-| Terminal moduli (node-pty)    | pty jarayon ishga tushadi                  | Paket buzilgan bo'lishi mumkin: qayta yuklang       |
-| Umumiy hooklar                | `~/.claude/settings.json` da hooklar bormi | Ogohlantirish: ishchilar ularni ham ishga tushiradi |
+| Check                | What it means                      | If it fails                                  |
+| -------------------- | ---------------------------------- | -------------------------------------------- |
+| Claude installed     | `claude --version` works           | Install Claude Code                          |
+| Claude signed in     | `claude auth status` → `loggedIn`  | Sign in with `claude` in a terminal          |
+| TeamHouse hooks work | an internal hook test              | Reopen the app                               |
+| Terminal module      | a pty process starts (node-pty)    | The package may be broken: download it again |
+| Global hooks         | hooks in `~/.claude/settings.json` | A warning: workers run those hooks too       |
 
-Sinov natijasi (2026-12-04):
+Test results (2026-12-04):
 
-- **Toza HOME** (yangi bo'sh papka): Claude o'rnatilgan, pnpm, TeamHouse hooklari va terminal moduli (node-pty) "yaxshi". "Claude akkauntga kirgan" "muammo" chiqdi. Bu kutilgan: yangi HOME da Claude akkaunti yo'q.
-- **Haqiqiy HOME** (Claude akkaunti kirgan): hamma tekshiruv "yaxshi", faqat "Umumiy hooklar" "muammo" bo'ldi. Sabab: sizning `~/.claude/settings.json` da global hooklar bor. Doctor "Bu nima?" tugmasi bilan tushuntiradi. Bu xavfsizlik xatosi emas, lekin ishchilar ham shu hooklarni ishga tushiradi.
+- **Clean HOME** (a new empty folder): Claude installed, pnpm, TeamHouse hooks and the terminal module were "ok". "Claude signed in" failed, as expected: a new HOME has no Claude account.
+- **Real HOME** (signed in): every check was "ok" except "Global hooks", because that `~/.claude/settings.json` has global hooks. The doctor explains it with its "What is this?" button. It is not a security error, but workers run those hooks too.
 
-Toza HOME da birinchi ishchi ishga tushganda Claude o'zining birinchi-ishga-tushirish ekranini ko'rsatadi (mavzu tanlash, keyin akkaunt). Bu ekran ishchi terminalida chiqadi, TeamHouse uni avtomatik o'tkazmaydi: terminalda o'zingiz tanlab davom eting.
+With a clean HOME, Claude shows its own first-run screens (theme, then account) in the first worker's terminal. TeamHouse does not skip them: choose in the terminal yourself.
 
-## 5. Papka tanlash va birinchi ishchi
+## 5. Pick a folder and add the first worker
 
-1. Yangi ishchi qo'shing va uning ishchi papkasini tanlang.
-2. Papkada ishlaydigan loyiha bo'lsin; butun uy papkasini tanlamang.
-3. Ishchi ishga tushgach, uning terminali va guruh chatidagi xabarlari ko'rinadi.
+1. Add a new worker and choose its folder.
+2. Choose a real project folder, not your whole home folder.
+3. Once the worker runs, its terminal and its group chat messages show up.
 
-Sinovda kuzatilgan natija (haqiqiy HOME, papka matn maydoniga yo'l yozib):
+The first time Claude enters a folder it asks you to **trust** it ("Yes, I trust this folder"). The default is "No, exit": pressing Enter stops the worker. Press the down arrow, then Enter. TeamHouse does not show this question in its own UI; until it is answered the worker stays "starting", and the chat tells you to answer it in the worker's terminal.
 
-- Ishchi qo'shildi, ishchi terminali ochildi, ishchi `Backend` roli bilan ishga tushdi.
-- Birinchi marta papka uchun Claude **ishonchni tasdiqlash** savolini beradi ("Yes, I trust this folder"). Standart tanlov "No, exit": Enter bosilsa ishchi to'xtaydi. Terminalda pastga tugmasini bosing, so'ng Enter. TeamHouse bu savolni UI da ko'rsatmaydi, ishchi "ishga tushmoqda" holatida qoladi. Bu ma'lum muammo.
-- Ishchi ishladi (`curl`, `touch` buyruqlari bajarildi), Limit ko'rsatkichi real raqam ko'rsatdi ("9% qoldi").
-- Guruh chati: hozir placeholder ("Guruh chati keyingi bosqichda"). Xabar yuborish mumkin emas.
-- Ruxsat so'rovi: bu sinovda Claude auto-mode ruxsat bergani uchun TeamHouse ruxsat markaziga so'rov yubormadi. Ruxsat oqimi to'liq sinalmadi (hisobotda ochiq).
-- Saqlanish: ilovani yopib qayta ochganda ishchi yozuvi saqlanib qoldi (holati "chiqib ketdi"). Chat xabarlari yo'q, chunki chat hali yo'q.
+## Privacy
 
-## Maxfiylik
+TeamHouse itself sends nothing to any server: no telemetry, no automatic updates, spell checking off. Workers run through Claude Code, so prompts, chat messages and the files they read go to Anthropic. Full text: [README](../README.md#privacy). In the app: menu (⋯) → "About".
 
-TeamHouse o'zi hech qanday serverga ma'lumot yubormaydi: telemetriya va avtomatik yangilanish yo'q, imlo tekshiruvi o'chirilgan. Ishchilar Claude Code orqali ishlaydi, shuning uchun so'rovlar, chat xabarlari va ishchilar o'qigan fayllar mazmuni Anthropic'ga yuboriladi. To'liq matn: [README](../README.md#maxfiylik). Ilovada: menyu (⋯) → "Ma'lumot".
+## Data location
 
-## Ma'lumot joylashuvi
+On Linux:
 
-Linux'da:
+- `~/.config/@teamhouse/desktop/teamhouse.db`: app data (workers, chat, tasks)
+- `~/.config/@teamhouse/desktop/logs/teamhouse.log`: log
+- `~/.config/@teamhouse/desktop/worktrees/`: workers' git worktrees, when that setting is on. They are not deleted automatically: `git worktree list` and `git worktree remove <folder>` in your repository.
+- `~/.claude/`: Claude Code's own settings. TeamHouse does not edit files there, but when the doctor runs `claude`, Claude Code may create its own files (for example `~/.claude.json`).
 
-- `~/.config/@teamhouse/desktop/teamhouse.db`: ilova ma'lumotlari (ishchilar, chat, vazifalar)
-- `~/.config/@teamhouse/desktop/logs/teamhouse.log`: jurnal
-- `~/.claude/`: Claude Code'ning o'z sozlamalari. TeamHouse bu papkadagi fayllarni tahrirlamaydi, lekin doctor `claude` buyrug'ini ishga tushirganda Claude Code o'z fayllarini yaratishi mumkin (masalan, `~/.claude.json`)
+To delete the app's data, quit the app and delete `~/.config/@teamhouse/`. This also deletes the worker list and chat history.
 
-Ilovadagi ma'lumotlarni o'chirish uchun ilovani yoping va `~/.config/@teamhouse/` papkasini o'chiring. Bu ishchilar va chat tarixini ham o'chiradi.
+**Old "AgentLounge" and "Olam" data.** The app used to be called "AgentLounge" (and before that "Olam"). On first launch, if `~/.config/@agentlounge/desktop/` (or `@olam/desktop/`) exists, it is **copied** to `~/.config/@teamhouse/desktop/` (`agentlounge.db` → `teamhouse.db`, `agentlounge.log` → `teamhouse.log`). The old folder is left as it is, so both copies use disk space until you delete it. The old `AGENTLOUNGE_*` and `OLAM_*` environment variables still work for one version (the new ones are `TEAMHOUSE_*`). To remove everything, also delete `~/.config/@agentlounge/` and `~/.config/@olam/`.
 
-**Eski "AgentLounge" va "Olam" ma'lumoti.** Ilova ilgari "AgentLounge" (undan oldin "Olam") deb atalgan. Birinchi ochilishda `~/.config/@agentlounge/desktop/` (yoki `@olam/desktop/`) bor bo'lsa, u `~/.config/@teamhouse/desktop/` ga **nusxalanadi** (`agentlounge.db` → `teamhouse.db`, `agentlounge.log` → `teamhouse.log`), eski papka o'zgarishsiz qoladi: uni o'zingiz o'chirmaguningizcha ikki nusxa disk joyini egallaydi. Eski `AGENTLOUNGE_*` va `OLAM_*` muhit o'zgaruvchilari bir versiya davomida ishlaydi (yangisi `TEAMHOUSE_*`). Hammasini o'chirish uchun `~/.config/@agentlounge/` va `~/.config/@olam/` ni ham o'chiring.
+## Known limits
 
-## Ma'lum cheklovlar
+- No `.deb` package.
+- The doctor also checks for `pnpm`. Only developers need it; the warning is normal for everyone else.
+- The prototype graphics (third-party images) are not in the package: the app uses graphics drawn in code.
+- Voice input is Linux only.
 
-- Linux x86_64 AppImage va Windows x64 o'rnatuvchisi (haqiqiy kompyuterda sinalmagan) yig'iladi. `.deb` va macOS yo'q.
-- Ikonka hozircha Electron'ning standart ikonkasi.
-- Ilova desktop yozuvi (`.desktop`) bilan to'liq bog'lanmagan: oyna ro'yxatda alohida ko'rinishi mumkin.
-- Doctor `pnpm` tekshiruvini ham qiladi. Bu faqat ishlab chiquvchi uchun kerak; oddiy foydalanuvchida bu ogohlantirish chiqishi normal.
-- Prototip grafikasi (tashqi rasmlar) paketga kirmaydi: ilova kod bilan chizilgan grafikani ishlatadi.
+## Not tested
 
-## Sinalmagan narsalar
-
-- Haqiqiy `claude` bilan ishchi ishga tushirish (limit sarflanadi, egasi ruxsati kerak).
-- Papka tanlash oynasi (native dialog): sinovda bosib ko'rilmagan.
-- Doctor ekranining vizual natijasi va skrinshot: olinmagan.
-- Windows o'rnatuvchisini haqiqiy kompyuterda sinash va macOS paketi.
+- The native folder picker dialog.
+- The Windows installer and the macOS DMG on real machines.

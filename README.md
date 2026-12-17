@@ -135,7 +135,7 @@ teamhouse open                    # open the app window
 - TeamHouse itself sends nothing to any server: no telemetry, no statistics, no automatic updates. The app only talks to itself on this computer (`127.0.0.1`); spell checking is off because on Linux it downloads a dictionary.
 - Workers run through the official tools. Your prompts, chat messages and the files they read go to that tool's company (Anthropic for Claude), exactly as when you use it yourself. Their terms and privacy policy apply.
 - TeamHouse does not read Claude's credentials and does not change your global settings (`~/.claude/settings.json`).
-- The worker list, chat and log stay on this computer. Where: [docs/install.md](docs/install.md#malumot-joylashuvi) (in Uzbek), or menu (⋯) → "About".
+- The worker list, chat and log stay on this computer. Where: [docs/install.md](docs/install.md#data-location), or menu (⋯) → "About".
 
 ## Troubleshooting
 
