@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-17
+
+### Added
+
+- A setting to give each new worker (not the coordinator) its own git worktree and branch, so workers never edit the same files (#134). Off by default. Worktrees are not deleted automatically.
+- An "Open PR" button in the Changes view for a worker with a worktree: it shows the commits and files, then pushes the branch and runs `gh pr create` after you confirm (#136). It never merges or forces.
+
+### Changed
+
+- A worker is no longer nudged about chat messages it already read with `team_read` (#133).
+- The README is in English and explains how to update (#137).
+
+### Fixed
+
+- Voice input: the Linux AppImage now contains the speech library (`libvosk`), which was missing from earlier releases (#138).
+
+### Tested with a real `claude`
+
+- A worker in its own worktree committed on its branch while the main folder stayed clean (#139). Pushing to GitHub and opening a real pull request have not been tried.
+
 ## [0.5.1] - 2026-12-16
 
 ### Changed
