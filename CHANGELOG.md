@@ -7,13 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-18
+
 ### Added
 
-- The "Add worker" dialog has an AI tool choice: Claude, Codex, Gemini or Antigravity. Before, the app itself could only add Claude workers. The coordinator and the ready teams stay Claude only.
+- The "Add worker" dialog has an AI tool choice: Claude, Codex, Gemini or Antigravity. Before, the app itself could only add Claude workers. The coordinator and the ready teams stay Claude only (#151).
 
 ### Fixed
 
-- Adding a worker whose tool is not installed says so, instead of the worker disappearing at once.
+- Adding a worker whose tool is not installed says so, instead of the worker disappearing at once (#151).
+- The standalone `teamhouse` binaries, missing from 0.6.1, are built again (#149).
 
 ## [0.6.1] - 2026-12-18
 
