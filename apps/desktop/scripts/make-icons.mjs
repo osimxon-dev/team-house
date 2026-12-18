@@ -1,4 +1,4 @@
-// Draws the TeamHouse app icon (a small character at a desk with an amber monitor) and writes it as PNG files.
+// Draws the TeamHouse logo (Kai, the worker with the house on his cap) and writes it as PNG files.
 // Original pixel art on a 32x32 grid, no outside images. No npm packages: PNG is encoded here with node:zlib.
 // Output: resources/icons/<N>x<N>.png for N in SIZES (electron-builder reads the size from the file name).
 // Deterministic: same grid, fixed zlib settings, no timestamps or metadata chunks, so a re-run gives the same bytes.
@@ -14,53 +14,54 @@ export const SIZES = [16, 32, 48, 64, 128, 256, 512];
 // One character per cell. '.' is transparent.
 export const PALETTE = {
   '.': [0, 0, 0, 0],
-  K: [0x0b, 0x0b, 0x0b, 0xff], // tile background
-  B: [0x2a, 0x2a, 0x2a, 0xff], // tile edge (dark tokens: border)
-  M: [0x40, 0x40, 0x40, 0xff], // monitor frame and stand
-  A: [0xe8, 0xb4, 0x54, 0xff], // amber accent (dark tokens: warning)
-  a: [0x8a, 0x64, 0x20, 0xff], // dim amber: text lines on the screen
-  D: [0x5d, 0x47, 0x30, 0xff], // desk top (dark tokens: worldDesk)
-  d: [0x3a, 0x2c, 0x1e, 0xff], // desk edge and legs
-  W: [0xd0, 0xd0, 0xd0, 0xff], // face and hand
-  H: [0x76, 0x76, 0x76, 0xff], // hair and body (dark tokens: borderStrong)
-  C: [0x22, 0x22, 0x22, 0xff], // chair
-  E: [0x00, 0x00, 0x00, 0xff], // eye
+  A: [0xe8, 0xb4, 0x54, 0xff], // the tile: TeamHouse's amber
+  a: [0x8a, 0x5a, 0x00, 0xff], // tile edge
+  K: [0x1c, 0x14, 0x20, 0xff], // outline and eyes
+  W: [0xf1, 0xed, 0xe6, 0xff], // cap and hoodie
+  G: [0xb3, 0xad, 0xae, 0xff], // their shade, the brim
+  C: [0xff, 0xf6, 0xe2, 0xff], // badge and strings
+  S: [0xc9, 0x8d, 0x62, 0xff], // skin
+  s: [0xad, 0x77, 0x53, 0xff], // skin in the shade
+  H: [0x1f, 0x25, 0x30, 0xff], // hair
+  E: [0xff, 0xff, 0xff, 0xff], // light in the eyes
+  P: [0xde, 0x80, 0x66, 0xff], // cheeks
+  M: [0x5b, 0x2a, 0x33, 0xff], // mouth
 };
 
 // prettier-ignore
 export const ART = [
-  '....BBBBBBBBBBBBBBBBBBBBBBBB....',
-  '..BBKKKKKKKKKKKKKKKKKKKKKKKKBB..',
-  '.BKKKKKKKKKKKKKKKKKKKKKKKKKKKKB.',
-  '.BKKKKKKKKKKKKKKKKKKKKKKKKKKKKB.',
-  'BKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKB',
-  'BKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKB',
-  'BKKKKKKKKKKKKMMMMMMMMMMMMMMMKKKB',
-  'BKKKKKKKKKKKKMAAAAAAAAAAAAAMKKKB',
-  'BKKKKKKKKKKKKMAaaaaaaAAAAAAMKKKB',
-  'BKKKKHHHHHKKKMAAAAAAAAAAAAAMKKKB',
-  'BKKKHHHHHHHKKMAaaaaAaaaaAAAMKKKB',
-  'BKKKHWWWWWHKKMAAAAAAAAAAAAAMKKKB',
-  'BKKKHWWWEWAKKMAaaaaaaaaAAAAMKKKB',
-  'BKKCKWWWWWAKKMAAAAAAAAAAAAAMKKKB',
-  'BKKCKKWWWWKKKMAaaaAAAAAAAAAMKKKB',
-  'BKKCKHHHHHHKKMAAAAAAAAAAAAAMKKKB',
-  'BKKCHHHHHHHHKMMMMMMMMMMMMMMMKKKB',
-  'BKKCHHHHHHHHKKKKKKKMMMKKKKKKKKKB',
-  'BKKCHHHHHHHHHHWWKKKMMMKKKKKKKKKB',
-  'BKKCHHHHHHHKKKKKKMMMMMMMKKKKKKKB',
-  'BKKCDDDDDDDDDDDDDDDDDDDDDDDDDKKB',
-  'BKKCddddddddddddddddddddddddDKKB',
-  'BKKCHHHHHHKKKdKKKKKKKKKKKKKdKKKB',
-  'BKKCCCCCHHKKKdKKKKKKKKKKKKKdKKKB',
-  'BKKKKCKKHHKKKdKKKKKKKKKKKKKdKKKB',
-  'BKKKKCKKHHKKKdKKKKKKKKKKKKKdKKKB',
-  'BKKKCCCKHHHKKdKKKKKKKKKKKKKdKKKB',
-  'BKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKB',
-  '.BKKKKKKKKKKKKKKKKKKKKKKKKKKKKB.',
-  '.BKKKKKKKKKKKKKKKKKKKKKKKKKKKKB.',
-  '..BBKKKKKKKKKKKKKKKKKKKKKKKKBB..',
-  '....BBBBBBBBBBBBBBBBBBBBBBBB....',
+  '....aaaaaaaaaaaaaaaaaaaaaaaa....',
+  '..aaAAAAAAAAAAAAAAAAAAAAAAAAaa..',
+  '.aAAAAAAAAAAAAAAAAAAAAAAAAAAAAa.',
+  '.aAAAAAAAAAKKKKKKKKKAAAAAAAAAAa.',
+  'aAAAAAAAKKKWWWWWWWWWKKKAAAAAAAAa',
+  'aAAAAAAKWWWWWWWWWWWWWWWKAAAAAAAa',
+  'aAAAAAKWWWWWWWWWWWWWWGGGKAAAAAAa',
+  'aAAAAKWWWWWWCCCCCCWWWGGGGKAAAAAa',
+  'aAAAAKWWWWWWCCAACCWWWGGGGKAAAAAa',
+  'aAAAAKWWWWWWCAAAACWWWGGGGKAAAAAa',
+  'aAAAAKWWWWWWCAAAACWWWGGGGKAAAAAa',
+  'aAAAKKWWWWWWCCCCCCWWWGGGGKAAAAAa',
+  'aAAKWWWWWWWWWWWWWWWWWGGGGKAAAAAa',
+  'aAKGGGGGGGGGGGGGGGGGGGGGGKAAAAAa',
+  'aAKGGGGGGGGGGGGGGGGGGGGGGKAAAAAa',
+  'aAAKKKHHSSSSSSSSSSSSSSSHHKAAAAAa',
+  'aAAAAKHHSSHHHSSSSHHHSssHHKAAAAAa',
+  'aAAAAKHHSSSSSSSSSSSSSssHHKAAAAAa',
+  'aAAAKKHHSSEEKSSSSEEKSssHHKKAAAAa',
+  'aAAKSSSSSSEEKSSSSEEKSssssssKAAAa',
+  'aAAKSSSSSSKKKSSSSKKKSssssssKAAAa',
+  'aAAKSSSSSSKKKSSSSKKKSssssssKAAAa',
+  'aAAKSSSSPPSSSSSSSSSSSPPssssKAAAa',
+  'aAAAKKKSPPSSSMSSSMSSSPPsKKKAAAAa',
+  'aAAAAAKSSSSSSSMMMSSSSsssKAAAAAAa',
+  'aAAAAAAKsssssssssssssssKAAAAAAAa',
+  'aAAAAAAAKGGGGGGGGGGGGGKAAAAAAAAa',
+  'aAAAAAKKKGGsssssssssGGKKKAAAAAAa',
+  '.aAAAKWWWWWWWWWWWWWWWGGGGKAAAAa.',
+  '.aAAAKWWWWWWCWWWWWCWWGGGGKAAAAa.',
+  '..aaAKWWWWWWCWWWWWCWWGGGGKAAaa..',
+  '....aKWWWWWWCWWWWWCWWGGGGKaa....',
 ];
 
 /** Throws when the grid is not GRID x GRID or uses a cell that has no colour. */
@@ -72,16 +73,24 @@ export function checkArt(art = ART) {
   });
 }
 
-/** RGBA pixels for a size x size image: nearest neighbour from the grid, no smoothing. */
+/** RGBA pixels for a size x size image. Multiples of the grid are exact; other sizes average the cells they cover. */
 export function render(size, art = ART) {
   const px = Buffer.alloc(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    const gy = Math.floor(((y + 0.5) * GRID) / size);
+  const n = size % GRID === 0 ? 1 : 4; // samples per pixel and side
+  for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
-      const gx = Math.floor(((x + 0.5) * GRID) / size);
-      px.set(PALETTE[art[gy][gx]], (y * size + x) * 4);
+      const sum = [0, 0, 0, 0];
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < n; i++) {
+          const gy = Math.floor(((y + (j + 0.5) / n) * GRID) / size);
+          const gx = Math.floor(((x + (i + 0.5) / n) * GRID) / size);
+          const [r, g, b, a] = PALETTE[art[gy][gx]];
+          [r * a, g * a, b * a, a].forEach((v, k) => (sum[k] += v));
+        }
+      const a = sum[3];
+      if (a > 0)
+        px.set([...sum.slice(0, 3).map((v) => Math.round(v / a)), Math.round(a / (n * n))], (y * size + x) * 4);
     }
-  }
   return px;
 }
 

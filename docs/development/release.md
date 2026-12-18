@@ -29,4 +29,4 @@ TeamHouse relizlari GitHub Actions orqali yig'iladi va **qoralama (draft)** ko'r
 - `electron-builder` `--publish never` bilan chaqiriladi, shuning uchun o'zi hech qayerga yuklamaydi.
 - Windows va macOS relizlari (`E3`) hali sozlanmagan va `electron-winstaller` `pnpm-workspace.yaml` da bloklangan.
 - `v0.1.0` tegi va birinchi draft release (`E1`) haqiqiy AppImage sinovidan (`B`) keyin chiqariladi (`docs/STATUS.md`).
-- **Ikonka (yangi logo uchun joy).** `apps/desktop/resources/icons/<N>x<N>.png` (16, 32, 48, 64, 128, 256, 512) hozir `scripts/make-icons.mjs` chizadigan vaqtinchalik rasm. TeamHouse logosi tayyor bo'lganda shu PNG'larni almashtiring (electron-builder o'lchamni fayl nomidan o'qiydi) va `apps/desktop/test/release-icons.test.ts` ni (u PNG'larni skript natijasiga tenglashtiradi) yangi manbaga moslang yoki olib tashlang. Logo fayllari bu PR'da yaratilmagan.
+- **Ikonka (logotip).** Kepkali Kai. `apps/desktop/resources/icons/<N>x<N>.png` (16–512) ni `scripts/make-icons.mjs` chizadi (`pnpm --filter @teamhouse/desktop icons`), `test/release-icons.test.ts` mosligini tekshiradi. Saytdagi `site/img/icon.png` shu `64x64.png` ning nusxasi.

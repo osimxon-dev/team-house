@@ -12,12 +12,12 @@ const run = (tool: string, parts: string[]): string => {
 const text = (s: string): string => s.replace(/\x1b\[[0-9;?<>]*[A-Za-z]/g, '');
 
 describe('welcome screens of the other tools', () => {
-  it('agy: TeamHouse Code and the house in green; the trust question still names Antigravity', () => {
+  it('agy: TeamHouse Code and our logo with a green cap; the trust question still names Antigravity', () => {
     const out = run('agy', [screen('agy')]);
     expect(text(out)).toContain('Welcome to the TeamHouse Code.');
     expect(text(out)).toContain('Antigravity CLI requires permission');
     expect(out).toContain('38;2;111;211;166'); // #6fd3a6
-    expect(text(out)).not.toContain('▀▀▀▀▀▀▀▀');
+    expect(text(out)).not.toContain('▀▀    ▀▀▄');
   });
 
   it('codex: TeamHouse Code with our version', () => {
@@ -26,7 +26,7 @@ describe('welcome screens of the other tools', () => {
     expect(text(out)).not.toContain('OpenAI Codex');
   });
 
-  it('gemini: TeamHouse Code with our version, the house in blue instead of the GEMINI letters', () => {
+  it('gemini: TeamHouse Code with our version, our logo with a blue cap instead of the GEMINI letters', () => {
     const out = run('gemini', [screen('gemini')]);
     expect(text(out)).toContain('TeamHouse Code v0.6.0');
     expect(text(out)).not.toContain('Gemini CLI v0.73.0');

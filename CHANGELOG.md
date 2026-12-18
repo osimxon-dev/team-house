@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A new logo: Kai, the worker with the house on his cap. It is the app icon, the mark in the header, the download page's icon and the picture on the terminal start screens.
+
 ## [0.6.3] - 2026-12-18
 
 ### Changed

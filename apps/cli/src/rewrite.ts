@@ -1,6 +1,6 @@
 // Display-only branding of the worker's terminal. The tool's own screen is streamed to the user's terminal; the welcome
-// box of Claude Code (its crab, "Claude Code", its version) is swapped for TeamHouse's (house, "TeamHouse Code", our
-// version); agy, codex and gemini get the same name and version, and the house in their own colour (rewriteTools.ts).
+// box of Claude Code (its crab, "Claude Code", its version) is swapped for TeamHouse's (Kai, "TeamHouse Code", our
+// version); agy, codex and gemini get the same name and version, and Kai's cap in their own colour (rewriteTools.ts).
 // Only exact, known shapes are touched; anything else passes through, so a changed Claude just looks like
 // Claude. Nothing here changes what the worker does. `TEAMHOUSE_NO_BRAND=1` turns it off.
 import { AMBER } from './brand.js';
@@ -64,21 +64,31 @@ const ORANGE = `${ESC}[38;2;215;119;87m`; // Claude's orange: every mascot row b
 const CRAB = `${ESC}\\[38;2;215;119;87m`;
 const NAME_COL = 12;
 
-/** The pixel house for the mascot's slot: 9 cells wide, 3 rows, two pixels per cell. */
-const HOUSE = ['...RRR...', '..RRRRR..', '.RRRRRRR.', '.WWWWWWW.', '.WLLWWDW.', '.WLLWWDW.'];
-const PIXEL: Record<string, string> = { R: AMBER, W: '#93785a', L: '#f5d28a', D: '#5d4730' };
-export type Palette = Record<'R' | 'W' | 'L' | 'D', string>;
+/** Our logo for the mascot's slot, Kai in his cap: 9 cells wide, 3 rows, two pixels per cell. */
+const KAI = ['..WWWWW..', '.WWWAWWG.', 'GGGGGGGG.', '.HKSSSKH.', '.SSSMSSS.', '..WWWWW..'];
+/** W cap and hoodie, G brim, A the house on the cap, H hair, S skin, K eyes, M mouth. */
+export type Palette = Record<'W' | 'G' | 'A' | 'H' | 'S' | 'K' | 'M', string>;
+export const KAI_COLORS: Palette = {
+  W: '#f1ede6',
+  G: '#b3adae',
+  A: AMBER,
+  H: '#1f2530',
+  S: '#c98d62',
+  K: '#1c1420',
+  M: '#5b2a33',
+};
 const rgb = (hex: string): string => {
   const n = parseInt(hex.slice(1), 16);
   return `${(n >> 16) & 255};${(n >> 8) & 255};${n & 255}`;
 };
 
-/** One row of the house (0..2). Ends with default colours: what follows sets its own. */
-export function houseRow(i: number, pixel: Record<string, string> = PIXEL): string {
+/** One row of the logo (0..2). Ends with default colours: what follows sets its own. */
+export function logoRow(i: number, palette: Palette = KAI_COLORS): string {
+  const pixel: Record<string, string> = palette;
   let line = '';
   for (let x = 0; x < 9; x++) {
-    const top = pixel[HOUSE[i * 2]![x]!];
-    const bottom = pixel[HOUSE[i * 2 + 1]![x]!];
+    const top = pixel[KAI[i * 2]![x]!];
+    const bottom = pixel[KAI[i * 2 + 1]![x]!];
     if (top && bottom) line += `${ESC}[38;2;${rgb(top)};48;2;${rgb(bottom)}m▀`;
     else if (top) line += `${ESC}[49m${ESC}[38;2;${rgb(top)}m▀`;
     else if (bottom) line += `${ESC}[49m${ESC}[38;2;${rgb(bottom)}m▄`;
@@ -96,7 +106,7 @@ const CRAB_ROWS: Record<string, number> = { ' ▐▛███▛█': 0, '▝▜
 
 const mascot = (m: RegExpExecArray): string => {
   const row = CRAB_ROWS[plain(m[1]!)];
-  return row === undefined ? m[0] : houseRow(row);
+  return row === undefined ? m[0] : logoRow(row);
 };
 
 /** The rules for Claude Code's welcome box. `version` is TeamHouse's own, without the `v`. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Rewriter, claudeRules, houseRow, rewriterFor } from '../src/rewrite.js';
+import { Rewriter, claudeRules, logoRow, rewriterFor } from '../src/rewrite.js';
 
 const ESC = '\x1b';
 // The first rows of Claude Code 2.1.347's welcome box, as the terminal received them (recorded from the real program).
@@ -16,7 +16,7 @@ const run = (parts: string[]): string => {
 const text = (s: string): string => s.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '');
 
 describe('Claude Code welcome box', () => {
-  it('becomes TeamHouse Code with our version and our house; the model and folder lines stay', () => {
+  it('becomes TeamHouse Code with our version and our logo; the model and folder lines stay', () => {
     const out = run([BOX]);
     expect(out).toContain(`${ESC}[1mTeamHouse Code${ESC}[27G`); // the version moved with the longer name
     expect(out).toContain('v0.3.0');
@@ -25,7 +25,7 @@ describe('Claude Code welcome box', () => {
     expect(out).toContain('~/proj');
     expect(text(out)).toContain('TeamHouse Code');
     // every mascot row still ends at the name column, and its colours are put back to the defaults
-    for (const i of [0, 1, 2]) expect(out).toContain(`${houseRow(i)}${ESC}[12G`);
+    for (const i of [0, 1, 2]) expect(out).toContain(`${logoRow(i)}${ESC}[12G`);
   });
 
   it('gives the same screen however the stream is cut', () => {
@@ -34,8 +34,8 @@ describe('Claude Code welcome box', () => {
     expect(run(BOX.split(''))).toBe(whole); // one character at a time
   });
 
-  it('draws the house in 9 cells of 3 rows', () => {
-    for (const i of [0, 1, 2]) expect(text(houseRow(i))).toHaveLength(9);
+  it('draws the logo in 9 cells of 3 rows', () => {
+    for (const i of [0, 1, 2]) expect(text(logoRow(i))).toHaveLength(9);
   });
 
   it('leaves a mascot or title it does not know, and any other text, exactly as it is', () => {

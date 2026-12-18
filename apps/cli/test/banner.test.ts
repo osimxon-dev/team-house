@@ -28,7 +28,7 @@ describe('banner', () => {
     expect(bannerLines({ ...input, provider: 'agy', color: true }).join('\n')).toContain('\x1b[38;2;111;211;166m');
   });
 
-  it('draws the house in four rows of equal width, and never leaves a colour switched on', () => {
+  it('draws the logo in four rows of equal width, and never leaves a colour switched on', () => {
     for (const color of [false, true]) {
       const rows = logoRows(color);
       expect(rows).toHaveLength(4);
