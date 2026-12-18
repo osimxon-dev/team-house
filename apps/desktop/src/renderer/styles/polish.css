@@ -10,15 +10,15 @@
 .bar {
   background: var(--color-surface);
 }
-/* a tiny pixel mark before the name: an amber square and its shadow square */
+/* our logo (the app icon, made by scripts/make-icons.mjs) before the name */
 .bar h1::before {
   content: '';
   display: inline-block;
-  width: 0.55em;
-  height: 0.55em;
-  margin-right: 0.7em;
-  background: var(--accent-fill, var(--color-accent));
-  box-shadow: 0.28em 0.28em 0 0 var(--color-border-strong);
+  width: 32px;
+  height: 32px;
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  background: url('../../../resources/icons/64x64.png') center / contain no-repeat;
 }
 button {
   border-radius: var(--radius);
