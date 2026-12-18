@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `teamhouse agy`, `teamhouse codex` and `teamhouse gemini` show the TeamHouse name and version on the tool's start screen, and the house in the tool's own colour for agy and gemini. Only exact known shapes are changed; `TEAMHOUSE_NO_BRAND=1` turns it off.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added
