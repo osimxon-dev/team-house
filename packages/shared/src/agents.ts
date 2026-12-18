@@ -496,6 +496,11 @@ export const agentCommands = {
   /** Shows the error log (<userData>/logs/agentlounge.log) in the system file manager. */
   /** Shows the error log (<userData>/logs/teamhouse.log) in the system file manager. */
   'logs.open': { input: none, output: none },
+  /** Opens a new GitHub issue in the user's browser, filled in with this text and the app version. Nothing is sent from the app. */
+  'app.reportBug': {
+    input: z.strictObject({ title: z.string().trim().min(1).max(120), text: z.string().max(2000) }),
+    output: none,
+  },
 } as const satisfies Record<string, { input: z.ZodType; output: z.ZodType }>;
 export type AgentCommand = keyof typeof agentCommands;
 export type AgentCommandInput<C extends AgentCommand> = z.infer<(typeof agentCommands)[C]['input']>;

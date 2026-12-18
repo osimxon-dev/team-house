@@ -2,9 +2,11 @@
 import type { WorkerModel } from '@teamhouse/shared';
 import type { Bridge } from '../ipc/bridge';
 import { $ } from '../utils/dom';
+import { setupSettingsPage } from './settingsPage';
 
 /** Wires the selects and shows the saved choice. */
 export function setupModelControl(bridge: Bridge): void {
+  setupSettingsPage(bridge);
   const boxes = {
     coordinatorModel: $<HTMLSelectElement>('#menu-model-coordinator'),
     workerModel: $<HTMLSelectElement>('#menu-model-worker'),

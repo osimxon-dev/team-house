@@ -13,6 +13,7 @@ import type { Logger } from '../log.js';
 import type { SqliteStore } from '../store.js';
 import type { VoiceService } from '../voice/service.js';
 import { AgentError, resolveFolder, type AgentManager } from './manager.js';
+import { bugReportUrl } from '../bugReport.js';
 
 export interface IpcLike {
   handle(channel: string, listener: (event: { senderFrame?: { url: string } | null }, input: unknown) => unknown): void;
@@ -55,6 +56,9 @@ export interface IpcOptions {
   doctor?: () => Promise<{ id: string; ok: boolean; detail: string }[]>;
   /** Shows the error log file in the system file manager (`logs.open`). */
   openLogs?: () => Promise<void> | void;
+  /** Opens a URL from our own code in the user's browser (`app.reportBug`). */
+  openExternal?: (url: string) => Promise<void>;
+  appVersion?: string;
   /** Push-to-talk: models, download and recognition (`voice.*`). */
   voice?: VoiceService;
   log?: Logger;
@@ -180,6 +184,16 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
       return {};
     },
     'voice.transcribe': (i: { lang: 'uz' | 'en' | 'ru'; pcm: Uint8Array }) => needVoice().transcribe(i.lang, i.pcm),
+    'app.reportBug': async (i: { title: string; text: string }) => {
+      if (!opts.openExternal) throw new AgentError('internal', 'the browser cannot be opened here');
+      const info = {
+        version: opts.appVersion ?? '?',
+        platform: `${process.platform} ${process.arch}`,
+        electron: process.versions.electron ?? '?',
+      };
+      await opts.openExternal(bugReportUrl(i.title, i.text, info));
+      return {};
+    },
     'logs.open': async () => {
       if (!opts.openLogs) throw new AgentError('internal', 'the log folder cannot be opened here');
       await opts.openLogs();

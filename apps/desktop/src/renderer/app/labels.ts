@@ -33,6 +33,15 @@ export function applyLabels(
   $('#menu-about').textContent = t('menu.about');
   $('#menu-settings').textContent = t('menu.settings');
   $('#settings-title').textContent = t('menu.settings');
+  for (const k of ['general', 'workers', 'report'] as const) $(`#settings-${k}`).textContent = t(`settings.${k}`);
+  $('#settings-permission-label').textContent = t('settings.permission');
+  $('#settings-permission-hint').textContent = t('settings.permissionHint');
+  for (const m of ['default', 'acceptEdits', 'plan'] as const)
+    $(`#settings-permission option[value="${m}"]`).textContent = t(`settings.permission.${m}`);
+  $('#settings-report-name-label').textContent = t('settings.reportName');
+  $('#settings-report-text-label').textContent = t('settings.reportText');
+  $('#settings-report-note').textContent = t('settings.reportNote');
+  $('#settings-report-send').textContent = t('settings.reportSend');
   $('#settings-close').setAttribute('aria-label', t('panel.close'));
   $('#btn-menu').setAttribute('aria-label', t('bar.menu'));
   $('#menu-lang-label').textContent = t('bar.language');
