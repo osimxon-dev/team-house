@@ -1,4 +1,4 @@
-# The four characters of the download page: original pixel art, drawn here in code (no outside images).
+# The characters (and the desk) of the download page: original pixel art, drawn here in code (no outside images).
 # Writes site/img/<name>.png, a strip of frames next to each other: eyes open, eyes closed, and for Mia the hand moved.
 # Usage (needs Pillow): python3 docs/design/site-characters.py
 from pathlib import Path
@@ -106,8 +106,25 @@ TEAM={'mia':dict(cloth='#e8b454',hair='#5a3424',skin='#f4c7a1',style='mess',pose
 'kai':dict(cloth='#f1ede6',hair='#1f2530',skin='#c98d62',style='cap',pose='laptop',phones=None,pants='#4b4f5c',shoes='#e8b454'),
 'luna':dict(cloth='#7aa7ff',hair='#6a4c93',skin='#f7d3b5',style='bob',pose='stand'),
 'amir':dict(cloth='#6fd3a6',hair='#8a4a2a',skin='#e2a97c',style='bun',pose='laptop',pants='#3b3550')}
+# Sits at the desk of the small office on the second page (Kai himself stands next to it).
+TEAM['noa']=dict(cloth='#f1ede6',hair='#d9b26a',skin='#f0c19a',style='mess',pose='stand')
+
+def desk():
+    """A desk seen from the front, 64x30: the back of a screen on the right, a mug and a plant on the left."""
+    im=Image.new('RGBA',(64,30)); p=lambda x,y,w,h,c: im.paste(rgb(c)+(255,),(x,y,x+w,y+h))
+    p(38,0,24,15,'#1c1420'); p(39,1,22,13,'#4a4f5e'); p(39,1,22,1,'#7d8498'); p(59,2,2,12,'#3a3f4b')
+    for y,(x,w) in enumerate([(49,2),(48,4),(47,6),(47,2),(47,2)]): p(x,5+y,w,1,'#e8b454')
+    for y in (8,9): p(51,y,2,1,'#e8b454')
+    p(48,15,4,2,'#3a3f4b')
+    p(3,9,6,7,'#1c1420'); p(4,10,4,6,'#c8643c'); p(1,3,4,5,'#1c1420'); p(2,4,3,4,'#6fd3a6'); p(6,1,4,8,'#1c1420'); p(7,2,2,7,'#4fae85'); p(4,6,4,4,'#6fd3a6')
+    p(13,11,6,5,'#1c1420'); p(14,11,4,5,'#f5ede0'); p(19,12,1,3,'#1c1420')
+    p(0,16,64,14,'#1c1420'); p(1,17,62,4,'#b98549'); p(1,17,62,1,'#d9a465'); p(3,21,58,8,'#7d5530'); p(3,21,58,1,'#5d3d22')
+    p(24,23,16,5,'#8d623a'); p(30,25,4,1,'#e8b454')
+    return im
+
 if __name__=='__main__':
     out=Path(__file__).resolve().parents[2]/'site'/'img'; K=8
+    desk().resize((512,240),Image.NEAREST).quantize(32).save(out/'desk.png',optimize=True)
     for n,a in TEAM.items():
         frames=[person(**a),person(**a,blink=True)]+([person(**a,tilt=2)] if n=='mia' else [])
         strip=Image.new('RGBA',(W*K*len(frames),H*K))

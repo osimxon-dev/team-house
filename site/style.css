@@ -126,6 +126,10 @@ h1 svg + svg {
   animation: blink 5s steps(1) infinite;
   margin-bottom: calc(var(--person) * -0.1);
 }
+.noa {
+  background-image: url('img/noa.png');
+  animation-delay: -0.7s;
+}
 .mia {
   background-image: url('img/mia.png');
   background-size: 300% 100%;
@@ -254,7 +258,7 @@ h1 svg + svg {
   --person: min(26cqw, 46svh);
   grid-template: auto 1fr / minmax(0, 4fr) minmax(0, 7fr);
   gap: 1rem clamp(1.5rem, 4cqw, 4rem);
-  padding: clamp(1.5rem, 4vw, 3rem) var(--pad) 0;
+  padding: clamp(1.25rem, 4svh, 3rem) var(--pad) 0;
   background: linear-gradient(#3b2d57, #2c2243 60%);
   overflow: clip;
   position: relative;
@@ -290,13 +294,6 @@ h1 svg + svg {
   grid-area: 1 / 2 / span 2;
   align-self: center;
   padding-bottom: 1.5rem;
-}
-.show img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 10px solid #120e17;
-  border-radius: 14px;
 }
 .cli {
   display: flex;
