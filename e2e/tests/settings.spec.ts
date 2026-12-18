@@ -39,3 +39,20 @@ test('the language saved in the database is used when browser storage has none',
   await expect(second.page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(second.page.locator('#btn-add')).toHaveText(tr('en', 'bar.add'));
 });
+
+test('the header button turns saving mode on and off, and the settings show the same', async ({ launch }) => {
+  const { page } = await launch();
+  await dismissWelcome(page);
+  const button = page.locator('#btn-saving');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await savedSettings(page)).savingMode).toBe(true);
+  await page.locator('#btn-menu').click();
+  await page.locator('#menu-settings').click();
+  await expect(page.locator('#menu-saving-mode')).toBeChecked();
+  await page.locator('#settings-close').click();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(async () => (await savedSettings(page)).savingMode).toBe(false);
+});

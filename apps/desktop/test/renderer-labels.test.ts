@@ -32,6 +32,7 @@ describe('app/labels', () => {
     const ids = [
       '#room-name',
       '#btn-add',
+      '#btn-saving',
       '#btn-stop',
       '#menu-changes',
       '#menu-timeline',

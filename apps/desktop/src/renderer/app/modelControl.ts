@@ -41,7 +41,15 @@ export function setupModelControl(bridge: Bridge): void {
     guardChoice = guard.checked;
     void bridge.invoke('settings.set', { limitGuard: guard.checked });
   });
+  // The same switch as a button in the header: one click turns saving mode on or off.
+  const button = $<HTMLButtonElement>('#btn-saving');
+  const showButton = (): void => button.setAttribute('aria-pressed', String(saving.checked));
+  button.addEventListener('click', () => {
+    saving.checked = !saving.checked;
+    saving.dispatchEvent(new Event('change'));
+  });
   saving.addEventListener('change', () => {
+    showButton();
     showGuard();
     void bridge.invoke('settings.set', { savingMode: saving.checked });
   });
@@ -51,6 +59,7 @@ export function setupModelControl(bridge: Bridge): void {
     boxes.workerModel.value = r.data.workerModel ?? 'default';
     guardChoice = r.data.limitGuard ?? false;
     saving.checked = r.data.savingMode ?? false;
+    showButton();
     trees.checked = r.data.worktrees ?? false;
     showGuard();
   });
