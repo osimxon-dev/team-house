@@ -1,4 +1,4 @@
-/* Minimal black layout: chat/team left, one pixel office right. One accent; red only for Stop and errors.
+/* Minimal black layout: chat/team left, one pixel office right. One accent (app/accent.ts: it follows the AI tools at work); red only for Stop and errors.
    Text sizes: xs, sm, md, lg (tokens). No inline styles in our own code: they belong here. (The CSP
    allows 'unsafe-inline' styles only because xterm's DOM renderer needs them for terminal colours.) */
 * {
@@ -34,12 +34,12 @@ button:hover {
   background: var(--color-surface-2);
 }
 button.primary {
-  background: var(--color-accent);
+  background: var(--accent-fill, var(--color-accent)) border-box;
   color: var(--color-on-accent);
-  border-color: var(--color-accent);
+  border-color: transparent; /* the fill runs under the border */
 }
 button.primary:hover {
-  background: var(--color-text-muted);
+  filter: brightness(1.08);
 }
 button.danger {
   color: var(--color-danger);
