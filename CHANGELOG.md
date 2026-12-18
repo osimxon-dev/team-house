@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The app's main colour follows the AI tools at work: amber for Claude, white for Codex, blue for Gemini, green for Antigravity. With several at once, the main button, the tab line and the logo mark show all their colours.
+- The app's main colour follows the AI tools at work: amber for Claude, white for Codex, blue for Gemini, green for Antigravity. With several at once, the main button and the tab line show all their colours (#153).
+- The header shows the TeamHouse logo instead of a plain square.
 
 ## [0.6.2] - 2026-12-18
 
