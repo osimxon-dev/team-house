@@ -8,57 +8,95 @@
       content="default-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <title>TeamHouse: yuklab olish</title>
-    <meta name="description" content="TeamHouse: AI kod agentlari bitta piksel ofisda. Linux va Windows uchun bepul." />
+    <meta
+      name="description"
+      content="TeamHouse: AI dasturchilar uchun piksel ofis. Linux, Windows va macOS uchun bepul."
+    />
     <meta name="theme-color" content="#15110d" />
     <link rel="icon" href="img/icon.png" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header class="wrap top">
-      <span class="brand"><img src="img/icon.png" alt="" width="28" height="28" />TeamHouse</span>
-      <div class="langs" role="group" aria-label="Til / Language / Язык">
-        <button type="button" data-lang="uz">O‘z</button>
-        <button type="button" data-lang="en">En</button>
-        <button type="button" data-lang="ru">Ру</button>
-      </div>
-    </header>
+    <main>
+      <section class="room">
+        <header class="top">
+          <span class="brand">
+            <img src="img/icon.png" alt="" width="36" height="36" />
+            <span id="state" role="status" data-t="checking">Relizlar tekshirilmoqda…</span>
+          </span>
+          <nav>
+            <a href="https://github.com/osimxon-dev/team-house">GitHub</a>
+            <div class="langs" role="group" aria-label="Til / Language / Язык">
+              <button type="button" data-lang="uz">O‘z</button>
+              <button type="button" data-lang="en">En</button>
+              <button type="button" data-lang="ru">Ру</button>
+            </div>
+          </nav>
+        </header>
 
-    <main class="wrap hero">
-      <div class="pitch">
-        <h1 data-t="title">Kod agentlaringiz bitta ofisda</h1>
-        <p class="lead" data-t="lead">
-          Har bir ishchi sizning papkangizda ishlaydigan haqiqiy Claude Code sessiyasi. Codex, Gemini va Antigravity ham
-          qo‘shiladi, oddiy terminal sifatida.
-        </p>
-        <div class="get">
-          <a class="button primary" id="get-windows" hidden></a>
-          <a class="button" id="get-linux" hidden></a>
-          <a class="button" id="get-macos" hidden></a>
+        <div class="scene">
+          <h1 aria-label="TeamHouse">
+            <svg viewBox="0 0 39 13" aria-hidden="true" shape-rendering="crispEdges">
+              <path
+                d="M0 0h9v1h-9zM0 1h9v1h-9zM0 2h9v1h-9zM3 3h3v1h-3zM3 4h3v1h-3zM3 5h3v1h-3zM3 6h3v1h-3zM3 7h3v1h-3zM3 8h3v1h-3zM3 9h3v1h-3zM3 10h3v1h-3zM3 11h3v1h-3zM3 12h3v1h-3zM10 0h9v1h-9zM10 1h9v1h-9zM10 2h9v1h-9zM10 3h3v1h-3zM10 4h3v1h-3zM10 5h7v1h-7zM10 6h7v1h-7zM10 7h7v1h-7zM10 8h3v1h-3zM10 9h3v1h-3zM10 10h9v1h-9zM10 11h9v1h-9zM10 12h9v1h-9zM22 0h5v1h-5zM21 1h7v1h-7zM20 2h9v1h-9zM20 3h3v1h-3zM26 3h3v1h-3zM20 4h3v1h-3zM26 4h3v1h-3zM20 5h3v1h-3zM26 5h3v1h-3zM20 6h9v1h-9zM20 7h9v1h-9zM20 8h9v1h-9zM20 9h3v1h-3zM26 9h3v1h-3zM20 10h3v1h-3zM26 10h3v1h-3zM20 11h3v1h-3zM26 11h3v1h-3zM20 12h3v1h-3zM26 12h3v1h-3zM30 0h3v1h-3zM36 0h3v1h-3zM30 1h4v1h-4zM35 1h4v1h-4zM30 2h9v1h-9zM30 3h9v1h-9zM30 4h3v1h-3zM34 4h1v1h-1zM36 4h3v1h-3zM30 5h3v1h-3zM36 5h3v1h-3zM30 6h3v1h-3zM36 6h3v1h-3zM30 7h3v1h-3zM36 7h3v1h-3zM30 8h3v1h-3zM36 8h3v1h-3zM30 9h3v1h-3zM36 9h3v1h-3zM30 10h3v1h-3zM36 10h3v1h-3zM30 11h3v1h-3zM36 11h3v1h-3zM30 12h3v1h-3zM36 12h3v1h-3z"
+              />
+            </svg>
+            <svg viewBox="0 0 49 13" aria-hidden="true" shape-rendering="crispEdges">
+              <path
+                d="M0 0h3v1h-3zM6 0h3v1h-3zM0 1h3v1h-3zM6 1h3v1h-3zM0 2h3v1h-3zM6 2h3v1h-3zM0 3h3v1h-3zM6 3h3v1h-3zM0 4h3v1h-3zM6 4h3v1h-3zM0 5h9v1h-9zM0 6h9v1h-9zM0 7h9v1h-9zM0 8h3v1h-3zM6 8h3v1h-3zM0 9h3v1h-3zM6 9h3v1h-3zM0 10h3v1h-3zM6 10h3v1h-3zM0 11h3v1h-3zM6 11h3v1h-3zM0 12h3v1h-3zM6 12h3v1h-3zM12 0h5v1h-5zM11 1h7v1h-7zM10 2h9v1h-9zM10 3h3v1h-3zM16 3h3v1h-3zM10 4h3v1h-3zM16 4h3v1h-3zM10 5h3v1h-3zM16 5h3v1h-3zM10 6h3v1h-3zM16 6h3v1h-3zM10 7h3v1h-3zM16 7h3v1h-3zM10 8h3v1h-3zM16 8h3v1h-3zM10 9h3v1h-3zM16 9h3v1h-3zM10 10h9v1h-9zM11 11h7v1h-7zM12 12h5v1h-5zM20 0h3v1h-3zM26 0h3v1h-3zM20 1h3v1h-3zM26 1h3v1h-3zM20 2h3v1h-3zM26 2h3v1h-3zM20 3h3v1h-3zM26 3h3v1h-3zM20 4h3v1h-3zM26 4h3v1h-3zM20 5h3v1h-3zM26 5h3v1h-3zM20 6h3v1h-3zM26 6h3v1h-3zM20 7h3v1h-3zM26 7h3v1h-3zM20 8h3v1h-3zM26 8h3v1h-3zM20 9h3v1h-3zM26 9h3v1h-3zM20 10h9v1h-9zM21 11h7v1h-7zM22 12h5v1h-5zM32 0h7v1h-7zM31 1h8v1h-8zM30 2h9v1h-9zM30 3h3v1h-3zM30 4h3v1h-3zM30 5h8v1h-8zM30 6h9v1h-9zM31 7h8v1h-8zM36 8h3v1h-3zM36 9h3v1h-3zM30 10h9v1h-9zM30 11h8v1h-8zM30 12h7v1h-7zM40 0h9v1h-9zM40 1h9v1h-9zM40 2h9v1h-9zM40 3h3v1h-3zM40 4h3v1h-3zM40 5h7v1h-7zM40 6h7v1h-7zM40 7h7v1h-7zM40 8h3v1h-3zM40 9h3v1h-3zM40 10h9v1h-9zM40 11h9v1h-9zM40 12h9v1h-9z"
+              />
+            </svg>
+          </h1>
+          <div
+            class="team"
+            role="img"
+            aria-label="To‘rt ishchi: biri qo‘l silkiyapti, ikkitasi noutbuk ushlab turibdi"
+            data-t-label="people"
+          >
+            <span class="who mia"></span><span class="who kai"></span><span class="who luna"></span
+            ><span class="who amir"></span>
+          </div>
         </div>
-        <p class="state" id="state" role="status" data-t="checking">Relizlar tekshirilmoqda…</p>
-        <p class="needs" data-t="needs">
-          Kerak: o‘rnatilgan va kirilgan Claude Code. Ilova bepul, kodi ochiq (MIT) va kompyuteringizda ishlaydi.
-        </p>
-        <div class="cli">
-          <span data-t="cli">Terminal buyrug‘i (ixtiyoriy):</span>
-          <code>npm install -g teamhouse</code>
+
+        <div class="deal">
+          <div class="get">
+            <a class="button primary" id="get-0"></a>
+            <details class="more" id="more">
+              <summary aria-label="Boshqa tizimlar" data-t-label="more">•••</summary>
+              <div class="menu">
+                <a id="get-1"></a>
+                <a id="get-2"></a>
+                <a href="https://github.com/osimxon-dev/team-house/releases" data-t="releases">Barcha relizlar</a>
+              </div>
+            </details>
+          </div>
+          <p class="lead" data-t="lead">
+            AI dasturchilaringiz uchun piksel ofis. Claude Code, Codex, Gemini va Antigravity yonma-yon ishlaydi, siz
+            esa kim nima qilayotganini ko‘rib turasiz.
+          </p>
         </div>
-      </div>
-      <img
-        class="shot"
-        src="img/office.png"
-        width="1280"
-        height="800"
-        alt="TeamHouse ilovasidagi ofis: ishchilar stollarida kod yozmoqda"
-        data-t-alt="shot"
-      />
+      </section>
+
+      <section class="inside">
+        <img
+          src="img/office.png"
+          width="1280"
+          height="800"
+          loading="lazy"
+          alt="TeamHouse ilovasidagi ofis: ishchilar stollarida kod yozmoqda"
+          data-t-alt="shot"
+        />
+        <div>
+          <p data-t="needs">
+            Kerak: kamida bitta o‘rnatilgan va kirilgan AI vosita. Ilova bepul, kodi ochiq (MIT) va kompyuteringizda
+            ishlaydi.
+          </p>
+          <p data-t="cli">Linux’da terminaldan:</p>
+          <code>npm install -g teamhouse<br />teamhouse install</code>
+          <p class="small" data-t="alpha">Alfa versiya. Windows va macOS o‘rnatuvchilari imzolanmagan.</p>
+        </div>
+      </section>
     </main>
-
-    <footer class="wrap bottom">
-      <a href="https://github.com/osimxon-dev/team-house">GitHub</a>
-      <a href="https://github.com/osimxon-dev/team-house/releases" data-t="releases">Barcha relizlar</a>
-      <span data-t="alpha">Alfa versiya. Windows o‘rnatuvchisi imzolanmagan.</span>
-    </footer>
     <script src="app.js" defer></script>
   </body>
 </html>
