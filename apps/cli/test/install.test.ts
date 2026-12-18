@@ -52,7 +52,8 @@ describe('teamhouse install', () => {
     await writeFile(join(s.apps, 'notes.txt'), 'mine');
     expect(await installApp(s.rig.env)).toBe(join(s.apps, NAME));
     expect(readFileSync(join(s.apps, NAME))).toEqual(APP);
-    expect(statSync(join(s.apps, NAME)).mode & 0o111).not.toBe(0);
+    // Windows has no executable bit (the command installs nothing there anyway).
+    if (process.platform !== 'win32') expect(statSync(join(s.apps, NAME)).mode & 0o111).not.toBe(0);
     expect(readdirSync(s.apps).sort()).toEqual([NAME, 'notes.txt']);
     expect(s.fetched).toEqual([
       'https://github.com/osimxon-dev/team-house/releases/latest/download/SHA256SUMS',
