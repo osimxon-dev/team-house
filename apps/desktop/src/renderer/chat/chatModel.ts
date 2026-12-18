@@ -40,3 +40,15 @@ export function formatChatMessageText(
 export function arrivedIds(shown: ReadonlySet<string>, messages: readonly Pick<ChatMsg, 'id'>[]): Set<string> {
   return new Set(messages.filter((m) => !shown.has(m.id)).map((m) => m.id));
 }
+
+/** The local calendar day, to compare: '' when the time is not readable. */
+export const dayOf = (at: string | Date): string => {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime()) ? '' : d.toDateString();
+};
+
+/** The same sender goes on within five minutes of the same day: no new heading. Notices and plan requests always get one. */
+export function sameTurn(prev: ChatMsg | undefined, m: ChatMsg): boolean {
+  if (!prev || prev.from !== m.from || m.from === 'system' || m.kind || prev.kind) return false;
+  return dayOf(prev.at) === dayOf(m.at) && Date.parse(m.at) - Date.parse(prev.at) < 5 * 60_000;
+}

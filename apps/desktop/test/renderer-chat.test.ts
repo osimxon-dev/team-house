@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanInfo } from '@teamhouse/shared';
 import {
+  dayOf,
   mergeMessages,
+  sameTurn,
   planCanApprove,
   sendPayload,
   formatChatMessageText,
@@ -22,6 +24,23 @@ describe('chat messages', () => {
   it('an event that arrives before the history keeps its place after the history', () => {
     const live = [msg('z')];
     expect(mergeMessages([msg('a')], live).map((m) => m.id)).toEqual(['a', 'z']);
+  });
+
+  it('messages of one sender within five minutes share a heading; others, notices and plan requests do not', () => {
+    const at = (time: string, over: Partial<ChatMsg> = {}): ChatMsg => ({
+      ...msg(time),
+      from: 'w1',
+      at: `2026-12-03T${time}:00`,
+      ...over,
+    });
+    expect(sameTurn(at('10:00'), at('10:04'))).toBe(true);
+    expect(sameTurn(at('10:00'), at('10:05'))).toBe(false);
+    expect(sameTurn(at('10:00'), at('10:01', { from: 'w2' }))).toBe(false);
+    expect(sameTurn(at('10:00', { from: 'user' }), at('10:01', { from: 'user', kind: 'command' }))).toBe(false);
+    expect(sameTurn(at('10:00', { from: 'system' }), at('10:01', { from: 'system' }))).toBe(false);
+    expect(sameTurn(at('23:59'), at('00:01', { at: '2026-12-04T00:01:00' }))).toBe(false);
+    expect(sameTurn(undefined, at('10:00'))).toBe(false);
+    expect(dayOf('not a date')).toBe('');
   });
 
   it('sendPayload trims the text and always targets everyone', () => {

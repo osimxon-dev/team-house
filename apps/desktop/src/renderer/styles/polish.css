@@ -76,14 +76,12 @@ dialog::backdrop {
   background: var(--scrim);
 }
 dialog input:focus,
-dialog select:focus,
-.composer textarea:focus {
+dialog select:focus {
   outline: none;
   border-color: var(--color-accent);
 }
 dialog input,
-dialog select,
-.composer textarea {
+dialog select {
   border-radius: var(--radius);
 }
 .panel-head {
@@ -130,18 +128,6 @@ dialog select,
   position: absolute;
   left: 0;
   top: 0;
-}
-/* chat: messages sit flat on the page; only the user's own message gets a soft amber ground (no box in a box) */
-.chat-msg {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-}
-.chat-msg[data-from='user'] {
-  background: var(--color-accent-soft);
-  border-left: 0;
-}
-.chat-msg[data-from='system'] {
-  color: var(--color-text-muted);
 }
 /* empty states: a small picture and one line, no frame */
 .empty-state {
