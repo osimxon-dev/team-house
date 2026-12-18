@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The office has its own characters, in the style of the download page: a big round head, big eyes, and each worker behind their desk facing you. The room has teal walls and a wooden floor, and is less dark.
+
+### Changed
+
 - A new logo: Kai, the worker with the house on his cap. It is the app icon, the mark in the header, the download page's icon and the picture on the terminal start screens.
 
 ### Fixed

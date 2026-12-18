@@ -5,6 +5,8 @@ import {
   Wardrobe,
   characterFor,
   drawFrame,
+  drawHead,
+  drawTorso,
   lookFor,
   type AssetPack,
   type Layout,
@@ -32,8 +34,8 @@ export interface PaintOptions {
 }
 
 /** Logical pixels between two small characters, and where the first one stands (feet) relative to the desk. */
-const STEP = 6;
-const FIRST_X = 23;
+const STEP = 5;
+const FIRST_X = 27; // right of the person at the desk, under the screen
 const FEET_Y = 40;
 
 /**
@@ -115,7 +117,7 @@ function drawMore(
   return { x: x / L.dpr, y: (y - fs) / L.dpr, w: w / L.dpr, h: fs / L.dpr, parentId, items: hidden, more: true };
 }
 
-/** Without the art: a tiny figure in the worker's own colours (hair, skin, top, trousers). Feet at (0, 0). */
+/** Without the art: a small copy of the office character in the worker's own look. Feet at (0, 0). */
 function drawMini(c: CanvasRenderingContext2D, id: string, frame: number): void {
   const look = lookFor(id);
   const bob = frame % 2;
@@ -123,18 +125,13 @@ function drawMini(c: CanvasRenderingContext2D, id: string, frame: number): void 
     c.fillStyle = PAL[k];
     c.fillRect(x, y - bob, w, h);
   };
-  // head (hair on top), body with arms, two legs: each part outlined in ink so it reads as a person, not a block
-  box('ink', -4, -25, 8, 9);
-  box(look.hair, -3, -24, 6, 3);
-  box(look.skin, -3, -21, 6, 4);
-  box('ink', -5, -16, 10, 9);
-  box(look.top, -4, -15, 8, 7);
-  box(look.skin, -5, -10, 1, 2);
-  box(look.skin, 4, -10, 1, 2);
-  box('ink', -4, -7, 3, 7);
-  box('ink', 1, -7, 3, 7);
-  box(look.pants, -3, -7, 1, 6);
-  box(look.pants, 2, -7, 1, 6);
+  for (const x of [-4, 1]) {
+    box('ink', x - 1, -6, 5, 6);
+    box(look.pants, x, -6, 3, 4);
+    box('white', x, -2, 3, 1);
+  }
+  drawTorso(c, look, -5, -13 - bob, 'S');
+  drawHead(c, look, 'none', -7, -25 - bob, 'S');
 }
 
 /** The topmost thing under a CSS-pixel point, or null. */
