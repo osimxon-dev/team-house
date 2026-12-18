@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { add, list, open, sendMessage, status } from './commands.js';
+import { installApp } from './install.js';
 import { CliError, EXIT } from './errors.js';
 import { runAttach } from './attach.js';
 import { PROVIDERS } from './brand.js';
@@ -20,6 +21,7 @@ Usage:
   teamhouse send <worker> "<text>"           message a worker (id, id prefix or name)
   teamhouse status [--json]                  app version, worker counts, pending permissions
   teamhouse open                             open the app window
+  teamhouse install | update                 download the latest app (Linux x64) into ~/Applications
 
 The app must be running (except for "open"). Permission requests are answered in the app, or in the worker's own terminal while you are attached.
 Exit codes: 0 ok, 1 error, 2 bad arguments, 3 app not running, 4 worker not found, 5 app refused.`;
@@ -120,6 +122,12 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         only(0, 'teamhouse status [--json]');
         noFlags('name');
         await status(e, o);
+        break;
+      case 'install':
+      case 'update':
+        only(0, `teamhouse ${cmd}`);
+        noFlags('json', 'name');
+        await installApp(e);
         break;
       case 'open':
         only(0, 'teamhouse open');

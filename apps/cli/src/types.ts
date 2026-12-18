@@ -38,6 +38,11 @@ export interface Env {
   terminal?: () => Terminal;
   /** The whole terminal, raw: for attaching to a worker. Absent when input or output is not a terminal. */
   tty?: () => Tty;
+  arch?: string;
+  /** Tests: the network for `teamhouse install`. Absent: the real `fetch`. */
+  fetch?: typeof fetch;
+  /** A yes/no question in the terminal (default yes). Absent when nobody can answer: scripts, pipes, the chat. */
+  ask?: (question: string) => Promise<boolean>;
   /** The real path of a folder (symbolic links resolved). Tests may leave it out. */
   realpath?: (path: string) => string;
 }

@@ -5,6 +5,7 @@ import { CliError, EXIT } from './errors.js';
 import { uptime, workersTable } from './format.js';
 import { resolveWorker } from './resolve.js';
 import type { Env, StatusInfo, Worker } from './types.js';
+import { canInstall, installApp } from './install.js';
 
 export const MAX_TEXT = 8000;
 export const MAX_NAME = 60;
@@ -99,9 +100,16 @@ export async function open(e: Env, background = false): Promise<void> {
     return;
   }
   const override = e.env['TEAMHOUSE_APP'];
-  const app = override || appCandidates(e).find((p) => e.exists(p));
+  let app = override || appCandidates(e).find((p) => e.exists(p));
+  if (!app && canInstall(e) && (await e.ask?.('The TeamHouse app is not installed. Download it now (about 130 MB)?')))
+    app = await installApp(e);
   if (!app || !e.exists(app))
-    throw new CliError(EXIT.error, 'TeamHouse app not found. Install it (docs/install.md) or set TEAMHOUSE_APP.');
+    throw new CliError(
+      EXIT.error,
+      canInstall(e) && !override
+        ? 'TeamHouse app not found. Install it with: teamhouse install'
+        : 'TeamHouse app not found. Install it (docs/install.md) or set TEAMHOUSE_APP.',
+    );
   const args = background ? ['--background'] : [];
   const pid = app.endsWith('.app')
     ? e.launch('open', ['-a', app, ...(args.length ? ['--args', ...args] : [])])

@@ -24,6 +24,15 @@ TeamHouse provides no Claude account, API key or payment: the tools run with you
 
 ## Install
 
+### Quickest on Linux: one command for both
+
+```bash
+npm install -g teamhouse
+teamhouse install    # downloads the latest AppImage, checks it against SHA256SUMS, puts it in ~/Applications
+```
+
+Or just run `teamhouse` in a project folder: when the app is missing it offers to download it. Needs Node.js 22.18 or newer.
+
 ### The app
 
 Use the button for your system on the [download page](https://osimxon-dev.github.io/team-house/). All files are also on [Releases](https://github.com/osimxon-dev/team-house/releases).
@@ -74,13 +83,13 @@ TeamHouse does **not** update itself. To see whether there is a new version, che
 
 Your settings, worker list and chat are stored outside the program, so they stay after an update.
 
-| What                  | How to update                                                                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Linux app             | Download the new AppImage, `chmod +x` it, put it in `~/Applications/` and **delete the old AppImage**.      |
-| Windows app           | Download the new `setup.exe` and run it over the existing installation.                                     |
-| macOS app             | Download the new `.dmg`, drag TeamHouse into Applications, choose **Replace**, then right-click → **Open**. |
-| `teamhouse` (npm)     | `npm install -g teamhouse@latest`                                                                           |
-| `teamhouse` (no Node) | Download the new binary and replace the old file.                                                           |
+| What                  | How to update                                                                                                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux app             | `teamhouse update` (downloads the new AppImage and removes the old one), or download it by hand, `chmod +x` it, put it in `~/Applications/` and **delete the old AppImage**. |
+| Windows app           | Download the new `setup.exe` and run it over the existing installation.                                                                                                      |
+| macOS app             | Download the new `.dmg`, drag TeamHouse into Applications, choose **Replace**, then right-click → **Open**.                                                                  |
+| `teamhouse` (npm)     | `npm install -g teamhouse@latest`                                                                                                                                            |
+| `teamhouse` (no Node) | Download the new binary and replace the old file.                                                                                                                            |
 
 The command and the app are versioned and published separately, so their numbers can differ. `which teamhouse` shows which copy of the command is running.
 

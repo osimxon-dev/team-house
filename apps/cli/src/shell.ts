@@ -186,7 +186,10 @@ export async function leave(e: Env, term: Pick<Terminal, 'print'>): Promise<void
 
 /** Runs until /quit, Ctrl+C, Ctrl+D or the app closing. */
 export async function runShell(e: Env, term: Terminal, version: string): Promise<number> {
-  const started = await ensureApp(e, term);
+  // The chat's line editor already owns the keyboard: no question here (the error says to run `teamhouse install`).
+  const { ask: _ask, ...noAsk } = e;
+  void _ask;
+  const started = await ensureApp(noAsk, term);
   const shell = new Shell(e, term.print);
   try {
     await shell.start(version);

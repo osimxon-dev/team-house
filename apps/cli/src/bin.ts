@@ -64,6 +64,17 @@ const env: Env = {
   realpath: realpathSync,
   env: process.env,
   platform: process.platform,
+  arch: process.arch,
+  ...(process.stdin.isTTY && process.stdout.isTTY
+    ? {
+        ask: async (question: string) => {
+          const rl = createInterface({ input: process.stdin, output: process.stdout });
+          const answer = await new Promise<string>((r) => rl.question(`${question} [Y/n] `, r));
+          rl.close();
+          return !/^\s*n/i.test(answer);
+        },
+      }
+    : {}),
   home: homedir(),
   cwd: process.cwd(),
   out: (l) => console.log(l),
