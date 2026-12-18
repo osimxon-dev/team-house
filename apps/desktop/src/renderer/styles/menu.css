@@ -1,3 +1,9 @@
+/* The header's saving switch: amber while saving mode is on. */
+#btn-saving[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
 /* The settings dialog: language, switches and the limit saving group. */
 #settings-dialog {
   width: min(420px, calc(100vw - 32px));

@@ -23,6 +23,8 @@ export function applyLabels(
   document.documentElement.lang = getLocale();
   $('#room-name').textContent = demo ? `${t('app.title')} · ${t('app.demo')}` : t('app.title');
   $('#btn-add').textContent = t('bar.add');
+  $('#btn-saving').textContent = t('bar.saving');
+  $('#btn-saving').title = t('menu.savingHint');
   $('#btn-stop').textContent = t('bar.stop');
   $('#menu-changes').textContent = t('menu.changes');
   $('#menu-timeline').textContent = t('menu.timeline');

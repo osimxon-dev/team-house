@@ -164,7 +164,7 @@ export function storageGet(page: Page, key: string): Promise<string | null> {
 }
 
 /** The settings saved in the app's SQLite database, read through the real preload bridge. */
-export async function savedSettings(page: Page): Promise<{ locale: string }> {
+export async function savedSettings(page: Page): Promise<{ locale: string; savingMode?: boolean }> {
   const r = await page.evaluate(() => window.teamhouse!.agents.invoke('settings.get', {}));
   if (!r.ok) throw new Error(`settings.get failed: ${r.error.code}`);
   return r.data;
