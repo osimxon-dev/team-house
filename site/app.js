@@ -21,7 +21,6 @@ const TEXT = {
     none: 'Hali reliz e’lon qilinmagan.',
     failed: 'Relizlarni tekshirib bo‘lmadi. Fayllar: ••• → Barcha relizlar.',
     releases: 'Barcha relizlar',
-    shot: 'TeamHouse ilovasidagi ofis: ishchilar stollarida kod yozmoqda',
   },
   en: {
     page: 'TeamHouse: an office for AI coders',
@@ -40,7 +39,6 @@ const TEXT = {
     none: 'No release is published yet.',
     failed: 'Could not check the releases. Files: ••• → All releases.',
     releases: 'All releases',
-    shot: 'The office in the TeamHouse app: workers writing code at their desks',
   },
   ru: {
     page: 'TeamHouse: офис для ИИ-разработчиков',
@@ -59,7 +57,6 @@ const TEXT = {
     none: 'Релиз ещё не опубликован.',
     failed: 'Не удалось проверить релизы. Файлы: ••• → Все релизы.',
     releases: 'Все релизы',
-    shot: 'Офис в приложении TeamHouse: работники пишут код за столами',
   },
 };
 
@@ -86,7 +83,6 @@ function render() {
   document.documentElement.lang = lang;
   document.title = t.page;
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t[el.dataset.t];
-  for (const el of document.querySelectorAll('[data-t-alt]')) el.alt = t[el.dataset.tAlt];
   for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t[el.dataset.tLabel]);
   for (const b of document.querySelectorAll('[data-lang]'))
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
