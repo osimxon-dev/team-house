@@ -1,15 +1,18 @@
-/* The app's own tokens (packages/tokens): one dark ground, one amber accent. */
+/* The office wall with the name painted on it, the team in front, the floor with the download under their feet. */
 :root {
-  --bg: #15110d;
-  --surface: #1c1711;
+  --ground: #15110d;
+  --wall: #1d3c4a;
+  --wall-light: #285163;
+  --floor: #33261b;
+  --skirting: #6b4a2c;
   --text: #f5ede0;
-  --muted: #c2b6a3;
-  --line: #3b3125;
-  --line-strong: #8a7b66;
+  --muted: #cfc3b0;
+  --line: #5b4936;
   --accent: #e8b454;
-  --on-accent: #000;
+  --on-accent: #15110d;
   --ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+  --pad: clamp(1rem, 2.5vw, 2.25rem);
   color-scheme: dark;
 }
 * {
@@ -17,39 +20,49 @@
 }
 body {
   margin: 0;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
+  background: var(--ground);
   color: var(--text);
   font: 1rem/1.55 var(--ui);
 }
-[hidden] {
-  display: none !important;
+a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
-.wrap {
-  width: min(100% - 2.5rem, 76rem);
-  margin-inline: auto;
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
-.top,
-.bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding-block: 1rem;
+.room {
+  container-type: inline-size;
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  min-height: calc(100svh - 1.5rem);
+  margin: 0.75rem;
+  border-radius: 20px;
+  background: linear-gradient(var(--wall-light), var(--wall) 60%);
+  overflow: clip;
 }
 .top {
+  display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem var(--pad);
 }
-.brand {
+.brand,
+nav {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font: 600 1.05rem var(--mono);
+  gap: 0.75rem;
+}
+.brand {
+  font: 600 0.9375rem var(--mono);
 }
 .brand img {
   image-rendering: pixelated;
+}
+nav > a {
+  padding: 0.6rem 0.25rem;
 }
 .langs {
   display: flex;
@@ -68,120 +81,233 @@ body {
   color: var(--accent);
   border-bottom-color: var(--accent);
 }
-.hero {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: 3rem;
-  padding-block: 1.5rem;
+/* The people stand on the floor's edge; the letters end behind their heads. */
+.scene {
+  --person: min(23cqw, 41svh);
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding-inline: var(--pad);
 }
+/* TEAM is 39 blocks wide and HOUSE 49, with one block between the letters. */
 h1 {
-  margin: 0 0 1rem;
-  font: 600 clamp(2rem, 3.6vw, 3.1rem)/1.12 var(--mono);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  display: flex;
+  gap: 1.12%;
+  margin: 0;
 }
-.lead {
-  margin: 0 0 2rem;
-  color: var(--muted);
-  font-size: 1.125rem;
-  max-width: 34rem;
+h1 svg {
+  flex: 39;
+  min-width: 0;
+  fill: var(--text);
+}
+h1 svg + svg {
+  flex: 49;
+}
+.team {
+  display: flex;
+  justify-content: space-around;
+  margin-top: calc(var(--person) * -0.2);
+  position: relative;
+  z-index: 1;
+}
+.who {
+  width: var(--person);
+  aspect-ratio: 56 / 72;
+  background: 0 0 / 200% 100% no-repeat;
+  animation: blink 5s steps(1) infinite;
+  margin-bottom: calc(var(--person) * -0.1);
+}
+.mia {
+  background-image: url('img/mia.png');
+  background-size: 300% 100%;
+  animation: wave 5s steps(1) infinite;
+}
+.kai {
+  background-image: url('img/kai.png');
+  animation-delay: -1.3s;
+}
+.luna {
+  background-image: url('img/luna.png');
+  animation-delay: -3.1s;
+}
+.amir {
+  background-image: url('img/amir.png');
+  animation-delay: -2.2s;
+}
+@keyframes blink {
+  0% {
+    background-position: 0 0;
+  }
+  96% {
+    background-position: 100% 0;
+  }
+}
+@keyframes wave {
+  0%,
+  12%,
+  24%,
+  36% {
+    background-position: 0 0;
+  }
+  6%,
+  18%,
+  30% {
+    background-position: 100% 0;
+  }
+  96% {
+    background-position: 50% 0;
+  }
+}
+.deal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem 3rem;
+  padding: calc(1.5rem + 2cqw) var(--pad) 1.75rem;
+  border-top: 6px solid var(--skirting);
+  background: var(--floor);
 }
 .get {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.75rem;
 }
-.button {
+.button,
+.more summary {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0.6rem 1.25rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
+  justify-content: center;
+  min-height: 56px;
+  border-radius: 10px;
+  font-weight: 650;
 }
-.button.primary {
+.button {
+  padding: 0 1.75rem;
   background: var(--accent);
-  border-color: var(--accent);
   color: var(--on-accent);
+  font-size: 1.125rem;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .button[href]:hover {
-  transform: translateY(-1px);
-  border-color: var(--text);
+  background: #f3c672;
 }
 .button[href]:active {
   transform: translateY(1px);
 }
-.button[aria-disabled='true'] {
-  background: none;
-  border-color: var(--line);
-  color: var(--muted);
+[aria-disabled='true'] {
+  opacity: 0.55;
 }
-.state {
-  margin: 0.75rem 0 0;
-  color: var(--muted);
-  font-size: 0.875rem;
-  min-height: 1.4em;
+.more {
+  position: relative;
+  z-index: 2;
 }
-.needs {
-  margin: 1.75rem 0 1rem;
-  max-width: 34rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
+.more summary {
+  width: 56px;
+  border: 1px solid var(--line);
+  list-style: none;
+  cursor: pointer;
 }
-.cli {
-  display: flex;
-  flex-wrap: wrap;
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary:hover,
+.more[open] summary {
+  background: var(--line);
+}
+.menu {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  display: grid;
+  width: max-content;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ground);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+.menu a {
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.menu a[href]:hover {
+  background: var(--floor);
+}
+.lead {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+.inside {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
+  gap: 3rem;
+  width: min(100% - 2.5rem, 76rem);
+  margin: 5rem auto;
 }
-code {
-  padding: 0.4rem 0.7rem;
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  font: 0.875rem var(--mono);
-  user-select: all;
-}
-.shot {
+.inside img {
   width: 100%;
   height: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
 }
-.bottom {
-  border-top: 1px solid var(--line);
+.inside p {
+  margin: 0 0 1rem;
+}
+.inside code {
+  display: block;
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  background: #241b13;
+  font: 0.9375rem/1.7 var(--mono);
+  user-select: all;
+}
+.inside .small {
+  margin: 1rem 0 0;
   color: var(--muted);
   font-size: 0.875rem;
 }
-a {
-  color: inherit;
-  text-underline-offset: 3px;
-}
-:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 2rem;
+@media (max-width: 800px) {
+  .room {
+    min-height: 0;
+  }
+  .scene {
+    --person: 25cqw;
+    padding-top: 2.5rem;
+  }
+  h1 {
+    flex-direction: column;
+    gap: 2.5cqw;
+  }
+  h1 svg,
+  h1 svg + svg {
+    flex: none;
+  }
+  .team {
+    margin-inline: -0.75rem;
+  }
+  .deal {
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
   .button {
-    width: 100%;
-    justify-content: center;
+    flex: 1;
+    padding-inline: 1rem;
+  }
+  .menu {
+    left: auto;
+    right: 0;
+  }
+  .inside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-block: 3rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .button[href]:hover,
-  .button[href]:active {
-    transform: none;
+  .who {
+    animation: none;
   }
 }

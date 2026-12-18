@@ -5,65 +5,74 @@ const LATEST = 'latest.json';
 
 const TEXT = {
   uz: {
-    page: 'TeamHouse: yuklab olish',
-    title: 'Kod agentlaringiz bitta ofisda',
-    lead: 'Har bir ishchi sizning papkangizda ishlaydigan haqiqiy Claude Code sessiyasi. Codex, Gemini va Antigravity ham qo‘shiladi, oddiy terminal sifatida.',
+    page: 'TeamHouse: AI dasturchilar ofisi',
+    lead: 'AI dasturchilaringiz uchun piksel ofis. Claude Code, Codex, Gemini va Antigravity yonma-yon ishlaydi, siz esa kim nima qilayotganini ko‘rib turasiz.',
+    more: 'Boshqa tizimlar',
+    people: 'To‘rt ishchi: biri qo‘l silkiyapti, ikkitasi noutbuk ushlab turibdi',
+    needs:
+      'Kerak: kamida bitta o‘rnatilgan va kirilgan AI vosita. Ilova bepul, kodi ochiq (MIT) va kompyuteringizda ishlaydi.',
+    cli: 'Linux’da terminaldan:',
+    alpha: 'Alfa versiya. Windows va macOS o‘rnatuvchilari imzolanmagan.',
     windows: 'Windows uchun yuklash',
     linux: 'Linux uchun yuklash',
     macos: 'macOS uchun yuklash',
     checking: 'Relizlar tekshirilmoqda…',
-    none: 'Hali reliz e’lon qilinmagan. Tugmalar birinchi relizdan keyin ishlaydi.',
-    failed: 'Relizlarni tekshirib bo‘lmadi. Fayllarni GitHub’dagi relizlar sahifasidan oling.',
-    version: 'Versiya {v}',
-    needs: 'Kerak: o‘rnatilgan va kirilgan Claude Code. Ilova bepul, kodi ochiq (MIT) va kompyuteringizda ishlaydi.',
-    cli: 'Terminal buyrug‘i (ixtiyoriy):',
-    shot: 'TeamHouse ilovasidagi ofis: ishchilar stollarida kod yozmoqda',
+    none: 'Hali reliz e’lon qilinmagan.',
+    failed: 'Relizlarni tekshirib bo‘lmadi. Fayllar: ••• → Barcha relizlar.',
     releases: 'Barcha relizlar',
-    alpha: 'Alfa versiya. Windows o‘rnatuvchisi imzolanmagan.',
+    shot: 'TeamHouse ilovasidagi ofis: ishchilar stollarida kod yozmoqda',
   },
   en: {
-    page: 'TeamHouse: download',
-    title: 'Your coding agents in one office',
-    lead: 'Every worker is a real Claude Code session in your own folder. Codex, Gemini and Antigravity can join too, as plain terminals.',
+    page: 'TeamHouse: an office for AI coders',
+    lead: 'A pixel office for your AI coders. Claude Code, Codex, Gemini and Antigravity work side by side, and you see who is doing what.',
+    more: 'Other systems',
+    people: 'Four workers: one waves, two hold laptops',
+    needs:
+      'You need at least one AI tool, installed and signed in. The app is free, open source (MIT) and runs on your computer.',
+    cli: 'On Linux, from a terminal:',
+    alpha: 'Alpha version. The Windows and macOS installers are not signed.',
     windows: 'Download for Windows',
     linux: 'Download for Linux',
     macos: 'Download for macOS',
     checking: 'Checking releases…',
-    none: 'No release is published yet. The buttons work after the first one.',
-    failed: 'Could not check the releases. Get the files from the releases page on GitHub.',
-    version: 'Version {v}',
-    needs:
-      'You need Claude Code, installed and signed in. The app is free, open source (MIT) and runs on your computer.',
-    cli: 'Terminal command (optional):',
-    shot: 'The office in the TeamHouse app: workers writing code at their desks',
+    none: 'No release is published yet.',
+    failed: 'Could not check the releases. Files: ••• → All releases.',
     releases: 'All releases',
-    alpha: 'Alpha version. The Windows installer is not signed.',
+    shot: 'The office in the TeamHouse app: workers writing code at their desks',
   },
   ru: {
-    page: 'TeamHouse: скачать',
-    title: 'Ваши кодинг-агенты в одном офисе',
-    lead: 'Каждый работник это настоящая сессия Claude Code в вашей папке. Codex, Gemini и Antigravity тоже подключаются, как обычные терминалы.',
+    page: 'TeamHouse: офис для ИИ-разработчиков',
+    lead: 'Пиксельный офис для ваших ИИ-разработчиков. Claude Code, Codex, Gemini и Antigravity работают рядом, а вы видите, кто чем занят.',
+    more: 'Другие системы',
+    people: 'Четыре работника: один машет рукой, двое держат ноутбуки',
+    needs:
+      'Нужен хотя бы один установленный ИИ-инструмент с выполненным входом. Приложение бесплатное, с открытым кодом (MIT) и работает на вашем компьютере.',
+    cli: 'В Linux из терминала:',
+    alpha: 'Альфа-версия. Установщики для Windows и macOS не подписаны.',
     windows: 'Скачать для Windows',
     linux: 'Скачать для Linux',
     macos: 'Скачать для macOS',
     checking: 'Проверяем релизы…',
-    none: 'Релиз ещё не опубликован. Кнопки заработают после первого релиза.',
-    failed: 'Не удалось проверить релизы. Скачайте файлы со страницы релизов на GitHub.',
-    version: 'Версия {v}',
-    needs:
-      'Нужен установленный Claude Code с выполненным входом. Приложение бесплатное, с открытым кодом (MIT) и работает на вашем компьютере.',
-    cli: 'Команда для терминала (по желанию):',
-    shot: 'Офис в приложении TeamHouse: работники пишут код за столами',
+    none: 'Релиз ещё не опубликован.',
+    failed: 'Не удалось проверить релизы. Файлы: ••• → Все релизы.',
     releases: 'Все релизы',
-    alpha: 'Альфа-версия. Установщик для Windows не подписан.',
+    shot: 'Офис в приложении TeamHouse: работники пишут код за столами',
   },
 };
 
-const BUTTONS = [
-  { id: 'get-windows', key: 'windows', file: /-x64-setup\.exe$/ },
-  { id: 'get-linux', key: 'linux', file: /-x86_64\.AppImage$/ },
-  { id: 'get-macos', key: 'macos', file: /-arm64\.dmg$/ },
+const SYSTEMS = [
+  { key: 'windows', file: /-x64-setup\.exe$/, is: /Win/ },
+  { key: 'linux', file: /-x86_64\.AppImage$/, is: /Linux|X11/ },
+  { key: 'macos', file: /-arm64\.dmg$/, is: /Mac/ },
 ];
+
+/** The visitor's own system first: it gets the big button, the others go behind the dots. Phones get Windows first. */
+function ordered() {
+  const ua = navigator.userAgent;
+  const own = /Android|iPhone|iPad/.test(ua) ? undefined : SYSTEMS.find((s) => s.is.test(ua));
+  return own ? [own, ...SYSTEMS.filter((s) => s !== own)] : SYSTEMS;
+}
+const BUTTONS = ordered().map((s, i) => ({ ...s, id: `get-${i}` }));
 
 /** null while asking; then { version, urls } or { error: 'none' | 'failed' }. */
 let release = null;
@@ -75,12 +84,12 @@ function render() {
   document.title = t.page;
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t[el.dataset.t];
   for (const el of document.querySelectorAll('[data-t-alt]')) el.alt = t[el.dataset.tAlt];
+  for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t[el.dataset.tLabel]);
   for (const b of document.querySelectorAll('[data-lang]'))
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   for (const { id, key } of BUTTONS) {
     const a = document.getElementById(id);
     const url = release?.urls?.[id];
-    a.hidden = false;
     a.textContent = t[key];
     if (url) {
       a.href = url;
@@ -91,11 +100,7 @@ function render() {
     }
   }
   const state = document.getElementById('state');
-  state.textContent = !release
-    ? t.checking
-    : release.error
-      ? t[release.error]
-      : t.version.replace('{v}', release.version);
+  state.textContent = !release ? t.checking : release.error ? t[release.error] : release.version;
 }
 
 async function loadRelease() {
@@ -137,6 +142,16 @@ for (const b of document.querySelectorAll('[data-lang]')) {
     render();
   });
 }
+// The dots menu closes like a menu: Escape, or a click anywhere else.
+const more = document.getElementById('more');
+document.addEventListener('click', (e) => {
+  if (!more.contains(e.target)) more.open = false;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !more.open) return;
+  more.open = false;
+  more.querySelector('summary').focus();
+});
 render();
 void loadRelease().then((r) => {
   release = r;
