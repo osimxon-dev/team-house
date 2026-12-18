@@ -28,18 +28,13 @@ function noise(x: number, y: number): number {
 export function drawFloor(c: Ctx, L: Layout): void {
   const { lw, lh } = L;
   px(c, 'floor', 0, WALL_H, lw, lh - WALL_H);
-  // Riveted steel plates, 16x16, with a grating strip every fourth row.
-  for (let y = WALL_H; y < lh; y += 16) {
+  // Wooden planks, each row's joints shifted against the next.
+  for (let y = WALL_H; y < lh; y += 10) {
     px(c, 'floorDk', 0, y, lw, 1);
-    const grate = Math.floor((y - WALL_H) / 16) % 4 === 3;
-    for (let x = 0; x < lw; x += 16) {
-      px(c, 'floorDk', x, y, 1, Math.min(16, lh - y));
-      px(c, 'floorHi', x + 2, y + 2);
-      px(c, 'floorHi', x + 13, y + 2);
-      px(c, 'floorHi', x + 2, y + 13);
-      px(c, 'floorHi', x + 13, y + 13);
-      if (grate) for (let g = 4; g < 13; g += 2) px(c, 'floorDk', x + 3, y + g, 10, 1);
-      else if (noise(x, y) < 4) px(c, 'floorHi', x + 5, y + 6, 6, 1);
+    const shift = (noise(0, y) * 5) % 48;
+    for (let x = shift - 48; x < lw; x += 48) {
+      px(c, 'floorDk', x, y, 1, Math.min(10, lh - y));
+      if (noise(x, y) < 9) px(c, 'floorHi', x + 6 + noise(y, x), y + 3 + (noise(x, x) & 3), 9, 1);
     }
   }
 }

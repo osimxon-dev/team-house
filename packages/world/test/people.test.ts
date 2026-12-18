@@ -47,7 +47,8 @@ describe('people helpers', () => {
 
     rects.length = 0;
     for (const dir of ['N', 'S', 'E', 'W'] as const) {
-      drawHead(ctx, LOOKS[0]!, 'hoodie', 10, 10, dir, { down: true });
+      drawHead(ctx, LOOKS[0]!, 'hoodie', 10, 10, dir, { blink: true });
+      for (const look of LOOKS) drawHead(ctx, look, 'none', 10, 10, dir);
       drawWalker(ctx, LOOKS[1]!, 'pointer', 20, 40, dir, 0, true);
       drawWalker(ctx, LOOKS[2]!, 'lens', 30, 40, dir, 1, false);
     }

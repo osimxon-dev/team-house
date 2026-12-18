@@ -8,7 +8,7 @@ export interface Who {
   spriteKey?: string;
 }
 
-const SIZE = 14; // office pixels: the 8x8 head with room for hair and hats, and the shoulders under it
+const SIZE = 20; // office pixels: the 14x12 head with room for hair and hats, and the shoulders under it
 
 export function avatar(who: Who): HTMLCanvasElement {
   const el = document.createElement('canvas');
@@ -19,8 +19,8 @@ export function avatar(who: Who): HTMLCanvasElement {
   if (c) {
     const look = lookOf(who);
     c.fillStyle = PAL[look.top];
-    c.fillRect(2, 12, 10, 2);
-    drawHead(c, look, 'none', 3, 4, 'S');
+    c.fillRect(4, 17, 12, 3);
+    drawHead(c, look, 'none', 3, 5, 'S');
   }
   return el;
 }

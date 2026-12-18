@@ -1,7 +1,7 @@
-// One workstation in local 40x40 coordinates, the person seated on the left facing right (towards the monitor).
+// One workstation in local 40x40 coordinates: the person behind the desk, facing us, and the screen beside them.
 import { behaviorFor, monitorOn } from './behavior.js';
 import { drawFrame, type Character } from './sprites.js';
-import { px, hash, drawHead, type Ctx, type Look, type RoleMark } from './people.js';
+import { px, hash, drawHead, drawTorso, type Ctx, type Look, type RoleMark } from './people.js';
 import type { AgentSession } from '@teamhouse/shared';
 import { PAL, type Col } from './palette.js';
 
@@ -120,15 +120,12 @@ export function drawDesk(c: Ctx, a: DeskArgs): void {
   // shadow on the floor, to the lower right
   for (let x = 14; x < 41; x++) if ((x & 1) === 0) px(c, 'floorDk', x, 39);
   for (let x = 15; x < 40; x++) if ((x & 1) === 1) px(c, 'floorDk', x, 40);
-  // chair
-  px(c, 'void2', 2, 18, 2, 14);
-  px(c, 'metal', 2, 18, 1, 1);
-  px(c, 'void2', 3, 30, 10, 2);
-  px(c, 'metal', 4, 30, 8, 1);
-  px(c, 'metal', 7, 32, 2, 4);
-  px(c, 'void2', 4, 36, 8, 1);
-  px(c, 'ink', 4, 37, 1, 1);
-  px(c, 'ink', 11, 37, 1, 1);
+  // the back of the chair, behind the person
+  px(c, 'ink', 6, 17, 12, 1);
+  px(c, 'ink', 4, 18, 16, 11);
+  px(c, 'void2', 6, 18, 12, 10);
+  px(c, 'void2', 5, 19, 14, 9);
+  px(c, 'metal', 7, 19, 10, 1);
 
   // timing for poses
   const breathe = still ? 0 : now % 2200 < 1100 ? 0 : 1;
@@ -138,62 +135,42 @@ export function drawDesk(c: Ctx, a: DeskArgs): void {
   const typeFrame = still ? 0 : Math.floor(now / (status === 'running' ? 110 : 170)) % 2;
 
   if (seated && agent && look) {
-    let hx = 0,
-      hy = 0;
-    if (status === 'reading') {
-      hx = 1;
-      hy = 1;
-    } else if (status === 'error') {
-      hy = 2;
-    } else if (status === 'idle' || status === 'starting') hy = stretching ? -1 : breathe;
-    else if (status === 'thinking') {
-      hy = -1;
-    }
-    // legs and shoes (the desk covers part of them)
-    fill(tone.pants, 6, 28, 11, 3);
-    fill(tone.pants, 14, 31, 3, 6);
-    px(c, 'ink', 13, 37, 5, 2);
+    let hy = 0;
+    if (status === 'reading') hy = 1;
+    else if (status === 'error') hy = 3;
+    else if (status === 'idle' || status === 'starting') hy = stretching ? -1 : breathe;
+    else if (status === 'thinking') hy = -1;
     if (character) {
+      fill(tone.pants, 6, 28, 11, 3);
+      fill(tone.pants, 14, 31, 3, 6);
+      px(c, 'ink', 13, 37, 5, 2);
       // Layered sprite: torso (rows 17-26) stays put, head (rows 0-16) follows the pose offsets. Frames 0/2 swing the arm while typing.
       const f = still ? 0 : status === 'typing' || status === 'running' ? typeFrame * 2 : 0;
       drawFrame(c, character, 'E', f, -7, 5, 17, 10);
-      drawFrame(c, character, 'E', f, -7 + hx, 5 + hy, 0, 17);
+      drawFrame(c, character, 'E', f, -7, 5 + hy, 0, 17);
     } else {
-      // torso
-      px(c, look.top, 5, 18, 6, 11);
-      px(c, 'ink', 5, 28, 6, 1);
-      if (mark === 'hoodie') {
-        px(c, 'void2', 5, 18, 6, 1);
-        px(c, 'ink', 8, 19, 1, 3);
-      }
-      px(c, look.skin, 8, 16 + hy, 2, 3); // neck
-      drawHead(c, look, mark, 5 + hx, 9 + hy, 'E');
+      drawTorso(c, look, 7, 20, 'S');
+      const blink = !still && (status === 'idle' ? !stretching && breathe === 1 : (now + (seed % 4000)) % 4000 < 150);
+      drawHead(c, look, mark, 5, 7 + hy, 'S', { blink: blink || status === 'error' });
     }
     if (mark === 'pointer') {
-      px(c, 'woodHi', 0, 14, 1, 24);
-      px(c, 'red', 0, 13, 1, 1);
+      px(c, 'woodHi', 1, 12, 1, 16);
+      px(c, 'red', 1, 10, 1, 2);
     } // pointer leaning on the chair
   }
 
   // desk
-  px(c, 'woodHi', 15, 27, 22, 1);
-  px(c, 'wood', 15, 28, 22, 3);
-  px(c, 'woodDk', 15, 31, 22, 5);
-  px(c, 'wood', 15, 31, 22, 1);
-  px(c, 'metal', 24, 33, 3, 1);
-  px(c, 'woodDk', 16, 36, 2, 3);
-  px(c, 'woodDk', 34, 36, 2, 3);
-  // lamp (left), light falls to the lower right
-  px(c, 'metal', 16, 26, 3, 1);
-  px(c, 'metal', 17, 19, 1, 7);
-  px(c, 'metal', 17, 18, 5, 1);
-  const lampOn = lit;
-  px(c, lampOn ? 'yellow' : 'wallHi', 20, 19, 2, 1);
-  if (lampOn)
-    for (let i = 0; i < 6; i++) {
-      px(c, 'yellow', 20 + i, 20 + i + (i > 3 ? 0 : 0));
-      if (i < 4) px(c, 'yellow', 22 + i * 2, 27, 1, 1);
-    }
+  px(c, 'ink', 0, 26, 38, 11);
+  px(c, 'woodHi', 1, 27, 36, 1);
+  px(c, 'wood', 1, 28, 36, 3);
+  px(c, 'woodDk', 1, 31, 36, 5);
+  px(c, 'wood', 1, 31, 36, 1);
+  px(c, 'metal', 27, 33, 3, 1);
+  px(c, 'woodDk', 2, 36, 3, 3);
+  px(c, 'woodDk', 33, 36, 3, 3);
+  // the house on the front of the desk, as on the download page
+  px(c, 'yellow', 12, 32, 2, 1);
+  px(c, 'yellow', 11, 33, 4, 2);
   // monitor and keyboard
   px(c, 'metal', 27, 26, 6, 1);
   px(c, 'metal', 29, 24, 2, 2);
@@ -201,8 +178,8 @@ export function drawDesk(c: Ctx, a: DeskArgs): void {
   px(c, 'wallHi', 22, 11, 13, 1);
   screen(c, status, now, still, seed);
   if (lit) for (let x = 23; x < 34; x += 2) px(c, status === 'error' ? 'red' : 'teal', x, 27); // monitor light on the desk
-  px(c, 'void2', 20, 27, 9, 2);
-  for (let x = 21; x < 29; x += 2) px(c, 'metal', x, 27);
+  px(c, 'void2', 8, 27, 9, 2);
+  for (let x = 9; x < 17; x += 2) px(c, 'metal', x, 27);
   // desk objects: notebook, mug
   px(c, 'paper', 30, 29, 5, 2);
   px(c, 'red', 30, 29, 1, 2);
@@ -212,45 +189,46 @@ export function drawDesk(c: Ctx, a: DeskArgs): void {
   // floor plant beside the desk
   px(c, 'woodDk', 37, 34, 4, 5);
   px(c, 'wood', 37, 34, 4, 1);
-  px(c, 'pink', 36, 27, 3, 7);
-  px(c, 'orange', 39, 25, 3, 8);
-  px(c, 'pink', 38, 29, 2, 5);
-  px(c, 'red', 37, 28, 1, 2); // coral
+  px(c, 'green', 36, 29, 3, 5);
+  px(c, 'teal', 39, 27, 2, 7);
+  px(c, 'green', 38, 30, 2, 4);
 
   if (seated && agent && look && beh) {
     // arms and hands, drawn after the desk so they rest on it
     const sleeve = tone.sleeve;
-    const stretch = stretching;
+    const arm = (css: string, x: number, y: number, w: number, h: number): void => {
+      fill(PAL.ink, x - 1, y - 1, w + 2, h + 2);
+      fill(css, x, y, w, h);
+    };
+    const hand = (x: number, y: number): void => arm(tone.skin, x, y, 3, 2);
+    const rest = (left: boolean, dy = 0): void => {
+      arm(sleeve, left ? 5 : 17, 21, 2, 4);
+      hand(left ? 7 : 14, 25 + dy);
+    };
     if (status === 'waiting_permission') {
-      fill(sleeve, 8, 19, 2, 2);
-      fill(sleeve, 9, 11 + wave, 2, 8);
-      fill(tone.skin, 9 + wave, 8 + wave, 3, 3);
+      rest(true);
+      arm(sleeve, 18, 18, 3, 4);
+      arm(sleeve, 20, 12 + wave, 2, 7);
+      hand(19 + wave, 9 + wave);
     } else if (status === 'thinking' || status === 'waiting_input') {
-      fill(sleeve, 8, 20, 2, 4);
-      fill(sleeve, 10, 15, 2, 6);
-      fill(tone.skin, 11, 12, 2, 3);
-    } else if (stretch) {
-      fill(sleeve, 8, 12, 2, 8);
-      fill(tone.skin, 8, 9, 2, 3);
-      fill(sleeve, 6, 12, 2, 8);
-      fill(tone.skin, 6, 9, 2, 3);
-    } else if (status === 'error') {
-      fill(sleeve, 8, 20, 2, 6);
-      fill(tone.skin, 9, 26, 3, 1);
+      rest(true);
+      arm(sleeve, 17, 22, 3, 4);
+      arm(sleeve, 16, 21, 2, 3);
+      hand(14, 18);
+    } else if (stretching) {
+      for (const left of [true, false]) {
+        arm(sleeve, left ? 3 : 19, 12, 2, 10);
+        hand(left ? 2 : 19, 9);
+      }
     } else {
-      const up = status === 'typing' || status === 'running' ? typeFrame : 0;
-      fill(sleeve, 8, 20, 2, 4); // upper arm
-      fill(sleeve, 9, 24 - up * 0, 10, 2); // forearm toward the keyboard
-      fill(tone.skin, 19, 25 + (up ? 0 : 1), 2, 2);
-      if (status === 'typing' || status === 'running') fill(tone.skin, 21, 26 + (up ? 1 : 0), 1, 1);
+      const busy = status === 'typing' || status === 'running';
+      rest(true, busy && typeFrame === 0 ? 1 : 0);
+      rest(false, busy && typeFrame === 1 ? 1 : 0);
     }
     if (mark === 'lens' && (status === 'reading' || status === 'thinking' || status === 'idle')) {
-      px(c, 'woodDk', 23, 18, 1, 5);
-      px(c, 'metal', 21, 14, 4, 1);
-      px(c, 'metal', 21, 17, 4, 1);
-      px(c, 'metal', 21, 14, 1, 4);
-      px(c, 'metal', 24, 14, 1, 4);
-      px(c, 'sky', 22, 15, 2, 2);
+      px(c, 'woodDk', 21, 20, 1, 5);
+      px(c, 'metal', 19, 16, 4, 4);
+      px(c, 'sky', 20, 17, 2, 2);
     }
   }
 }

@@ -1,4 +1,5 @@
-// Characters: 8 silhouettes (hair, hat, glasses, clothes) plus role marks. About 3 heads tall, 4 directions, 4-frame walk.
+// Characters: 8 silhouettes (hair, hat, glasses, clothes) plus role marks, in the style of the download page: a big
+// round head, big eyes, a dark outline. About 2 heads tall, 4 directions, 4-frame walk.
 // Everything is drawn with 1-pixel rectangles from the 32-colour palette.
 import { PAL, type Col } from './palette.js';
 import type { Dir } from './layout.js';
@@ -137,7 +138,19 @@ export function roleMark(role: string): RoleMark {
   return 'none';
 }
 
-/** Head 8x8 at (x,y). `dir` is the way the face points. */
+/** A rectangle with round corners: the shape of heads and hoodies. */
+function blob(c: Ctx, col: Col, x: number, y: number, w: number, h: number): void {
+  px(c, col, x + 2, y, w - 4, 1);
+  px(c, col, x + 1, y + 1, w - 2, 1);
+  px(c, col, x, y + 2, w, h - 4);
+  px(c, col, x + 1, y + h - 2, w - 2, 1);
+  px(c, col, x + 2, y + h - 1, w - 4, 1);
+}
+
+export const HEAD_W = 14;
+export const HEAD_H = 12;
+
+/** Head 14x12 at (x,y), with a 1 px outline around it. `dir` is the way the face points. */
 export function drawHead(
   c: Ctx,
   look: Look,
@@ -145,86 +158,106 @@ export function drawHead(
   x: number,
   y: number,
   dir: Dir,
-  opts: { down?: boolean } = {},
+  opts: { blink?: boolean } = {},
 ): void {
   const { skin, hair, style, hat, hatCol } = look;
   const side = dir === 'E' || dir === 'W';
-  const f = dir === 'W' ? -1 : 1;
-  // Mirror helper for W by drawing E with x flipped around the head centre.
-  const X = (dx: number, w = 1): number => (dir === 'W' ? x + 8 - dx - w : x + dx);
-  const hood = mark === 'hoodie';
-  px(c, skin, x + 1, y + 1, 6, 7);
+  // Side views are drawn facing E and mirrored for W.
+  const X = (dx: number, w = 1): number => (dir === 'W' ? x + HEAD_W - dx - w : x + dx);
+  const part = (col: Col, dx: number, dy: number, w = 1, h = 1): void => px(c, col, X(dx, w), y + dy, w, h);
+
+  blob(c, 'ink', x - 1, y - 1, HEAD_W + 2, HEAD_H + 2);
+  blob(c, skin, x, y, HEAD_W, HEAD_H);
   if (dir === 'N') {
-    px(c, hair, x, y, 8, 8);
-    px(c, skin, x + 2, y + 7, 4, 1);
-  } else if (dir === 'S') {
-    px(c, hair, x, y, 8, 3);
-    px(c, hair, x, y + 3, 1, 3);
-    px(c, hair, x + 7, y + 3, 1, 3);
-    px(c, skin, x, y + 3, 1, 0);
-    px(c, 'ink', x + 2, y + 4);
-    px(c, 'ink', x + 5, y + 4);
-    px(c, skin === 'skin3' ? 'red' : 'skin3', x + 3, y + 6, 2, 1);
-    if (look.glasses) {
-      px(c, 'metal', x + 1, y + 4, 3, 1);
-      px(c, 'metal', x + 4, y + 4, 3, 1);
-      px(c, 'ink', x + 2, y + 4);
-      px(c, 'ink', x + 5, y + 4);
-    }
+    blob(c, hair, x, y, HEAD_W, HEAD_H - 1);
   } else {
-    // profile facing E (mirrored for W)
-    px(c, hair, X(0, 5), y, 5, 8 - 2); // back of head
-    px(c, hair, X(1, 7), y, 7, 2); // top
-    px(c, skin, X(5, 2), y + 2, 2, 5); // face
-    px(c, 'ink', X(5), y + 4);
-    px(c, skin, X(7), y + 5); // nose
-    px(c, skin === 'skin3' ? 'red' : 'skin3', X(5), y + 6);
-    if (look.glasses) {
-      px(c, 'metal', X(4, 3), y + 4);
-      px(c, 'ink', X(5), y + 4);
+    // face
+    for (const ex of side ? [9] : [3, 9]) {
+      if (opts.blink) part('ink', ex, 7, 2);
+      else {
+        part('ink', ex, 5, 2, 3);
+        part('white', ex, 5);
+      }
+      if (look.glasses) {
+        part('ink', ex - 1, 8, 4); // the lower rim of the frame
+      }
     }
-    void f;
+    part('pink', side ? 11 : 1, 8, 2);
+    if (!side) part('pink', 11, 8, 2);
+    part('ink', side ? 11 : 6, 9, 2);
+    // hair: the top of the head, a fringe, and the sides
+    part(hair, 2, 0, 10);
+    part(hair, 1, 1, 12);
+    part(hair, 0, 2, 14, 1);
+    if (style !== 'crop') {
+      part(hair, 0, 3, side ? 10 : 14);
+      part(hair, side ? 5 : 2, 4, 2);
+      if (!side) part(hair, 7, 4, 3);
+    }
+    if (side) part(hair, 0, 3, 6, 6);
+    else {
+      part(hair, 0, 3, 1, 4);
+      part(hair, 13, 3, 1, 4);
+    }
   }
-  // hair styles
+
   if (style === 'long') {
-    if (dir === 'S' || dir === 'N') {
-      px(c, hair, x, y + 3, 1, 5);
-      px(c, hair, x + 7, y + 3, 1, 5);
-    } else px(c, hair, X(0, 3), y + 6, 3, 3);
-  } else if (style === 'bun') px(c, hair, dir === 'S' || dir === 'N' ? x + 3 : X(1, 3), y - 2, 3, 2);
-  else if (style === 'curly') {
-    px(c, hair, x - 1, y + 1, 1, 4);
-    px(c, hair, x + 8, y + 1, 1, 4);
-    px(c, hair, x + 1, y - 1, 6, 1);
-  } else if (style === 'pony') px(c, hair, dir === 'E' ? x - 2 : dir === 'W' ? x + 8 : x + 7, y + 2, 2, 5);
-  // hats
+    if (side) part(hair, -1, 6, 5, 8);
+    else {
+      part(hair, -1, 4, 2, 10);
+      part(hair, 13, 4, 2, 10);
+    }
+  } else if (style === 'bun') {
+    part('ink', side ? 1 : 4, -4, 6, 3);
+    part(hair, side ? 2 : 5, -3, 4, 3);
+  } else if (style === 'curly') {
+    part(hair, -1, 3, 1, 3);
+    if (!side) part(hair, 14, 3, 1, 3);
+    for (const dx of [2, 6, 10]) part(hair, dx, -2, 3, 2);
+  } else if (style === 'pony') {
+    part(hair, side ? -4 : 14, 4, 3, 7);
+  }
+
   if (hat === 'beret') {
-    px(c, hatCol, x, y - 1, 8, 2);
-    px(c, hatCol, x + 1, y - 2, 5, 1);
-    px(c, hatCol, dir === 'W' ? x + 6 : x + 1, y - 3, 1, 1);
+    part(hatCol, 1, -1, 12, 3);
+    part(hatCol, 3, -2, 8);
+    part(hatCol, 3, -3);
   } else if (hat === 'cap') {
-    px(c, hatCol, x, y - 1, 8, 3);
-    if (side) px(c, hatCol, dir === 'E' ? x + 8 : x - 2, y + 1, 2, 1);
-    else px(c, hatCol, x + 1, y + 2, 6, 1);
+    part(hatCol, 2, -2, 10);
+    part(hatCol, 0, -1, 14, 4);
+    part('metal', side ? 7 : -1, 3, side ? 10 : 16);
+    if (dir !== 'N') {
+      part('yellow', side ? 9 : 6, -1, 2);
+      part('yellow', side ? 8 : 5, 0, 4, 2);
+    }
   } else if (hat === 'beanie') {
-    px(c, hatCol, x, y - 1, 8, 3);
-    px(c, 'white', x + 3, y - 2, 2, 1);
+    part(hatCol, 2, -2, 10);
+    part(hatCol, 0, -1, 14, 4);
+    part('paper', 6, -4, 2, 2);
   }
-  // role marks on the head
+
+  // role mark: developers wear headphones
   if (mark === 'hoodie') {
-    px(c, 'void2', x - 1, y + 5, 1, 4);
-    px(c, 'void2', x + 8, y + 5, 1, 4);
-    // headphones
-    px(c, 'ink', x, y - 1, 8, 1);
-    px(c, 'metal', side ? (dir === 'E' ? x + 3 : x + 3) : x - 1, y + 3, 2, 3);
-    if (!side) px(c, 'metal', x + 7, y + 3, 2, 3);
+    part('ink', 1, -2, 12);
+    for (const dx of side ? [3] : [-2, 13]) {
+      part('ink', dx, 3, 3, 7);
+      part(look.top, dx + 1, 4, 1, 5);
+    }
   }
-  if (opts.down) px(c, 'ink', x + 2, y + 7, 4, 0);
-  void hood;
 }
 
-/** Standing / walking figure. (x,y) is the foot centre. */
-/** A paper cup with its lid, top left at (x, y). */
+/** The hoodie from the shoulders down to the waist, 10x8 at (x,y), with its outline and strings. */
+export function drawTorso(c: Ctx, look: Look, x: number, y: number, dir: Dir): void {
+  blob(c, 'ink', x - 1, y - 1, 12, 10);
+  px(c, look.top, x, y, 10, 8);
+  px(c, 'ink', x, y + 7, 10, 1);
+  if (dir === 'S') {
+    px(c, look.top === 'white' || look.top === 'paper' ? 'metal' : 'white', x + 3, y + 1, 1, 3);
+    px(c, look.top === 'white' || look.top === 'paper' ? 'metal' : 'white', x + 6, y + 1, 1, 3);
+    px(c, 'ink', x + 2, y + 5, 6, 1);
+  } else if (dir === 'N') px(c, 'ink', x + 3, y + 1, 4, 1);
+}
+
 export function drawCup(c: Ctx, x: number, y: number): void {
   px(c, 'white', x, y, 3, 1);
   px(c, 'orange', x, y + 1, 3, 2);
@@ -233,10 +266,11 @@ export function drawCup(c: Ctx, x: number, y: number): void {
 
 /** The cup a walker holds: same feet, direction and bob as drawWalker. */
 export function drawHeldCup(c: Ctx, x: number, y: number, dir: Dir, frame: number): void {
-  const dx = dir === 'W' ? -6 : dir === 'E' ? 3 : 4;
+  const dx = dir === 'W' ? -9 : 6;
   drawCup(c, Math.round(x) + dx, Math.round(y) - 11 + (frame % 2));
 }
 
+/** Standing / walking figure. (x,y) is the foot centre. */
 export function drawWalker(
   c: Ctx,
   look: Look,
@@ -249,54 +283,40 @@ export function drawWalker(
 ): void {
   const bob = frame % 2 === 1 ? 1 : 0;
   const fx = Math.round(x),
-    top = Math.round(y) - 23 + bob;
-  if (shadow) for (let i = -3; i <= 3; i++) if ((i & 1) === 0) px(c, 'floorDk', fx + i, Math.round(y), 1, 1);
-  const shirt = mark === 'hoodie' ? look.top : look.top;
+    top = Math.round(y) - 24 + bob;
+  if (shadow) for (let i = -5; i <= 5; i++) if ((i & 1) === 0) px(c, 'floorDk', fx + i, Math.round(y), 1, 1);
   const side = dir === 'E' || dir === 'W';
-  const bx = fx - 4;
-  if (!side) {
-    // legs
-    const l = frame === 0 ? 1 : frame === 2 ? -1 : 0;
-    px(c, look.pants, bx + 1, top + 17, 3, 6 - (l > 0 ? 1 : 0));
-    px(c, look.pants, bx + 4, top + 17, 3, 6 - (l < 0 ? 1 : 0));
-    px(c, 'ink', bx + 1, top + 23 - (l > 0 ? 1 : 0), 3, 1);
-    px(c, 'ink', bx + 4, top + 23 - (l < 0 ? 1 : 0), 3, 1);
-    // torso and arms (swing)
-    px(c, shirt, bx, top + 8, 8, 9);
-    px(c, 'ink', bx + 1, top + 16, 6, 1);
-    const sw = frame === 0 ? 1 : frame === 2 ? -1 : 0;
-    px(c, shirt, bx - 1, top + 9 + sw, 1, 5);
-    px(c, look.skin, bx - 1, top + 14 + sw, 1, 2);
-    px(c, shirt, bx + 8, top + 9 - sw, 1, 5);
-    px(c, look.skin, bx + 8, top + 14 - sw, 1, 2);
-    if (dir === 'S' && mark === 'hoodie') {
-      px(c, 'void2', bx + 2, top + 8, 4, 1);
-      px(c, 'ink', bx + 3, top + 9, 1, 3);
-      px(c, 'ink', bx + 4, top + 9, 1, 3);
-    }
-  } else {
-    const f = dir === 'E' ? 1 : -1;
-    const cx = fx;
-    const a = frame === 0 ? 2 : frame === 2 ? -2 : 0;
-    // two legs apart
-    px(c, look.pants, cx - 1 + a * f, top + 17, 3, 6);
-    px(c, look.pants, cx - 1 - a * f, top + 17, 3, 6);
-    px(c, 'ink', cx - 1 + a * f + (f > 0 ? 1 : 0), top + 23, 3, 1);
-    px(c, 'ink', cx - 1 - a * f + (f > 0 ? 1 : 0), top + 23, 3, 1);
-    px(c, shirt, cx - 3, top + 8, 6, 9);
-    px(c, 'ink', cx - 3, top + 16, 6, 1);
-    px(c, shirt, cx - 1 - a * f, top + 9, 2, 5);
-    px(c, look.skin, cx - 1 - a * f, top + 14, 2, 2);
+  const step = frame === 0 ? 1 : frame === 2 ? -1 : 0;
+  // legs and shoes
+  const legs = side ? [fx - 2 + step * 2, fx - 2 - step * 2] : [fx - 4, fx + 1];
+  legs.forEach((lx, i) => {
+    const up = !side && step !== 0 && (step > 0 ? i === 0 : i === 1) ? 1 : 0;
+    px(c, 'ink', lx - 1, top + 19, 5, 6 - bob - up);
+    px(c, look.pants, lx, top + 19, 3, 3 - bob - up);
+    px(c, 'white', lx, top + 22 - bob - up, 3, 1);
+  });
+  drawTorso(c, look, fx - 5, top + 12, dir);
+  // arms swing against the legs
+  const arms: [number, number][] = side
+    ? [[fx - 1 - step * 2, 0]]
+    : [
+        [fx - 7, step],
+        [fx + 5, -step],
+      ];
+  for (const [ax, sw] of arms) {
+    px(c, 'ink', ax - 1, top + 13 + sw, 4, 7);
+    px(c, look.top, ax, top + 13 + sw, 2, 4);
+    px(c, look.skin, ax, top + 17 + sw, 2, 2);
   }
-  drawHead(c, look, mark, fx - 4, top, dir);
+  drawHead(c, look, mark, fx - 7, top, dir);
   if (mark === 'pointer') {
-    px(c, 'woodHi', fx + (dir === 'W' ? -9 : 6), top + 4, 1, 14);
-    px(c, 'red', fx + (dir === 'W' ? -9 : 6), top + 3, 1, 1);
+    px(c, 'woodHi', fx + (dir === 'W' ? -10 : 9), top + 8, 1, 14);
+    px(c, 'red', fx + (dir === 'W' ? -10 : 9), top + 6, 1, 2);
   }
   if (mark === 'lens') {
-    const lx = fx + (dir === 'W' ? -8 : 5);
-    px(c, 'metal', lx, top + 12, 3, 3);
-    px(c, 'sky', lx + 1, top + 13);
-    px(c, 'woodDk', lx + (dir === 'W' ? -1 : 3), top + 15, 1, 3);
+    const lx = fx + (dir === 'W' ? -11 : 7);
+    px(c, 'metal', lx, top + 14, 4, 4);
+    px(c, 'sky', lx + 1, top + 15, 2, 2);
+    px(c, 'woodDk', lx + (dir === 'W' ? -1 : 4), top + 18, 1, 3);
   }
 }
