@@ -9,6 +9,7 @@ const TEXT = {
     lead: 'AI dasturchilaringiz uchun piksel ofis. Claude Code, Codex, Gemini va Antigravity yonma-yon ishlaydi, siz esa kim nima qilayotganini ko‘rib turasiz.',
     more: 'Boshqa tizimlar',
     people: 'To‘rt ishchi: biri qo‘l silkiyapti, ikkitasi noutbuk ushlab turibdi',
+    inside: 'Jamoangiz ish ustida',
     needs:
       'Kerak: kamida bitta o‘rnatilgan va kirilgan AI vosita. Ilova bepul, kodi ochiq (MIT) va kompyuteringizda ishlaydi.',
     cli: 'Linux’da terminaldan:',
@@ -27,6 +28,7 @@ const TEXT = {
     lead: 'A pixel office for your AI coders. Claude Code, Codex, Gemini and Antigravity work side by side, and you see who is doing what.',
     more: 'Other systems',
     people: 'Four workers: one waves, two hold laptops',
+    inside: 'Your team at work',
     needs:
       'You need at least one AI tool, installed and signed in. The app is free, open source (MIT) and runs on your computer.',
     cli: 'On Linux, from a terminal:',
@@ -45,6 +47,7 @@ const TEXT = {
     lead: 'Пиксельный офис для ваших ИИ-разработчиков. Claude Code, Codex, Gemini и Antigravity работают рядом, а вы видите, кто чем занят.',
     more: 'Другие системы',
     people: 'Четыре работника: один машет рукой, двое держат ноутбуки',
+    inside: 'Ваша команда за работой',
     needs:
       'Нужен хотя бы один установленный ИИ-инструмент с выполненным входом. Приложение бесплатное, с открытым кодом (MIT) и работает на вашем компьютере.',
     cli: 'В Linux из терминала:',

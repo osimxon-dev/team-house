@@ -22,7 +22,7 @@
         <header class="top">
           <span class="brand">
             <img src="img/icon.png" alt="" width="36" height="36" />
-            <span id="state" role="status" data-t="checking">Relizlar tekshirilmoqda…</span>
+            <span>TeamHouse <small id="state" role="status" data-t="checking">Relizlar tekshirilmoqda…</small></span>
           </span>
           <nav>
             <a href="https://github.com/osimxon-dev/team-house">GitHub</a>
@@ -78,25 +78,32 @@
       </section>
 
       <section class="inside">
-        <img
-          src="img/office.png"
-          width="1280"
-          height="800"
-          loading="lazy"
-          alt="TeamHouse ilovasidagi ofis: ishchilar stollarida kod yozmoqda"
-          data-t-alt="shot"
-        />
-        <div>
+        <div class="tell">
+          <h2 data-t="inside">Jamoangiz ish ustida</h2>
           <p data-t="needs">
             Kerak: kamida bitta o‘rnatilgan va kirilgan AI vosita. Ilova bepul, kodi ochiq (MIT) va kompyuteringizda
             ishlaydi.
           </p>
-          <p data-t="cli">Linux’da terminaldan:</p>
-          <code>npm install -g teamhouse<br />teamhouse install</code>
+        </div>
+        <span class="who kai"></span>
+        <div class="show">
+          <img
+            src="img/office.png"
+            width="1280"
+            height="800"
+            loading="lazy"
+            alt="TeamHouse ilovasidagi ofis: ishchilar stollarida kod yozmoqda"
+            data-t-alt="shot"
+          />
+          <div class="cli">
+            <span data-t="cli">Linux’da terminaldan:</span>
+            <code>npm install -g teamhouse<br />teamhouse install</code>
+          </div>
           <p class="small" data-t="alpha">Alfa versiya. Windows va macOS o‘rnatuvchilari imzolanmagan.</p>
         </div>
       </section>
     </main>
     <script src="app.js" defer></script>
+    <script src="melt.js" defer></script>
   </body>
 </html>

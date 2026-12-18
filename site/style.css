@@ -32,13 +32,16 @@ a {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
-.room {
+.room,
+.inside {
   container-type: inline-size;
   display: grid;
-  grid-template: auto 1fr auto / minmax(0, 1fr);
   min-height: calc(100svh - 1.5rem);
   margin: 0.75rem;
   border-radius: 20px;
+}
+.room {
+  grid-template: auto 1fr auto / minmax(0, 1fr);
   background: linear-gradient(var(--wall-light), var(--wall) 60%);
   overflow: clip;
 }
@@ -56,7 +59,13 @@ nav {
   gap: 0.75rem;
 }
 .brand {
-  font: 600 0.9375rem var(--mono);
+  font: 600 1.0625rem/1.2 var(--mono);
+}
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
 }
 .brand img {
   image-rendering: pixelated;
@@ -240,34 +249,86 @@ h1 svg + svg {
   font-size: 1.125rem;
   text-wrap: pretty;
 }
+/* The second page: the lounge of the same office. The second worker comes down here and shows the app. */
 .inside {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  align-items: center;
-  gap: 3rem;
-  width: min(100% - 2.5rem, 76rem);
-  margin: 5rem auto;
+  --person: min(26cqw, 46svh);
+  grid-template: auto 1fr / minmax(0, 4fr) minmax(0, 7fr);
+  gap: 1rem clamp(1.5rem, 4cqw, 4rem);
+  padding: clamp(1.5rem, 4vw, 3rem) var(--pad) 0;
+  background: linear-gradient(#3b2d57, #2c2243 60%);
+  overflow: clip;
+  position: relative;
 }
-.inside img {
+.inside::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4.5rem;
+  border-top: 6px solid var(--skirting);
+  background: var(--floor);
+}
+.inside > * {
+  position: relative;
+  z-index: 1;
+}
+.tell h2 {
+  margin: 0 0 0.75rem;
+  font: 700 clamp(1.75rem, 3.4vw, 2.75rem)/1.1 var(--mono);
+  text-wrap: balance;
+}
+.tell p {
+  margin: 0;
+  max-width: 28rem;
+  text-wrap: pretty;
+}
+.inside .kai {
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 3.25rem;
+}
+.show {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  padding-bottom: 1.5rem;
+}
+.show img {
+  display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border: 10px solid #120e17;
+  border-radius: 14px;
 }
-.inside p {
-  margin: 0 0 1rem;
+.cli {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
 }
-.inside code {
-  display: block;
-  padding: 0.9rem 1.1rem;
+.cli code {
+  padding: 0.7rem 1.1rem;
   border-radius: 10px;
-  background: #241b13;
+  background: #120e17;
   font: 0.9375rem/1.7 var(--mono);
   user-select: all;
 }
-.inside .small {
-  margin: 1rem 0 0;
+.small {
+  margin: 0.75rem 0 0;
   color: var(--muted);
   font-size: 0.875rem;
+}
+/* melt.js: between the pages the worker is drawn on this canvas, and neither of the two pictures shows. */
+.melt {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.melting .team .kai,
+.melting:not(.arrived) .inside .kai {
+  visibility: hidden;
 }
 @media (max-width: 800px) {
   .room {
@@ -301,13 +362,28 @@ h1 svg + svg {
     right: 0;
   }
   .inside {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    margin-block: 3rem;
+    --person: 46cqw;
+    grid-template: auto auto auto / minmax(0, 1fr);
+    min-height: 0;
+  }
+  .inside::after {
+    display: none;
+  }
+  .inside .kai {
+    margin-bottom: -2.1cqw; /* he stands on top of the screen */
+  }
+  .show {
+    grid-area: auto;
+    margin-top: -1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .who {
     animation: none;
+  }
+}
+@media (max-width: 480px) {
+  nav > a {
+    display: none; /* the dots menu leads to GitHub too */
   }
 }
