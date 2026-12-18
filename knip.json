@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreExportsUsedInFile": true,
-  "ignore": ["docs/design/mockups/**", "site/app.js"],
+  "ignore": ["docs/design/mockups/**", "site/*.js"],
   "workspaces": {
     "apps/cli": {
       "entry": ["src/bin.ts"]
