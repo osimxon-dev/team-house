@@ -71,6 +71,22 @@ describe('teamhouse install', () => {
     expect(existsSync(s.apps) ? readdirSync(s.apps) : []).toEqual([]);
   });
 
+  it('tries again when it cannot connect, and then says why', async () => {
+    let calls = 0;
+    const offline = (): never => {
+      calls++;
+      throw new TypeError('fetch failed', { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } });
+    };
+    const s = await setup({ SHA256SUMS: sums(APP), [NAME]: APP });
+    const online = s.rig.env.fetch!;
+    s.rig.env.fetch = (async (url: string) => (calls === 0 ? offline() : online(url))) as typeof fetch;
+    expect(await installApp(s.rig.env)).toBe(join(s.apps, NAME));
+    calls = 0;
+    s.rig.env.fetch = (async () => offline()) as typeof fetch;
+    await expect(installApp(s.rig.env)).rejects.toThrow('UND_ERR_CONNECT_TIMEOUT');
+    expect(calls).toBe(3);
+  });
+
   it('points elsewhere on other systems', async () => {
     const s = await setup({}, { platform: 'darwin' });
     await expect(installApp(s.rig.env)).rejects.toThrow('releases');

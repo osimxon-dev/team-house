@@ -23,6 +23,22 @@ export function pickAppImage(sums: string): { name: string; sha256: string } | n
   return null;
 }
 
+/**
+ * A request that could not connect is tried twice more: a slow name server can take longer than fetch waits, and the
+ * next try finds the answer ready. The reason is kept, so the message says what went wrong.
+ */
+async function reach(get: typeof fetch, url: string): Promise<{ res?: Response; why?: string }> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return { res: await get(url) };
+    } catch (err) {
+      const { cause, message } = err as Error & { cause?: { code?: string } };
+      if (attempt === 3) return { why: cause?.code ?? message };
+      await new Promise((r) => setTimeout(r, attempt * 500));
+    }
+  }
+}
+
 /** Installs the latest app, or says it is already there. Returns the AppImage's path. Removes older TeamHouse AppImages. */
 export async function installApp(e: Env): Promise<string> {
   if (!canInstall(e))
@@ -31,8 +47,12 @@ export async function installApp(e: Env): Promise<string> {
       `Download the installer for your system from ${RELEASES} (only Linux x64 installs from here).`,
     );
   const get = e.fetch ?? fetch;
-  const sumsRes = await get(`${LATEST}/SHA256SUMS`).catch(() => null);
-  if (!sumsRes?.ok) throw new CliError(EXIT.error, `Could not read the latest release (${RELEASES}).`);
+  const { res: sumsRes, why } = await reach(get, `${LATEST}/SHA256SUMS`);
+  if (!sumsRes?.ok)
+    throw new CliError(
+      EXIT.error,
+      `Could not read the latest release (${RELEASES}): ${why ?? `HTTP ${sumsRes?.status}`}. Try again.`,
+    );
   const file = pickAppImage(await sumsRes.text());
   if (!file) throw new CliError(EXIT.error, `The latest release has no Linux AppImage (${RELEASES}).`);
   const dir = join(e.home, 'Applications');
@@ -42,8 +62,9 @@ export async function installApp(e: Env): Promise<string> {
     e.out(`TeamHouse is up to date: ${target}`);
     return target;
   }
-  const res = await get(`${LATEST}/${file.name}`).catch(() => null);
-  if (!res?.ok || !res.body) throw new CliError(EXIT.error, `Could not download ${file.name}.`);
+  const { res, why: failed } = await reach(get, `${LATEST}/${file.name}`);
+  if (!res?.ok || !res.body)
+    throw new CliError(EXIT.error, `Could not download ${file.name}: ${failed ?? `HTTP ${res?.status}`}. Try again.`);
   const total = Number(res.headers.get('content-length')) || 0;
   e.out(`Downloading ${file.name}${total ? ` (${Math.round(total / 1048576)} MB)` : ''}…`);
   await mkdir(dir, { recursive: true });
