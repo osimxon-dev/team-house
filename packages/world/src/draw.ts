@@ -12,6 +12,7 @@ import { PAL } from './palette.js';
 import { drawBand, drawFloor, drawLight, drawWall, drawZone, wallPlan, type BoardTask } from './room.js';
 import { drawDesk } from './desk.js';
 import { drawWalker, hash, px, roleMark, type Ctx, drawCup, drawHeldCup } from './people.js';
+import { drawTeam, TEAM_TONE, teamOf, walkFrame, type TeamArt } from './team.js';
 import { characterFor, drawSpriteWalker, Wardrobe, type AssetPack } from './sprites.js';
 import type { Presence, Scene } from './scene.js';
 
@@ -25,6 +26,8 @@ export interface DrawOptions {
   tasks?: readonly BoardTask[];
   /** Decoded free art. Without it the office is drawn with code-drawn people and furniture only. */
   assets?: AssetPack | null;
+  /** Our own characters. Without them people are code-drawn (or come from `assets`). */
+  team?: TeamArt | null;
   /** Darkness and light pools. On by default. */
   atmosphere?: boolean;
   /** Ids of guests: terminal sessions TeamHouse only shows. Drawn see-through, with an "external" mark. */
@@ -146,8 +149,8 @@ export class OfficeRenderer {
     const wp = wallPlan(L);
     const d = this.day;
     const win = d > 0.5 ? '255,226,150' : '80,170,200'; // sunlight by day, water glow at night
-    g.push({ x: wp.porthole1 + 13, y: WALL_H + 6, r: 46, a: 0.4 + 0.5 * d, tint: win });
-    g.push({ x: wp.porthole2 + 13, y: WALL_H + 6, r: 46, a: 0.4 + 0.5 * d, tint: win });
+    g.push({ x: wp.window1 + 13, y: WALL_H + 6, r: 46, a: 0.4 + 0.5 * d, tint: win });
+    g.push({ x: wp.window2 + 13, y: WALL_H + 6, r: 46, a: 0.4 + 0.5 * d, tint: win });
     const lamp = 0.45 + 0.35 * (1 - d); // the office lamps come on as the light goes
     const k = L.rooms.kitchen,
       lg = L.rooms.lounge;
@@ -236,7 +239,7 @@ export class OfficeRenderer {
     const lx = (x * L.dpr) / L.k,
       ly = (y * L.dpr) / L.k;
     for (const a of this.away) {
-      if (lx >= a.x - 6 && lx <= a.x + 6 && ly >= a.y - 24 && ly <= a.y + 3) return a.id;
+      if (lx >= a.x - 8 && lx <= a.x + 8 && ly >= a.y - 34 && ly <= a.y + 3) return a.id;
     }
     return hitTest(scene, L, x, y);
   }
@@ -289,12 +292,14 @@ export class OfficeRenderer {
   render(main: CanvasRenderingContext2D, scene: Scene, L: Layout, now: number, o: DrawOptions): void {
     if (typeof document === 'undefined') return;
     const off = this.off ?? (this.off = document.createElement('canvas'));
-    if (off.width !== L.lw || off.height !== L.lh) {
-      off.width = L.lw;
-      off.height = L.lh;
+    // Twice the logical grid: the characters' art pixels are half a logical pixel.
+    if (off.width !== L.lw * 2 || off.height !== L.lh * 2) {
+      off.width = L.lw * 2;
+      off.height = L.lh * 2;
     }
     const c = off.getContext('2d');
     if (!c) return;
+    c.setTransform(2, 0, 0, 2, 0, 0);
     c.imageSmoothingEnabled = false;
     const still = o.reducedMotion;
     const pack = o.assets ?? undefined;
@@ -347,7 +352,9 @@ export class OfficeRenderer {
         drawDesk(c, { seated: false, now, still }); // the empty desk, solid
         c.globalAlpha = GUEST_ALPHA; // then the guest over it: the desk lands on itself, the person shows through
       }
+      const who = p && o.team ? teamOf(p.agent) : undefined;
       drawDesk(c, {
+        ...(who ? { team: { name: who, img: o.team![who] } } : {}),
         ...(p ? { agent: p.agent, mark: roleMark(p.agent.role) } : {}),
         ...(look ? { look } : {}),
         ...(p && pack ? { character: characterFor(pack, this.wardrobe.get(p.agent.id, p.agent.role)) } : {}),
@@ -390,7 +397,8 @@ export class OfficeRenderer {
     for (const w of walkers) {
       const frame = still ? 0 : w.frame;
       c.globalAlpha = o.guests?.has(w.p.agent.id) ? GUEST_ALPHA : 1;
-      if (pack) drawSpriteWalker(c, pack, this.wardrobe.get(w.p.agent.id, w.p.agent.role), w.x, w.y, w.dir, frame);
+      if (o.team) drawTeam(c, o.team[teamOf(w.p.agent)], walkFrame(w.dir, frame), Math.round(w.x), Math.round(w.y));
+      else if (pack) drawSpriteWalker(c, pack, this.wardrobe.get(w.p.agent.id, w.p.agent.role), w.x, w.y, w.dir, frame);
       else drawWalker(c, lookOf(w.p.agent), roleMark(w.p.agent.role), w.x, w.y, w.dir, frame % 4);
       if (this.breaks.carrying(w.p.agent.id)) drawHeldCup(c, w.x, w.y, w.dir, frame);
     }
@@ -410,7 +418,7 @@ export class OfficeRenderer {
       const sorted = [...ids].sort();
       const who = sorted[still ? 0 : Math.floor(now / 2400) % sorted.length];
       const a = this.away.find((w) => w.id === who);
-      if (a) bubbles.push({ kind: 'chat', x: a.x - 7, y: a.y - 36, frame: still ? 0 : Math.floor(now / 400) });
+      if (a) bubbles.push({ kind: 'chat', x: a.x - 7, y: a.y - 46, frame: still ? 0 : Math.floor(now / 400) });
     }
     for (const b of bubbles) drawBubble(c, b.kind, b.x, b.y, b.frame);
     if (o.atmosphere !== false) this.atmosphere(c, L, scene, now, still);
@@ -433,7 +441,7 @@ export class OfficeRenderer {
     const dot = (a: AgentSession, cx: number, y: number): void => {
       // a small square in the worker's own shirt colour, left of the name
       const name = a.name;
-      main.fillStyle = PAL[lookOf(a).top];
+      main.fillStyle = o.team ? TEAM_TONE[teamOf(a)].sleeve : PAL[lookOf(a).top];
       const d = Math.max(3, Math.round(fs * 0.55));
       main.fillRect(Math.round(cx - main.measureText(name).width / 2 - d - 2), Math.round(y + fs * 0.2), d, d);
     };

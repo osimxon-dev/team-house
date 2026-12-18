@@ -1,24 +1,13 @@
 // Mounts the shared office on one canvas that always fills its container.
 import { OfficeRenderer, Scene, layoutFor, type AssetPack, type BoardTask, type Layout } from '@teamhouse/world';
 import type { AgentSession, GuestSession, SubAgent } from '@teamhouse/shared';
-import { loadAssets } from './assets';
+import { loadAssets, loadTeam } from './assets';
 import { createSubagentPainter, type SubagentHit } from './subagents';
 import { createAgentCard } from './agentCard';
 import { attachPointer } from './pointer';
 import { reactionFor } from './reaction';
 import { createSubagentTip } from './subagentTip';
-
-/** Diagnostics for `?perf` (frame times, status-change latency). Off unless the URL asks for it. */
-export interface PerfLog {
-  frames: number[];
-  latency: { id: string; status: string; ms: number; seated: boolean }[];
-  assets: string;
-}
-declare global {
-  interface Window {
-    __teamhousePerf?: PerfLog;
-  }
-}
+import type { PerfLog } from './perf';
 
 /** A guest as the scene sees it: seated and resting. No hook reaches TeamHouse from a terminal session, so no status is invented. */
 export function guestAsSeat(g: GuestSession): AgentSession {
@@ -82,6 +71,8 @@ export function mountOffice(
   let raf = 0;
   let first = true;
   let assets: AssetPack | null = null;
+  let team: Awaited<ReturnType<typeof loadTeam>> = null;
+  void loadTeam().then((t) => (team = t));
   const perf = location.search.includes('perf');
   const log: PerfLog = { frames: [], latency: [], assets: 'pending' };
   if (perf) window.__teamhousePerf = log;
@@ -115,11 +106,18 @@ export function mountOffice(
       font,
       tasks,
       assets,
+      team,
       guests: guestIds,
       guestLabel,
       ...(hour !== undefined ? { hour } : {}),
     });
-    subHits = subPainter.paint(ctx, scene, layout, now, { subagents, assets, reducedMotion: motion.matches, font });
+    subHits = subPainter.paint(ctx, scene, layout, now, {
+      subagents,
+      assets,
+      team,
+      reducedMotion: motion.matches,
+      font,
+    });
     if (perf) {
       if (prevNow) log.frames.push(now - prevNow);
       if (log.frames.length > 6000) log.frames.shift();

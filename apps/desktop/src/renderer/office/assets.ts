@@ -1,15 +1,15 @@
 // Loads the free prototype art at run time. Nothing here is imported, so a checkout without the (git-ignored) images
 // still builds and runs: loadAssets() returns null and the office is drawn by code only.
-import type { AssetPack } from '@teamhouse/world';
+import { TEAM, type AssetPack, type TeamArt, type TeamName } from '@teamhouse/world';
 
 const BASE = './proto/';
 
-function load(name: string): Promise<HTMLImageElement | null> {
+function load(name: string, base = BASE): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = `${BASE}${name}`;
+    img.src = `${base}${name}`;
   });
 }
 
@@ -29,7 +29,7 @@ export async function loadAssets(): Promise<AssetPack | null> {
     'office-tilemap.png',
     ...[1, 2, 3, 4, 5, 6].map((n) => `outfit${n}.png`),
   ];
-  const imgs = await Promise.all(names.map(load));
+  const imgs = await Promise.all(names.map((n) => load(n)));
   const by = new Map(names.map((n, i) => [n, imgs[i] ?? null] as const));
   const missing = names.filter((n) => !by.get(n));
   assetReport = { loaded: names.length - missing.length, total: names.length, missing };
@@ -51,4 +51,11 @@ export async function loadAssets(): Promise<AssetPack | null> {
   if (sh) pack.shadow = sh;
   if (pr) pack.props = pr;
   return pack;
+}
+
+/** Our own characters (public/team/, committed). Null if one fails to load: the office then draws people by code. */
+export async function loadTeam(): Promise<TeamArt | null> {
+  const imgs = await Promise.all(TEAM.map((n) => load(`${n}.png`, './team/')));
+  if (imgs.some((i) => !i)) return null;
+  return Object.fromEntries(TEAM.map((n, i) => [n, imgs[i]!])) as Record<TeamName, HTMLImageElement>;
 }
