@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-18
+
 ### Added
 
-- `teamhouse install` and `teamhouse update` download the latest Linux AppImage into `~/Applications`, checked against the release's `SHA256SUMS`, and remove older ones. When the app is missing, `teamhouse` offers to download it. Windows and macOS still install by hand.
-- `teamhouse agy`, `teamhouse codex` and `teamhouse gemini` show the TeamHouse name and version on the tool's start screen, and the house in the tool's own colour for agy and gemini. Only exact known shapes are changed; `TEAMHOUSE_NO_BRAND=1` turns it off.
+- A **Saving** button in the header turns saving mode on and off in one click (#145).
+- The settings are a page in sections (General, Workers, Limit saving, Report a problem), with the workers' permission mode (#146).
+- **Report a problem** in Settings opens a filled-in GitHub issue in your browser; you send it from there (#146).
+- `teamhouse install` and `teamhouse update` download the latest Linux AppImage into `~/Applications`, checked against the release's `SHA256SUMS`, and remove older ones. When the app is missing, `teamhouse` offers to download it. Windows and macOS still install by hand (#147).
+- `teamhouse agy`, `teamhouse codex` and `teamhouse gemini` show the TeamHouse name and version on the tool's start screen, and the house in the tool's own colour for agy and gemini. Only exact known shapes are changed; `TEAMHOUSE_NO_BRAND=1` turns it off (#144).
 
 ## [0.6.0] - 2026-12-17
 
