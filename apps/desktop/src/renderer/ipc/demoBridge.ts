@@ -154,7 +154,7 @@ export function createDemoBridge(): Bridge {
         return out({ checks: DEMO_DOCTOR.map((c) => (fail.includes(c.id) ? { ...c, ok: false, detail: 'demo: failed' } : { ...c })) });
       }
       case 'projects.list': return out([{ path: '/home/demo/teamhouse-project', name: 'teamhouse-project' }, { path: '/home/demo/site', name: 'site' }]);
-      case 'projects.add': case 'logs.open': return out({});
+      case 'projects.add': case 'logs.open': case 'app.reportBug': return out({});
       // ?pick=cancel plays a cancelled folder dialog (the field must not change).
       case 'projects.pick': return out(params.get('pick') === 'cancel' ? null : '/home/demo/teamhouse-project');
       case 'settings.get': return out({ locale: 'uz' as const, skipPermissions: false, permissionMode: 'default' as const, notifications: true, sounds: false });

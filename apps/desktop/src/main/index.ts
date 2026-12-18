@@ -213,6 +213,8 @@ void app.whenReady().then(async () => {
     log: logger,
     doctor: doctorChecks,
     voice: v,
+    appVersion: app.getVersion(),
+    openExternal: (url) => shell.openExternal(url),
     // Selects teamhouse.log in the file manager. Before the first line is written there is no file yet: open its folder instead.
     openLogs: async () => {
       const file = logger?.file;

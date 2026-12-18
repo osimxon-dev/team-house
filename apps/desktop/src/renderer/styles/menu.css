@@ -6,10 +6,39 @@
 }
 /* The settings dialog: language, switches and the limit saving group. */
 #settings-dialog {
-  width: min(420px, calc(100vw - 32px));
+  width: min(720px, calc(100vw - 32px));
+  height: calc(100vh - 32px);
+  max-height: none;
+  overflow-y: auto;
+}
+/* A long option must not widen the page: the select shrinks and cuts its text. */
+#settings-dialog select {
+  min-width: 0;
+  max-width: 60%;
+}
+/* The limit group's heading looks like the other sections. */
+#settings-dialog .menu-heading,
+.settings-section {
+  margin: var(--space-4) 0 var(--space-1);
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.settings-report {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.settings-report .field,
+.settings-report textarea,
+.settings-report input {
+  width: 100%;
 }
 .settings-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 .settings-head {
@@ -25,7 +54,7 @@
   color: inherit;
   font-size: var(--text-sm);
 }
-#settings-dialog input {
+#settings-dialog input[type='checkbox'] {
   min-height: 0;
   padding: 0;
 }
