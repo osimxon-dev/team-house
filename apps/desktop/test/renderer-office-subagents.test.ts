@@ -58,6 +58,7 @@ describe('office/subagents', () => {
       painter.paint(ctx, makeScene([person]), layout, 1000, {
         subagents: new Map(),
         assets: null,
+        team: null,
         reducedMotion: false,
         font: 'monospace',
       }),
@@ -69,6 +70,7 @@ describe('office/subagents', () => {
       painter.paint(ctx, makeScene([person], 0.5), layout, 1000, {
         subagents: subs,
         assets: null,
+        team: null,
         reducedMotion: false,
         font: 'monospace',
       }),
@@ -82,6 +84,7 @@ describe('office/subagents', () => {
       painter.paint(ctx, makeScene([leaving], 1), layout, 1000, {
         subagents: subs,
         assets: null,
+        team: null,
         reducedMotion: false,
         font: 'monospace',
       }),
@@ -100,6 +103,7 @@ describe('office/subagents', () => {
     const hits = painter.paint(ctx, makeScene([person]), layout, 1000, {
       subagents: new Map([['a-1', list]]),
       assets: null,
+      team: null,
       reducedMotion: true,
       font: 'monospace',
     });

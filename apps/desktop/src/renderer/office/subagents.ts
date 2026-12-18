@@ -6,11 +6,14 @@ import {
   characterFor,
   drawFrame,
   drawHead,
+  drawTeam,
   drawTorso,
   lookFor,
+  teamOf,
   type AssetPack,
   type Layout,
   type Scene,
+  type TeamArt,
 } from '@teamhouse/world';
 import type { SubAgent } from '@teamhouse/shared';
 import { visibleSubagents } from '../agents/subagents';
@@ -29,6 +32,7 @@ export interface SubagentHit {
 export interface PaintOptions {
   subagents: ReadonlyMap<string, readonly SubAgent[]>;
   assets: AssetPack | null;
+  team: TeamArt | null;
   reducedMotion: boolean;
   font: string;
 }
@@ -67,7 +71,9 @@ export function createSubagentPainter(): {
           const frame = o.reducedMotion || sub.status !== 'running' ? 0 : Math.floor(now / 160 + i * 2);
           c.globalAlpha = sub.status === 'starting' ? 0.55 : 1;
           c.setTransform(sk, 0, 0, sk, Math.round(fx * L.k), Math.round(fy * L.k));
-          if (o.assets)
+          // A sub-agent is a small copy of its own worker.
+          if (o.team) drawTeam(c, o.team[teamOf(p.agent)], 0, 0, 0);
+          else if (o.assets)
             drawFrame(c, characterFor(o.assets, wardrobe.get(p.agent.id, p.agent.role)), 'S', frame, -16, -31);
           else drawMini(c, p.agent.id, frame);
           const h = (31 * sk) / L.k; // art height in logical pixels

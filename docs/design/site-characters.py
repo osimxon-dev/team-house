@@ -1,5 +1,6 @@
 # The characters (and the desk) of the download page: original pixel art, drawn here in code (no outside images).
 # Writes site/img/<name>.png, a strip of frames next to each other: eyes open, eyes closed, and for Mia the hand moved.
+# The office in the app uses the same five: apps/desktop/src/renderer/public/team/<name>.png, one art pixel per pixel.
 # Usage (needs Pillow): python3 docs/design/site-characters.py
 from pathlib import Path
 from PIL import Image
@@ -23,14 +24,15 @@ class G:
         for (x,y),c in s.p.items(): im.putpixel((x,y+4),rgb(c)+(255,))
         return im.resize((W*k,H*k),Image.NEAREST)
 
-def person(cloth,hair,skin,style,pose,blink=False,tilt=0,phones='#3a3f4b',pants='#39435c',shoes='#f4efe6'):
+def person(cloth,hair,skin,style,pose,blink=False,tilt=0,phones='#3a3f4b',pants='#39435c',shoes='#f4efe6',back=False,step=0):
     g=G(); dk=lambda c,t=.28: mix(c,'#1a1020',t); lt=lambda c,t=.3: mix(c,'#ffffff',t)
     X=16                                  # head left
     # legs and shoes
-    for lx in (20,29):
-        g.rect(lx,52,7,9,pants); g.rect(lx+5,52,2,9,dk(pants))
-        g.rect(lx,60,7,1,dk(pants))
-        g.rows(lx-1,61,[(0,8),(0,9),(0,9)],shoes); g.rect(lx-1,63,9,1,dk(shoes,.35)); g.rect(lx+1,61,3,1,cloth)
+    for i,lx in enumerate((20,29)):
+        up=3 if step==i+1 else 0
+        g.rect(lx,52,7,9-up,pants); g.rect(lx+5,52,2,9-up,dk(pants))
+        g.rect(lx,60-up,7,1,dk(pants))
+        g.rows(lx-1,61-up,[(0,8),(0,9),(0,9)],shoes); g.rect(lx-1,63-up,9,1,dk(shoes,.35)); g.rect(lx+1,61-up,3,1,cloth)
     # torso (hoodie)
     g.rows(18,35,[(2,16),(1,18),(0,20)]+[(0,20)]*14+[(1,18)],cloth)
     g.rect(34,37,4,15,dk(cloth)); g.rect(19,50,18,2,dk(cloth,.4)); g.rect(19,37,2,11,lt(cloth,.22))
@@ -100,8 +102,20 @@ def person(cloth,hair,skin,style,pose,blink=False,tilt=0,phones='#3a3f4b',pants=
     blush=mix(skin,'#ff6b6b',.38); g.rect(X+2,27,3,2,blush); g.rect(X+19,27,3,2,blush)
     g.px(X+11,26,dk(skin,.2)); g.px(X+12,26,dk(skin,.2))
     g.px(X+9,28,'#5b2a33'); g.px(X+14,28,'#5b2a33'); g.rect(X+10,29,4,1,'#5b2a33'); g.rect(X+11,29,2,1,'#f08a8a')
+    if back: turn(g,cloth,hair,skin,style)
     g.outline('#1c1420')
     return g
+
+def turn(g,cloth,hair,skin,style):
+    """The same person from behind: hair (or the cap) over the face, the hood down the back."""
+    dk=lambda c,t=.28: mix(c,'#1a1020',t); X=16
+    g.rows(X,13,[(3,18),(1,22)]+[(0,24)]*15+[(1,22),(2,20),(4,16)],hair)
+    g.rect(X+21,16,3,14,dk(hair,.35))
+    if style=='cap':
+        g.rows(X-1,5,[(7,12),(4,18),(2,22),(1,24)]+[(0,26)]*11,cloth); g.rect(X+9,17,8,3,dk(cloth,.4))
+        g.rect(X+2,30,20,3,skin)
+    g.rect(19,37,18,15,cloth); g.rect(34,37,3,15,dk(cloth)); g.rect(19,50,18,2,dk(cloth,.4))
+    g.rows(21,34,[(0,14),(0,14),(0,14),(1,12),(2,10),(3,8)],dk(cloth,.2))
 TEAM={'mia':dict(cloth='#e8b454',hair='#5a3424',skin='#f4c7a1',style='mess',pose='wave'),
 'kai':dict(cloth='#f1ede6',hair='#1f2530',skin='#c98d62',style='cap',pose='laptop',phones=None,pants='#4b4f5c',shoes='#e8b454'),
 'luna':dict(cloth='#7aa7ff',hair='#6a4c93',skin='#f7d3b5',style='bob',pose='stand'),
@@ -130,3 +144,11 @@ if __name__=='__main__':
         strip=Image.new('RGBA',(W*K*len(frames),H*K))
         for i,g in enumerate(frames): strip.paste(g.img(K),(i*W*K,0))
         strip.quantize(64).save(out/f'{n}.png',optimize=True)
+    app=out.parents[1]/'apps'/'desktop'/'src'/'renderer'/'public'/'team'; app.mkdir(parents=True,exist_ok=True)
+    for n,a in TEAM.items():
+        # In the office they stand with their hands down; frames: front, blink, two steps, back, two steps from behind.
+        b={**a,'pose':'stand'}
+        poses=[{},{'blink':True},{'step':1},{'step':2},{'back':True},{'back':True,'step':1},{'back':True,'step':2}]
+        strip=Image.new('RGBA',(W*len(poses),H))
+        for i,q in enumerate(poses): strip.paste(person(**b,**q).img(1),(i*W,0))
+        strip.save(app/f'{n}.png',optimize=True)

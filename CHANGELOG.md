@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The office has the download page's own five characters (Mia, Kai, Luna, Amir, Noa) at desks and walking, square windows and a plain two-tone wall instead of portholes and pipes. A worker named after one of the five is that character.
 - The office has its own characters, in the style of the download page: a big round head, big eyes, and each worker behind their desk facing you. The room has teal walls and a wooden floor, and is less dark.
 
 ### Changed

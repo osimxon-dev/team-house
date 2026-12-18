@@ -2,8 +2,8 @@
 export const PAL = {
   ink: '#0e0e14',
   void2: '#1a1a24',
-  wallLo: '#183440',
-  wall: '#23495a',
+  wallLo: '#1a2d3b',
+  wall: '#22394a',
   wallHi: '#2d5670',
   floorDk: '#221810',
   floor: '#3d2c1f',

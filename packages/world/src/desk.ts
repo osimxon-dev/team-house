@@ -1,6 +1,7 @@
 // One workstation in local 40x40 coordinates: the person behind the desk, facing us, and the screen beside them.
 import { behaviorFor, monitorOn } from './behavior.js';
 import { drawFrame, type Character } from './sprites.js';
+import { drawTeam, TEAM_TONE, type TeamName } from './team.js';
 import { px, hash, drawHead, drawTorso, type Ctx, type Look, type RoleMark } from './people.js';
 import type { AgentSession } from '@teamhouse/shared';
 import { PAL, type Col } from './palette.js';
@@ -95,6 +96,8 @@ export interface DeskArgs {
   look?: Look;
   /** Layered sprite character. When present it replaces the code-drawn person. */
   character?: Character;
+  /** One of our own five, as a picture. It goes before the sprite pack and the code-drawn person. */
+  team?: { name: TeamName; img: CanvasImageSource };
   mark?: RoleMark;
   seated: boolean;
   now: number;
@@ -103,12 +106,12 @@ export interface DeskArgs {
 }
 
 export function drawDesk(c: Ctx, a: DeskArgs): void {
-  const { agent, look, character, mark = 'none', seated, now, still } = a;
+  const { agent, look, character, team, mark = 'none', seated, now, still } = a;
   const status = agent?.status;
   const seed = agent ? hash(agent.id) : 1;
   const beh = status ? behaviorFor(status) : undefined;
   const lit = status !== undefined && monitorOn(status);
-  const tone = {
+  const tone = (team && TEAM_TONE[team.name]) || {
     skin: character?.skin ?? (look ? PAL[look.skin] : '#c98f64'),
     sleeve: character?.sleeve ?? (look ? PAL[look.top] : '#888'),
     pants: character?.pants ?? (look ? PAL[look.pants] : '#333'),
@@ -140,7 +143,10 @@ export function drawDesk(c: Ctx, a: DeskArgs): void {
     else if (status === 'error') hy = 3;
     else if (status === 'idle' || status === 'starting') hy = stretching ? -1 : breathe;
     else if (status === 'thinking') hy = -1;
-    if (character) {
+    if (team) {
+      const blink = !still && (status === 'idle' ? !stretching && breathe === 1 : (now + (seed % 4000)) % 4000 < 150);
+      drawTeam(c, team.img, blink || status === 'error' ? 1 : 0, 12, 34 + hy);
+    } else if (character) {
       fill(tone.pants, 6, 28, 11, 3);
       fill(tone.pants, 14, 31, 3, 6);
       px(c, 'ink', 13, 37, 5, 2);

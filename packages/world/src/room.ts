@@ -41,23 +41,23 @@ export function drawFloor(c: Ctx, L: Layout): void {
 
 export interface WallPlan {
   shelf: number;
-  porthole1: number;
+  window1: number;
   board: number | null;
-  porthole2: number;
+  window2: number;
   cork: number | null;
   poster: number | null;
 }
-/** Where the wall furniture goes. Asymmetric on purpose: shelf and board over the desks, porthole and cork board over the common zone. */
+/** Where the wall furniture goes. Asymmetric on purpose: shelf and board over the desks, window and cork board over the common zone. */
 export function wallPlan(L: Layout): WallPlan {
   const zx = L.zone.x - 14; // start of the corridor
   const room = zx;
-  const porthole1 = 38;
+  const window1 = 38;
   const boardC = Math.round(room * 0.58);
-  const board = boardC - 28 > porthole1 + 30 && boardC + 28 < zx - 4 ? boardC : null;
-  const poster = board === null && room > 110 ? Math.round((porthole1 + 26 + zx) / 2) - 6 : null;
-  const porthole2 = L.zone.x + 2;
+  const board = boardC - 28 > window1 + 30 && boardC + 28 < zx - 4 ? boardC : null;
+  const poster = board === null && room > 110 ? Math.round((window1 + 26 + zx) / 2) - 6 : null;
+  const window2 = L.zone.x + 2;
   const cork = L.zone.w >= 76 ? L.zone.x + 30 : null;
-  return { shelf: 4, porthole1, board, porthole2, cork, poster };
+  return { shelf: 4, window1, board, window2, cork, poster };
 }
 
 /** Light is handled by the atmosphere pass (draw.ts); this stays as a hook for a faint floor tint. */
@@ -65,37 +65,21 @@ export function drawLight(_c: Ctx, _L: Layout): void {
   /* intentionally empty */
 }
 
-function porthole(c: Ctx, x: number, y: number, now: number, still: boolean): void {
-  // brass ring, round water view (corners cut), a fish and rising bubbles
-  px(c, 'woodDk', x + 3, y, 20, 24);
-  px(c, 'woodDk', x, y + 3, 26, 18);
-  px(c, 'woodHi', x + 4, y + 1, 18, 22);
-  px(c, 'woodHi', x + 1, y + 4, 24, 16);
-  px(c, 'blue', x + 4, y + 4, 18, 16);
-  px(c, 'blue', x + 3, y + 6, 20, 12);
-  px(c, 'blue', x + 6, y + 3, 14, 18);
-  px(c, 'teal', x + 4, y + 11, 18, 9);
-  px(c, 'teal', x + 3, y + 12, 20, 6);
-  px(c, 'sky', x + 7, y + 4, 8, 1);
-  px(c, 'sky', x + 5, y + 6, 1, 3);
-  px(c, 'green', x + 7, y + 17, 2, 3);
-  px(c, 'green', x + 17, y + 16, 2, 4); // weed
-  const t = still ? 0 : now / 1000;
-  const fx = x + 5 + Math.floor((t * 4 + x) % 28);
-  if (fx < x + 21 && fx > x + 4) {
-    px(c, 'orange', fx, y + 9, 3, 2);
-    px(c, 'orange', fx - 1, y + 8, 1, 1);
-    px(c, 'ink', fx + 2, y + 9);
-  }
-  for (let i = 0; i < 2; i++) {
-    const by = y + 18 - Math.floor((t * 3 + i * 7 + x) % 14);
-    if (by > y + 4) px(c, 'sky', x + 12 + i * 4, by);
-  }
-  px(c, 'woodDk', x + 12, y + 11, 2, 2); // bolts on the ring
-  px(c, 'woodDk', x + 4, y + 4);
-  px(c, 'woodDk', x + 21, y + 4);
-  px(c, 'woodDk', x + 4, y + 19);
-  px(c, 'woodDk', x + 21, y + 19);
+/** A square window: blue sky with a cloud, or a few stars at night; the roofs of the next houses below. */
+function window_(c: Ctx, x: number, y: number, now: number, still: boolean): void {
+  px(c, 'woodDk', x, y, 26, 24);
+  px(c, 'wood', x + 1, y + 1, 24, 22);
+  px(c, 'blue', x + 3, y + 3, 20, 18);
+  px(c, 'sky', x + 3, y + 3, 20, 6);
+  const drift = still ? 4 : Math.floor(now / 900 + x) % 14;
+  px(c, 'paper', x + 3 + drift, y + 6, 6, 2);
+  px(c, 'paper', x + 5 + drift, y + 5, 3, 1);
+  px(c, 'wallLo', x + 3, y + 16, 8, 5);
+  px(c, 'wallLo', x + 5, y + 14, 4, 2);
+  px(c, 'wallLo', x + 13, y + 18, 10, 3);
+  px(c, 'yellow', x + 6, y + 17, 2, 2);
+  px(c, 'wood', x + 12, y + 3, 2, 18); // the middle bar
+  px(c, 'woodHi', x, y + 23, 26, 2); // sill
 }
 
 const JARS: Col[] = ['green', 'teal', 'pink', 'orange', 'sky', 'purple'];
@@ -180,33 +164,17 @@ export function drawWall(
   pack?: AssetPack,
 ): void {
   const { lw } = L;
+  // As on the download page: a calm two-tone wall on a dark skirting board.
   px(c, 'wall', 0, 0, lw, WALL_H);
-  for (let x = 0; x < lw; x += 20) {
-    px(c, 'wallLo', x, 0, 1, 31);
-    px(c, 'wallHi', x + 2, 4, 1, 1);
-    px(c, 'wallHi', x + 2, 28, 1, 1);
-    px(c, 'wallHi', x + 17, 4, 1, 1);
-    px(c, 'wallHi', x + 17, 28, 1, 1);
-  }
-  px(c, 'metal', 0, 1, lw, 2);
-  px(c, 'wallHi', 0, 1, lw, 1);
-  px(c, 'ink', 0, 3, lw, 1); // pipe along the ceiling
-  for (let x = 10; x < lw; x += 40) px(c, 'metal', x, 0, 2, 4);
-  px(c, 'wallLo', 0, 31, lw, 9);
-  px(c, 'wallHi', 0, 31, lw, 1);
-  for (let x = 2; x < lw; x += 16) {
-    px(c, 'wallHi', x, 33, 12, 1);
-    px(c, 'wall', x, 34, 12, 4);
-    px(c, 'yellow', x, 36, 4, 1);
-    px(c, 'ink', x + 4, 36, 4, 1);
-    px(c, 'yellow', x + 8, 36, 4, 1);
-  } // hazard stripe
-  px(c, 'ink', 0, 38, lw, 2);
+  px(c, 'wallLo', 0, 20, lw, WALL_H - 20);
+  px(c, 'ink', 0, 0, lw, 2);
+  px(c, 'void2', 0, WALL_H - 6, lw, 6);
+  px(c, 'wallHi', 0, WALL_H - 7, lw, 1);
   const p = wallPlan(L);
   shelf(c, p.shelf, 26);
   if (p.poster !== null) poster(c, p.poster, 8, 0);
-  porthole(c, p.porthole1, 5, now, still);
-  porthole(c, p.porthole2, 5, now + 3000, still);
+  window_(c, p.window1, 5, now, still);
+  window_(c, p.window2, 5, now + 3000, still);
   if (p.board !== null) board(c, p.board, tasks);
   if (p.cork !== null) {
     if (pack?.props) {
