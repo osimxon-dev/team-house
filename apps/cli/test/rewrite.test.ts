@@ -57,7 +57,7 @@ describe('Claude Code welcome box', () => {
 
   it('is used for Claude only, and not when branding is off', () => {
     expect(rewriterFor('claude', '0.3.0', {})).not.toBeNull();
-    expect(rewriterFor('agy', '0.3.0', {})).toBeNull();
+    expect(rewriterFor('aider', '0.3.0', {})).toBeNull();
     expect(rewriterFor('claude', '0.3.0', { TEAMHOUSE_NO_BRAND: '1' })).toBeNull();
     expect(rewriterFor('claude', '', {})).toBeNull();
   });

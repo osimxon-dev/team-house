@@ -111,7 +111,7 @@ teamhouse open                    # open the app window
 
 - **No app window opens.** The terminal starts the app in the background and stops it when you leave (`Ctrl+]`); the worker resumes next time. For the window: `teamhouse open`.
 - **Permissions:** a worker attached to your terminal asks there. Other workers' requests are answered in the app.
-- Claude's start screen shows the TeamHouse logo. It is only what you see; the worker is real Claude Code. For Claude's own screen: `TEAMHOUSE_NO_BRAND=1 teamhouse`.
+- The start screen of Claude, Antigravity, Codex and Gemini shows the TeamHouse name and version (and the TeamHouse house in the tool's own colour, except on Codex). It is only what you see; the worker is the real tool. For the tool's own screen: `TEAMHOUSE_NO_BRAND=1 teamhouse`.
 - Exit codes: `0` success, `1` error, `2` wrong usage, `3` app not running, `4` no such worker, `5` request refused.
 - The command looks for the app in `~/Applications/TeamHouse*.AppImage` (Linux), `/Applications/TeamHouse.app` (macOS) or `%LOCALAPPDATA%\Programs\TeamHouse\` (Windows). Elsewhere, set `TEAMHOUSE_APP` to its path.
 

@@ -1,8 +1,10 @@
 // Display-only branding of the worker's terminal. The tool's own screen is streamed to the user's terminal; the welcome
 // box of Claude Code (its crab, "Claude Code", its version) is swapped for TeamHouse's (house, "TeamHouse Code", our
-// version). Only exact, known shapes are touched; anything else passes through, so a changed Claude just looks like
+// version); agy, codex and gemini get the same name and version, and the house in their own colour (rewriteTools.ts).
+// Only exact, known shapes are touched; anything else passes through, so a changed Claude just looks like
 // Claude. Nothing here changes what the worker does. `TEAMHOUSE_NO_BRAND=1` turns it off.
 import { AMBER } from './brand.js';
+import { toolRules } from './rewriteTools.js';
 
 export interface Rule {
   /** Matches one piece of the screen and gives its replacement. */
@@ -10,15 +12,20 @@ export interface Rule {
   to: (m: RegExpExecArray) => string;
   /** The literal beginning of what `re` matches: a stream cut inside it, or right after it, waits for the rest. */
   start: string;
+  /** The longest piece this rule needs to see, when more than the default. */
+  hold?: number;
 }
 
 const ESC = '\x1b';
-const HOLD = 220; // the longest piece a rule needs to see
+const HOLD = 220; // the longest piece a rule needs to see, unless it says more
 
 /** Applies the rules to a stream that arrives in pieces, never cutting a piece in two. */
 export class Rewriter {
   private carry = '';
-  constructor(private readonly rules: Rule[]) {}
+  private readonly hold: number;
+  constructor(private readonly rules: Rule[]) {
+    this.hold = Math.max(HOLD, ...rules.map((r) => r.hold ?? 0));
+  }
 
   private apply(s: string): string {
     let out = s;
@@ -30,7 +37,7 @@ export class Rewriter {
   push(chunk: string): string {
     const text = this.apply(this.carry + chunk);
     let hold = text.length;
-    for (let j = text.lastIndexOf(ESC); j >= 0 && text.length - j <= HOLD; j = text.lastIndexOf(ESC, j - 1)) {
+    for (let j = text.lastIndexOf(ESC); j >= 0 && text.length - j <= this.hold; j = text.lastIndexOf(ESC, j - 1)) {
       const tail = text.slice(j);
       if (this.rules.some((r) => r.start.startsWith(tail) || tail.startsWith(r.start))) hold = j;
       if (j === 0) break;
@@ -60,17 +67,18 @@ const NAME_COL = 12;
 /** The pixel house for the mascot's slot: 9 cells wide, 3 rows, two pixels per cell. */
 const HOUSE = ['...RRR...', '..RRRRR..', '.RRRRRRR.', '.WWWWWWW.', '.WLLWWDW.', '.WLLWWDW.'];
 const PIXEL: Record<string, string> = { R: AMBER, W: '#93785a', L: '#f5d28a', D: '#5d4730' };
+export type Palette = Record<'R' | 'W' | 'L' | 'D', string>;
 const rgb = (hex: string): string => {
   const n = parseInt(hex.slice(1), 16);
   return `${(n >> 16) & 255};${(n >> 8) & 255};${n & 255}`;
 };
 
 /** One row of the house (0..2). Ends with default colours: what follows sets its own. */
-export function houseRow(i: number): string {
+export function houseRow(i: number, pixel: Record<string, string> = PIXEL): string {
   let line = '';
   for (let x = 0; x < 9; x++) {
-    const top = PIXEL[HOUSE[i * 2]![x]!];
-    const bottom = PIXEL[HOUSE[i * 2 + 1]![x]!];
+    const top = pixel[HOUSE[i * 2]![x]!];
+    const bottom = pixel[HOUSE[i * 2 + 1]![x]!];
     if (top && bottom) line += `${ESC}[38;2;${rgb(top)};48;2;${rgb(bottom)}m▀`;
     else if (top) line += `${ESC}[49m${ESC}[38;2;${rgb(top)}m▀`;
     else if (bottom) line += `${ESC}[49m${ESC}[38;2;${rgb(bottom)}m▄`;
@@ -117,6 +125,7 @@ export function rewriterFor(
   version: string,
   env: Record<string, string | undefined>,
 ): Rewriter | null {
-  if (env['TEAMHOUSE_NO_BRAND'] || provider !== 'claude' || !version) return null;
-  return new Rewriter(claudeRules(version));
+  if (env['TEAMHOUSE_NO_BRAND'] || !version) return null;
+  const rules = provider === 'claude' ? claudeRules(version) : toolRules(provider, version);
+  return rules ? new Rewriter(rules) : null;
 }
