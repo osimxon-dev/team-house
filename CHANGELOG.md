@@ -7,18 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- The office has the download page's own five characters (Mia, Kai, Luna, Amir, Noa) at desks and walking, square windows and a plain two-tone wall instead of portholes and pipes. A worker named after one of the five is that character.
-- The office has its own characters, in the style of the download page: a big round head, big eyes, and each worker behind their desk facing you. The room has teal walls and a wooden floor, and is less dark.
+## [0.6.4] - 2026-12-18
 
 ### Changed
 
-- A new logo: Kai, the worker with the house on his cap. It is the app icon, the mark in the header, the download page's icon and the picture on the terminal start screens.
+- The office has the download page's own five characters (Mia, Kai, Luna, Amir, Noa) at desks and walking. A worker named after one of the five is that character (#164).
+- The office has square windows and a plain two-tone wall instead of portholes and pipes, a wooden floor, and is less dark (#163, #164).
+- A new logo: Kai, the worker with the house on his cap. It is the app icon, the mark in the header, the download page's icon and the picture on the terminal start screens (#161).
 
 ### Fixed
 
-- `teamhouse install` and `teamhouse update` try again when GitHub cannot be reached at the first attempt, and say why when they give up.
+- `teamhouse install` and `teamhouse update` try again when GitHub cannot be reached at the first attempt, and say why when they give up (#162).
 
 ## [0.6.3] - 2026-12-18
 

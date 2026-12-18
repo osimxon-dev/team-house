@@ -1,7 +1,7 @@
 {
   "name": "@teamhouse/desktop",
   "license": "MIT",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "private": true,
   "description": "Pixel office where real Claude Code sessions work as characters",
   "author": {
