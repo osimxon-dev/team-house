@@ -28,6 +28,12 @@ function shimTarget(shim: string, fs: LaunchFs): string | null {
   return found[0] ?? null;
 }
 
+/** Linux and macOS: is this program in one of the PATH folders? A path, or no PATH to look in, is left to the OS. */
+export function onPath(bin: string, path: string | undefined, exists: (p: string) => boolean = existsSync): boolean {
+  if (bin.includes('/') || !path) return true;
+  return path.split(':').some((dir) => exists(`${dir || '.'}/${bin}`));
+}
+
 /** Null: the tool was not found, or it could only be started through cmd.exe with arguments, which we refuse. */
 export function resolveLaunch(
   bin: string,

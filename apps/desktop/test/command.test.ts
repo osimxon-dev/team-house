@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveLaunch, type LaunchFs } from '../src/main/agents/command.js';
+import { onPath, resolveLaunch, type LaunchFs } from '../src/main/agents/command.js';
 
 const fakeFs = (files: Record<string, string>): LaunchFs => ({
   exists: (p) => p in files,
@@ -63,5 +63,17 @@ describe('resolveLaunch', () => {
       file: 'C:\\a\\app.exe',
       args: ['-e', '0'],
     });
+  });
+});
+
+describe('onPath', () => {
+  const exists = (p: string): boolean => p === '/usr/bin/codex';
+  it('finds a program in one of the PATH folders', () => {
+    expect(onPath('codex', '/bin:/usr/bin', exists)).toBe(true);
+    expect(onPath('gemini', '/bin:/usr/bin', exists)).toBe(false);
+  });
+  it('leaves a full path, or a missing PATH, to the system', () => {
+    expect(onPath('/opt/codex', '/bin', exists)).toBe(true);
+    expect(onPath('gemini', undefined, exists)).toBe(true);
   });
 });

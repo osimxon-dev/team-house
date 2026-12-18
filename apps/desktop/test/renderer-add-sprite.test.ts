@@ -1,6 +1,6 @@
 import { SPRITE_KEYS } from '@teamhouse/world';
 import { describe, expect, it } from 'vitest';
-import { freeSprite } from '../src/renderer/dialogs/addDialog';
+import { freeSprite } from '../src/renderer/dialogs/sprites';
 
 describe('add dialog: the character it starts on', () => {
   it('starts on the first worker look when nobody is running', () => {

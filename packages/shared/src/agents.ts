@@ -304,6 +304,7 @@ export type WorkerModel = z.infer<typeof workerModel>;
 export const agentErrorReason = z.enum([
   'folder_not_found',
   'claude_not_started',
+  'tool_not_started',
   'too_many_workers',
   'worktree_gone',
   'not_worktree',

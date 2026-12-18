@@ -4,6 +4,8 @@ import type { AgentSession } from '@teamhouse/shared';
 import type { Bridge } from '../ipc/bridge';
 import { errorText } from '../ipc/errors';
 import { t } from '../i18n';
+import { createProviderPicker } from './providerPicker';
+import { freeSprite, spriteQueue } from './sprites';
 import { createTeamPicker, spawnTeam } from './teamTemplates';
 
 export const ROLES = ['coordinator', 'developer', 'frontend', 'backend', 'tests', 'reviewer', 'docs'] as const;
@@ -27,24 +29,6 @@ export async function pickFolder(
   return { value: r.data ?? current };
 }
 
-/**
- * The character the dialog starts on: the first one no running worker wears yet, so a new worker looks different
- * from the rest. The lead (white shirt) comes last; when every look is taken, they repeat in order.
- */
-export function freeSprite(used: readonly string[]): string {
-  const order = [...SPRITE_KEYS.slice(1), SPRITE_KEYS[0]];
-  return order.find((k) => !used.includes(k)) ?? order[used.length % order.length]!;
-}
-
-function spriteQueue(used: readonly string[]): () => string {
-  const taken = [...used];
-  return () => {
-    const k = freeSprite(taken);
-    taken.push(k);
-    return k;
-  };
-}
-
 export function createAddDialog(
   dialog: HTMLDialogElement,
   bridge: Bridge,
@@ -63,7 +47,8 @@ export function createAddDialog(
   const submit = $<HTMLButtonElement>('[type=submit]');
   const cancel = $<HTMLButtonElement>('[data-cancel]');
   let sprite: string = SPRITE_KEYS[1];
-  const team = createTeamPicker([role.parentElement!, name.parentElement!, sprites.parentElement!]);
+  const provider = createProviderPicker(role);
+  const team = createTeamPicker([provider.field, role.parentElement!, name.parentElement!, sprites.parentElement!]);
   const relabel = (): void => {
     $('[data-t=title]').textContent = t('add.title');
     $('[data-t=folder]').textContent = t('add.folder');
@@ -79,6 +64,7 @@ export function createAddDialog(
     const cur = role.value;
     role.replaceChildren(...ROLES.map((r) => new Option(t(`role.${r}`), r)));
     if (cur) role.value = cur;
+    provider.relabel();
     sprites.replaceChildren(
       ...SPRITE_KEYS.map((k) => {
         const b = document.createElement('button');
@@ -153,6 +139,7 @@ export function createAddDialog(
       const r = await bridge.invoke('agent.spawn', {
         projectPath: path,
         role: role.value,
+        provider: provider.value(),
         spriteKey: sprite,
         ...(label ? { name: label } : {}),
       });

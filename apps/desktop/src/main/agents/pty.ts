@@ -1,5 +1,5 @@
 // The only file that touches node-pty. Everything else uses these interfaces so tests can inject a fake.
-import { resolveLaunch } from './command.js';
+import { onPath, resolveLaunch } from './command.js';
 
 export interface PtyProc {
   readonly pid: number;
@@ -24,6 +24,9 @@ export function nodePtySpawn(): SpawnPty {
   return (file, args, opts) => {
     const launch = resolveLaunch(file, args, opts.env);
     if (!launch) throw new Error(`${file} was not found on PATH (on Windows use the native installer of Claude Code)`);
+    // Elsewhere a missing program only shows as a terminal that closes at once: say it before starting.
+    if (process.platform !== 'win32' && !onPath(file, opts.env['PATH']))
+      throw new Error(`${file} was not found on PATH`);
     const p = pty.spawn(launch.file, launch.args, {
       name: 'xterm-256color',
       cols: opts.cols,
