@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The "Add worker" dialog has an AI tool choice: Claude, Codex, Gemini or Antigravity. Before, the app itself could only add Claude workers. The coordinator and the ready teams stay Claude only.
+
+### Fixed
+
+- Adding a worker whose tool is not installed says so, instead of the worker disappearing at once.
+
 ## [0.6.1] - 2026-12-18
 
 ### Added

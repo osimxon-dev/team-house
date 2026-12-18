@@ -283,6 +283,11 @@ describe('T3: errors say what happened and what to do, in the user language', ()
       reason: 'claude_not_started',
       detail: 'spawn claude ENOENT',
     });
+    // Another tool is named in its own error, not as Claude.
+    await expect(bad.spawn({ projectPath: root, provider: 'gemini' })).rejects.toMatchObject({
+      reason: 'tool_not_started',
+      detail: 'Gemini CLI',
+    });
   });
   it('errors without a reason keep the old shape (no reason/detail keys)', async () => {
     const s = await setup();

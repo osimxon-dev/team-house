@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake `codex` for the e2e tests: a plain terminal program that waits for input. Never the real one, no network.
+echo "fake codex (e2e) ready"
+exec cat

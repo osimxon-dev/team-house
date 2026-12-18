@@ -724,6 +724,8 @@ export class AgentManager {
     } catch (e) {
       await removeSessionDir(dir);
       const why = e instanceof Error ? e.message : String(e);
+      if (!spec.integrated)
+        throw new AgentError('internal', `could not start ${spec.bin}: ${why}`, 'tool_not_started', spec.label);
       throw new AgentError('internal', `could not start claude: ${why}`, 'claude_not_started', why.slice(0, 200));
     }
     const entry: Live = {
