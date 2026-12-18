@@ -116,18 +116,6 @@
   min-height: 0;
   min-width: 0;
 }
-#pane-chat {
-  overflow: auto;
-  padding: var(--space-4);
-  flex-direction: column;
-  gap: var(--space-3);
-}
-/* On wide windows the list and the conversation keep a reading width instead of spanning the screen. */
-#pane-chat > * {
-  width: 100%;
-  max-width: 960px;
-  margin-inline: auto;
-}
 /* One column: the tab bar Office | Terminal | Chat, then the chosen view at full width and height. */
 .stage {
   display: flex;

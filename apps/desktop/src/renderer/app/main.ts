@@ -7,6 +7,7 @@ import '../styles/dialogs.css';
 import '../styles/responsive.css';
 import '../styles/panels.css';
 import '../styles/chat.css';
+import '../styles/plan.css';
 import '../styles/voice.css';
 import '../styles/welcome.css';
 import '../styles/limit.css';
@@ -23,6 +24,7 @@ import { detectLocale, setLocale, statusLabel, t, type Locale } from '../i18n';
 import { mountOffice } from '../office/office';
 import { fillEmpty } from '../utils/emptyState';
 import { mountAgentList } from '../agents/agentList';
+import type { Who } from '../agents/avatar';
 import { createTerminalPanel } from '../terminal/terminal';
 import { createAddDialog } from '../dialogs/addDialog';
 import { errorText } from '../ipc/errors';
@@ -60,13 +62,12 @@ const addDialog = createAddDialog($<HTMLDialogElement>('#add-dialog'), bridge, (
 term.onClose(() => { select(null, false); tabs.setTab('office'); });
 const panels = createPanels($<HTMLDialogElement>('#panel'), bridge, store, (id) => store.get(id)?.name ?? id.slice(0, 8));
 const welcome = createWelcome($<HTMLDialogElement>('#welcome'), bridge, () => addDialog.open(), () => panels.open('doctor'), setWelcomed);
-
 const live = $('#live');
 const announce = (msg: string): void => { live.textContent = msg; };
-// Workers of earlier runs are not in the store: their old messages keep their name from the history list.
-const pastNames = new Map<string, string>();
-const nameOf = (id: string): string => store.get(id)?.name ?? pastNames.get(id) ?? id.slice(0, 8);
-const chat = mountChat($<HTMLElement>('#chat'), bridge, nameOf, announce);
+// Workers of earlier runs are not in the store: their old messages keep their name and face from the history list.
+const past = new Map<string, Who>();
+const whoOf = (id: string): Who => store.get(id) ?? past.get(id) ?? { id, name: id.slice(0, 8) };
+const chat = mountChat($<HTMLElement>('#chat'), bridge, whoOf, announce);
 
 function select(id: string | null, openTerminal = true): void {
   selectedId = id && store.get(id) ? id : null;
@@ -117,7 +118,6 @@ async function chooseLocale(l: Locale, persist: boolean): Promise<void> {
   }
   labels();
 }
-
 // Header
 $('#btn-add').addEventListener('click', () => addDialog.open());
 $('#btn-stop').addEventListener('click', () => {
@@ -152,7 +152,7 @@ setInterval(() => { if (store.guests().length > 0) paint(); }, 30_000); // keeps
 // Events
 const statusBefore = new Map<string, string>();
 function onEvent(e: AgentEvent): void {
-  if (e.type === 'terminal.data') { term.handleEvent(e); return; }
+  if (e.type === 'terminal.data') { store.track(e.seq); term.handleEvent(e); return; }
   sound.handleEvent(e);
   chat.handleEvent(e);
   panels.handleEvent(e);
@@ -183,8 +183,8 @@ void (async () => {
   tabs.syncTabs();
   labels();
   bridge.onEvent(onEvent);
-  const past = await bridge.invoke('history.list', {});
-  if (past.ok) for (const h of past.data) pastNames.set(h.id, h.name);
+  const ended = await bridge.invoke('history.list', {});
+  if (ended.ok) for (const h of ended.data) past.set(h.id, h);
   void chat.load();
   void maybeWelcome(bridge, welcome);
   // Demo/screenshot helper: ?panel=permissions|changes|doctor opens a view at start.

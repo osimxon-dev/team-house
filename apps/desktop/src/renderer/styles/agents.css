@@ -13,7 +13,7 @@
   width: 100%;
   border: 0;
   padding: var(--space-2) var(--space-3);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   text-align: left;
 }
 [data-summary]:hover {
@@ -37,8 +37,8 @@
 }
 .agent-row {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 var(--space-3);
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 2px var(--space-3);
   width: 100%;
   text-align: left;
   border: 0;
@@ -49,6 +49,26 @@
 }
 .agent-row[aria-pressed='true'] {
   background: var(--color-accent-soft);
+}
+.agent-row > :not(.avatar) {
+  grid-column: 2;
+}
+.agent-row > .avatar {
+  grid-area: 1 / 1 / span 3;
+  align-self: start;
+}
+.avatar {
+  width: 42px; /* three screen pixels for one of the office */
+  height: 42px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-bg)); /* dark hair stays visible */
+  image-rendering: pixelated;
+}
+.list-head {
+  margin-top: var(--space-4);
+  padding: 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }
 .agent-name {
   font-size: var(--text-md);
@@ -62,7 +82,6 @@
   font-size: var(--text-xs);
 }
 .agent-activity {
-  grid-column: 1 / -1;
   font-family: var(--font-mono);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -76,7 +95,14 @@
   color: var(--color-accent);
   font-weight: 500;
 }
-/* Guests: terminal sessions TeamHouse only shows. Muted name, amber "external" tag. */
+/* Guests: terminal sessions TeamHouse only shows: a prompt sign instead of a face, muted name, amber "external" tag. */
+.guest-row::before {
+  content: '>_';
+  grid-area: 1 / 1 / span 3;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  text-align: center;
+}
 .guest-row .agent-name {
   color: var(--color-text-muted);
 }

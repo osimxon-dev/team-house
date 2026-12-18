@@ -3,15 +3,10 @@
 import type { AgentEvent } from '@teamhouse/shared';
 import type { Bridge } from '../ipc/bridge';
 import { errorText } from '../ipc/errors';
-import { getLocale, t } from '../i18n';
-import {
-  arrivedIds,
-  mergeMessages,
-  sendPayload,
-  formatChatMessageText,
-  type ChatMode,
-  type ChatMsg,
-} from './chatModel';
+import type { Who } from '../agents/avatar';
+import { t } from '../i18n';
+import { arrivedIds, mergeMessages, sendPayload, type ChatMode, type ChatMsg } from './chatModel';
+import { mountMessageList } from './messageList';
 import { mountPlanCard } from './planCard';
 import { mountVoice } from './voiceView';
 import { fillEmpty } from '../utils/emptyState';
@@ -25,18 +20,13 @@ export interface ChatView {
   relabel(): void;
 }
 
-const fmtTime = (at: string): string => {
-  const d = new Date(at);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
-};
-
 export function mountChat(
   root: HTMLElement,
   bridge: Bridge,
-  nameOf: (id: string) => string,
+  whoOf: (id: string) => Who,
   announce: (msg: string) => void,
 ): ChatView {
-  const messagesEl = root.querySelector<HTMLOListElement>('[data-messages]')!;
+  const list = mountMessageList(root.querySelector<HTMLOListElement>('[data-messages]')!, whoOf);
   const emptyEl = root.querySelector<HTMLElement>('[data-messages-empty]')!;
   const form = root.querySelector<HTMLFormElement>('[data-composer]')!;
   const textarea = form.querySelector<HTMLTextAreaElement>('textarea')!;
@@ -55,40 +45,11 @@ export function mountChat(
   const modeValue = (): ChatMode =>
     form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value === 'command' ? 'command' : 'chat';
 
-  function messageRow(m: ChatMsg): HTMLLIElement {
-    const li = document.createElement('li');
-    li.className = fresh.has(m.id) ? 'chat-msg chat-in' : 'chat-msg';
-    li.dataset['from'] = m.from === 'user' ? 'user' : m.from === 'system' ? 'system' : 'agent';
-    const head = document.createElement('div');
-    head.className = 'chat-head';
-    const who = document.createElement('span');
-    who.className = 'chat-who';
-    who.textContent =
-      m.from === 'user' ? t('chat.from.user') : m.from === 'system' ? t('chat.from.system') : nameOf(m.from);
-    const when = document.createElement('time');
-    when.className = 'chat-time muted';
-    when.dateTime = m.at;
-    when.textContent = fmtTime(m.at);
-    head.append(who, when);
-    if (m.kind === 'command') {
-      const kind = document.createElement('span');
-      kind.className = 'chat-kind';
-      kind.textContent = t('chat.kind.command');
-      head.append(kind);
-    }
-    const body = document.createElement('p');
-    body.className = 'chat-text';
-    body.textContent = formatChatMessageText(m, t);
-    li.append(head, body);
-    return li;
-  }
-
   function renderMessages(): void {
     fresh = onScreen.size > 0 || loaded ? arrivedIds(onScreen, messages) : new Set();
     for (const m of messages) onScreen.add(m.id);
     emptyEl.hidden = messages.length > 0;
-    messagesEl.replaceChildren(...messages.map(messageRow));
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+    list.render(messages, fresh);
   }
 
   form.addEventListener('submit', (e) => {
@@ -108,6 +69,7 @@ export function mountChat(
       }
       textarea.value = '';
       messages = mergeMessages(messages, [r.data]);
+      list.follow();
       renderMessages();
       textarea.focus();
     });

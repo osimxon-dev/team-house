@@ -109,6 +109,14 @@ export class AgentStore {
     for (const l of this.listeners) l();
   }
 
+  /** Counts an event (also one that is handled elsewhere, like terminal output). False: a duplicate or an old one. */
+  track(seq: number): boolean {
+    if (seq <= this.lastSeq) return false;
+    if (this.lastSeq > 0 && seq > this.lastSeq + 1) this.stale = true;
+    this.lastSeq = seq;
+    return true;
+  }
+
   /** Applies one event. Terminal and other non-agent events are ignored here. */
   apply(e: AgentEvent): void {
     if (e.type === 'agents.snapshot') {
@@ -120,9 +128,7 @@ export class AgentStore {
       this.emit();
       return;
     }
-    if (e.seq <= this.lastSeq) return; // duplicate or old
-    if (this.lastSeq > 0 && e.seq > this.lastSeq + 1) this.stale = true;
-    this.lastSeq = e.seq;
+    if (!this.track(e.seq)) return;
     this.usageTracker.apply(e);
     switch (e.type) {
       case 'agent.added':

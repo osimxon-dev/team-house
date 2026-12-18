@@ -5,6 +5,7 @@ import { STARTUP_PROMPT_TOOL } from '../ipc/startup';
 import { getLocale, statusLabel, summaryText, t } from '../i18n';
 import { guestRow } from './guests';
 import { fillEmpty } from '../utils/emptyState';
+import { avatar } from './avatar';
 import { statusBadge } from './statusBadge';
 import { providerBadge, providerName } from './providerBadge';
 
@@ -23,11 +24,7 @@ export function mountAgentList(
   const empty = root.querySelector<HTMLElement>('[data-empty]')!;
   const waiting = root.querySelector<HTMLElement>('[data-waiting]')!;
   let open = true;
-  let last: { agents: readonly AgentSession[]; selected: string | null; guests: number } = {
-    agents: [],
-    selected: null,
-    guests: 0,
-  };
+  let count = 0;
 
   toggle.addEventListener('click', () => {
     open = !open;
@@ -37,12 +34,12 @@ export function mountAgentList(
   function apply(): void {
     toggle.setAttribute('aria-expanded', String(open));
     list.hidden = !open;
-    empty.hidden = !(open && last.agents.length === 0 && last.guests === 0);
+    empty.hidden = !(open && count === 0);
   }
 
   return {
     render(agents, selectedId, guests = []) {
-      last = { agents, selected: selectedId, guests: guests.length };
+      count = agents.length;
       const s = summarize(agents);
       toggle.querySelector<HTMLElement>('[data-summary-text]')!.textContent = summaryText(
         getLocale(),
@@ -70,7 +67,7 @@ export function mountAgentList(
         const st = document.createElement('span');
         st.className = 'agent-status';
         st.append(statusBadge(a.status), statusLabel(a.status));
-        b.append(nm, role, st);
+        b.append(avatar(a), nm, role, st);
         const act =
           a.activity?.tool === STARTUP_PROMPT_TOOL ? t('activity.startup') : (a.activity?.target ?? a.activity?.tool);
         if (act) {
@@ -84,7 +81,13 @@ export function mountAgentList(
         return li;
       });
       const now = new Date();
-      list.replaceChildren(...rows, ...guests.map((g) => guestRow(g, onGuest, now)));
+      const others = document.createElement('li');
+      others.className = 'list-head';
+      others.textContent = t('list.guests');
+      list.replaceChildren(
+        ...rows,
+        ...(guests.length ? [others, ...guests.map((g) => guestRow(g, onGuest, now))] : []),
+      );
       apply();
     },
   };

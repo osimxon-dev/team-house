@@ -10,15 +10,15 @@
 .bar {
   background: var(--color-surface);
 }
-/* a tiny pixel mark before the name: an amber square and its shadow square */
+/* our logo (the app icon, made by scripts/make-icons.mjs) before the name */
 .bar h1::before {
   content: '';
   display: inline-block;
-  width: 0.55em;
-  height: 0.55em;
-  margin-right: 0.7em;
-  background: var(--accent-fill, var(--color-accent));
-  box-shadow: 0.28em 0.28em 0 0 var(--color-border-strong);
+  width: 32px;
+  height: 32px;
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  background: url('../../../resources/icons/64x64.png') center / contain no-repeat;
 }
 button {
   border-radius: var(--radius);
@@ -76,14 +76,12 @@ dialog::backdrop {
   background: var(--scrim);
 }
 dialog input:focus,
-dialog select:focus,
-.composer textarea:focus {
+dialog select:focus {
   outline: none;
   border-color: var(--color-accent);
 }
 dialog input,
-dialog select,
-.composer textarea {
+dialog select {
   border-radius: var(--radius);
 }
 .panel-head {
@@ -130,18 +128,6 @@ dialog select,
   position: absolute;
   left: 0;
   top: 0;
-}
-/* chat: messages sit flat on the page; only the user's own message gets a soft amber ground (no box in a box) */
-.chat-msg {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-}
-.chat-msg[data-from='user'] {
-  background: var(--color-accent-soft);
-  border-left: 0;
-}
-.chat-msg[data-from='system'] {
-  color: var(--color-text-muted);
 }
 /* empty states: a small picture and one line, no frame */
 .empty-state {

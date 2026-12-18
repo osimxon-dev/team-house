@@ -1,151 +1,146 @@
-/* Chat pane: plan card, messages, composer. Flat: no card inside a card; the plan sits on one quiet surface step. */
+/* Chat pane: who is on the left, what they said on the right. Narrow windows put the workers above the conversation. */
+#pane-chat {
+  overflow: hidden;
+}
+#pane-chat #team {
+  flex: none;
+  min-width: 0;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+/* Narrow: the workers are one row to swipe, so the conversation keeps the height. */
+@media (max-width: 900px) {
+  #pane-chat .agent-list:not([hidden]) {
+    display: flex;
+    overflow-x: auto;
+  }
+  #pane-chat .agent-row {
+    width: max-content;
+    max-width: 240px;
+  }
+  #pane-chat :is(.agent-role, .agent-activity, .list-head, .chat-title, [data-empty]) {
+    display: none;
+  }
+}
+#stale-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+}
 .chat {
+  --side: max(var(--space-4), (100% - 800px) / 2); /* a reading width, with the scroll bar at the window's edge */
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-height: 0;
+  padding-bottom: var(--space-4);
 }
-.plan-card {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-surface-2);
+.chat > :not(.messages) {
+  margin-inline: var(--side);
 }
-.plan-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-.plan-head h2 {
-  margin: 0;
+.chat > .chat-title {
+  margin-block: var(--space-4) 0;
   font-size: var(--text-md);
 }
-.plan-status {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-.plan-card[data-status='proposed'] .plan-status {
-  color: var(--color-accent);
-  font-weight: 500;
-}
-.plan-card > p {
-  margin: 0;
-  font-size: var(--text-xs);
-}
-.plan-tasks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-.plan-tasks > li {
-  display: grid;
-  gap: 2px;
-}
-.task-line {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.task-status {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-.task-brief,
-.task-acceptance {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  overflow-wrap: anywhere;
-}
-.plan-card > button {
-  justify-self: start;
+@media (min-width: 901px) {
+  #app[data-tab='chat'] #pane-chat {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / 280px minmax(0, 1fr);
+  }
+  #pane-chat #team {
+    overflow: auto;
+    border: 0;
+    border-right: 1px solid var(--color-border);
+  }
+  #stale-note {
+    grid-column: 1 / -1;
+  }
 }
 .messages {
+  flex: 1 1 0;
+  min-height: 0;
   list-style: none;
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-  max-height: 50vh;
+  padding: 0 var(--side);
   overflow: auto;
+  scrollbar-width: thin;
 }
+.chat-day {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.chat-day::before,
+.chat-day::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+/* face | name and time, and the words under them */
 .chat-msg {
   display: grid;
-  gap: 2px;
+  grid-template-columns: 42px fit-content(min(100%, 620px));
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-4);
 }
-.chat-msg[data-from='user'] {
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--color-border-strong);
+.chat-msg > * {
+  grid-column: 2;
+}
+.chat-msg > .avatar {
+  grid-area: 1 / 1 / span 2;
+}
+.chat-msg[data-continued] {
+  margin-top: var(--space-1);
+}
+.chat-msg[data-continued] .chat-head {
+  display: none;
 }
 .chat-head {
   display: flex;
   gap: var(--space-2);
   align-items: baseline;
   font-size: var(--text-xs);
-  flex-wrap: wrap;
 }
 .chat-who {
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 .chat-kind {
   color: var(--color-accent);
 }
 .chat-text {
   margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.composer {
-  display: grid;
-  gap: var(--space-2);
-}
-.composer > p {
-  margin: 0;
-}
-.composer-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0 var(--space-2);
-  color: var(--color-text-muted, currentColor);
-}
-.icon-btn[aria-pressed='true'] {
+.chat-text code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
   color: var(--color-accent);
 }
-.mode-row {
-  display: flex;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  font-size: var(--text-xs);
+.chat-msg[data-from='user'] {
+  grid-template-columns: fit-content(min(85%, 560px));
+  justify-content: end;
 }
-.mode-row label {
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
-  cursor: pointer;
+.chat-msg[data-from='user'] > * {
+  grid-column: 1;
+  justify-self: end;
 }
-.composer textarea {
-  min-height: 64px;
-  resize: vertical;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
+.chat-msg[data-from='user'] .chat-text {
+  background: var(--color-accent-soft);
+}
+/* TeamHouse's own notices: quiet, no bubble */
+.chat-msg[data-from='system'] .chat-text {
+  padding-block: 0;
+  padding-left: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }

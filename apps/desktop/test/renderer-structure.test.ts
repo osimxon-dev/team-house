@@ -22,6 +22,7 @@ const STYLE_ORDER = [
   'responsive',
   'panels',
   'chat',
+  'plan',
   'voice',
   'welcome',
   'limit',
