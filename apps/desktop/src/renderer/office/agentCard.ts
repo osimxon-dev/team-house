@@ -62,7 +62,7 @@ export function createAgentCard(host: HTMLElement, h: CardHandlers): AgentCard {
       cursor: 'pointer',
       borderRadius: 'var(--radius-sm, 4px)',
       border: `1px solid ${primary ? 'var(--color-accent)' : 'var(--color-border-strong)'}`,
-      background: primary ? 'var(--color-accent)' : 'transparent',
+      background: primary ? 'var(--accent-fill, var(--color-accent))' : 'transparent',
       color: primary ? 'var(--color-on-accent)' : 'var(--color-text)',
     });
     b.addEventListener('click', run);

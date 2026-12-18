@@ -33,6 +33,7 @@ import { limitMeters } from '../agents/limits';
 import { renderLimitPanel } from '../agents/limitPanel';
 import { SubagentBoard } from '../agents/subagents';
 import { $ } from '../utils/dom';
+import { applyAccent } from './accent';
 import { applyLabels } from './labels';
 import { setupModelControl } from './modelControl';
 import { setupMenu } from './menu';
@@ -44,7 +45,6 @@ import { maybeWelcome, setWelcomed } from './firstOpen';
 try { migrateStorageKeys(localStorage); } catch { /* storage unavailable */ } // settings saved under the old name
 
 const app = $('#app');
-
 const bridge = getBridge();
 const store = new AgentStore();
 const subagents = new SubagentBoard(); // small characters next to their worker (`subagents.updated`)
@@ -79,7 +79,7 @@ function select(id: string | null, openTerminal = true): void {
 }
 
 function paint(): void {
-  const agents = store.list();
+  const agents = store.list(); applyAccent(agents);
   tabs.syncTabs();
   office.setGuestLabel(t('guest.tag'));
   office.setAgents(agents, store.guests());
