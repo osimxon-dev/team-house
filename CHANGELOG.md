@@ -7,16 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-18
+
 ### Changed
 
 - The app's main colour follows the AI tools at work: amber for Claude, white for Codex, blue for Gemini, green for Antigravity. With several at once, the main button and the tab line show all their colours (#153).
-- The header shows the TeamHouse logo instead of a plain square.
-- The Chat tab is easier to read: workers on the left with their face from the office, the conversation on the right, the user's messages apart from the workers', a line for each day, and the composer in one box.
+- The header shows the TeamHouse logo instead of a plain square (#154).
+- The Chat tab is easier to read: workers on the left with their face from the office, the conversation on the right, the user's messages apart from the workers', a line for each day, and the composer in one box (#155).
 
 ### Fixed
 
-- The chat opened at the oldest message; it now opens at the newest, and stays in place while you read older ones.
-- The note "data may be out of date" no longer appears whenever a worker's terminal prints something.
+- The chat opened at the oldest message; it now opens at the newest, and stays in place while you read older ones (#155).
+- The note "data may be out of date" no longer appears whenever a worker's terminal prints something (#155).
 
 ## [0.6.2] - 2026-12-18
 
