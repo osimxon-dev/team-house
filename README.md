@@ -2,7 +2,9 @@
 
 [Download page](https://osimxon-dev.github.io/team-house/) · [Releases](https://github.com/osimxon-dev/team-house/releases) · [Changelog](CHANGELOG.md)
 
-TeamHouse runs several AI coding agents in one pixel-art office. Each agent (**worker**) is a real terminal tool working in its own project folder: [Claude Code](https://code.claude.com), Antigravity (`agy`), Gemini CLI or Codex CLI. Workers talk in a group chat and take work from a shared task board, while you watch them, answer permission requests, and review or revert their changes.
+**Works with Claude Code, Codex CLI, Gemini CLI and Antigravity (`agy`).**
+
+TeamHouse runs several AI coding agents in one pixel-art office. Each agent (**worker**) is a real terminal tool working in its own project folder: [Claude Code](https://code.claude.com), [Codex CLI](https://github.com/openai/codex), [Gemini CLI](https://github.com/google-gemini/gemini-cli) or Antigravity (`agy`). You can mix them in one team. Workers talk in a group chat and take work from a shared task board, while you watch them, answer permission requests, and review or revert their changes.
 
 ![The office: workers at their desks](docs/reports/office-life/1440-walk.png)
 
@@ -17,10 +19,18 @@ Every tool shows up in the office and can be written to. Full integration (permi
 
 ## Requirements
 
-1. The tool you want to use is installed and signed in. For Claude Code, `claude --version` works and `claude auth status` shows `"loggedIn": true`.
+1. At least one of the AI tools is installed and signed in with your account:
+
+   | Tool        | Check it is installed | Sign in / check                               |
+   | ----------- | --------------------- | --------------------------------------------- |
+   | Claude Code | `claude --version`    | `claude auth status` shows `"loggedIn": true` |
+   | Codex CLI   | `codex --version`     | `codex login`, then `codex login status`      |
+   | Gemini CLI  | `gemini --version`    | run `gemini` once and sign in when it asks    |
+   | Antigravity | `agy --version`       | `agy login`                                   |
+
 2. Linux x86_64, Windows 10 (1809+) x64, or macOS on Apple Silicon.
 
-TeamHouse provides no Claude account, API key or payment: the tools run with your own account.
+TeamHouse provides no account, API key or payment for any of these tools: each runs with your own account and uses your own limits.
 
 ## Install
 
