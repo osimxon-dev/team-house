@@ -391,6 +391,7 @@ export const agentCommands = {
     output: z.array(chatMessage),
   },
   /** The user approves a `proposed` plan; only then can workers claim tasks. */
+  'plan.cancel': { input: z.strictObject({ planId: evId }), output: none },
   'plan.approve': { input: z.strictObject({ planId: evId }), output: none },
   /** The Stop button: freezes the team (no posts, no claims), cancels open tasks and interrupts busy workers. `kill: true` also ends their processes. New user message clears the freeze. */
   'team.stop': { input: z.strictObject({ kill: z.boolean().optional() }), output: none },

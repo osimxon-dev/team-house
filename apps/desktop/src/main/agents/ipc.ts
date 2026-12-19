@@ -98,6 +98,10 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
     'terminal.replay': (i: { id: string }) => manager.replay(i.id),
     'chat.send': (i: { text: string; mode: 'chat' | 'command'; to?: string }) =>
       manager.sendChat(i.text, i.to ?? 'all', i.mode),
+    'plan.cancel': (i: { planId: string }) => {
+      manager.cancelPlan(i.planId);
+      return {};
+    },
     'plan.approve': (i: { planId: string }) => {
       manager.approvePlan(i.planId);
       return {};

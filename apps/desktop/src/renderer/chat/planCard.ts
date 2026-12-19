@@ -21,8 +21,10 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
   const planErr = root.querySelector<HTMLElement>('[data-plan-error]')!;
   const approveBtn = root.querySelector<HTMLButtonElement>('[data-plan-approve]')!;
 
+  const stopBtn = root.querySelector<HTMLButtonElement>('[data-plan-stop]')!;
+
   let plan: PlanInfo | undefined;
-  let approving = false;
+  let busy = false;
 
   function taskRow(task: PlanInfo['tasks'][number]): HTMLLIElement {
     const li = document.createElement('li');
@@ -57,30 +59,44 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
     planTitle.textContent = t('plan.title');
     planStatus.textContent = t(`plan.status.${plan.status}`);
     const waiting = planCanApprove(plan);
-    planHint.hidden = !waiting;
-    planHint.textContent = t('plan.hint');
+    const running = plan.status === 'approved';
+    planHint.hidden = !waiting && !running;
+    planHint.textContent = t(running ? 'plan.stopHint' : 'plan.hint');
+    stopBtn.hidden = !waiting && !running && plan.status !== 'draft';
+    stopBtn.textContent = t(running ? 'plan.stopTeam' : 'plan.cancel');
+    stopBtn.disabled = busy;
     planTasks.replaceChildren(...plan.tasks.map(taskRow));
     approveBtn.hidden = !waiting;
     approveBtn.textContent = t('plan.approve');
-    approveBtn.disabled = approving;
+    approveBtn.disabled = busy;
   }
 
-  approveBtn.addEventListener('click', () => {
-    if (!plan || approving) return;
-    approving = true;
+  function act(action: 'approve' | 'stop'): void {
+    if (!plan || busy) return;
+    const { id, status } = plan;
+    if (action === 'approve' ? status !== 'proposed' : !['draft', 'proposed', 'approved'].includes(status))
+      return;
+    busy = true;
     planErr.hidden = true;
     renderPlan();
-    void bridge.invoke('plan.approve', { planId: plan.id }).then((r) => {
-      approving = false;
+    const result = action === 'approve'
+      ? bridge.invoke('plan.approve', { planId: id })
+      : status === 'approved'
+        ? bridge.invoke('team.stop', {})
+        : bridge.invoke('plan.cancel', { planId: id });
+    void result.then((r) => {
+      busy = false;
       if (!r.ok) {
-        planErr.textContent = t('plan.approveError', { msg: errorText(r.error) });
+        planErr.textContent = t('plan.actionError', { msg: errorText(r.error) });
         planErr.hidden = false;
         announce(planErr.textContent);
       }
-      // On success the status change arrives as `plan.updated`.
       renderPlan();
     });
-  });
+  }
+
+  approveBtn.addEventListener('click', () => act('approve'));
+  stopBtn.addEventListener('click', () => act('stop'));
 
   return {
     set(p) {
