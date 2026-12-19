@@ -3,6 +3,7 @@ import type { AgentSession } from '@teamhouse/shared';
 import type { Bridge } from '../ipc/bridge';
 import { errorText } from '../ipc/errors';
 import { t } from '../i18n';
+import { spawnWorker } from './spawnWorker';
 
 export const TEAM_TEMPLATES = {
   build: ['developer', 'reviewer', 'tests'],
@@ -23,7 +24,7 @@ export async function spawnTeam(
 ): Promise<{ added: number; error?: string }> {
   let added = 0;
   for (const role of TEAM_TEMPLATES[template]) {
-    const r = await bridge.invoke('agent.spawn', { projectPath, role, spriteKey: nextCharacter() });
+    const r = await spawnWorker(bridge, { projectPath, role, spriteKey: nextCharacter() });
     if (!r.ok) return { added, error: errorText(r.error) };
     onAdded(r.data);
     added += 1;

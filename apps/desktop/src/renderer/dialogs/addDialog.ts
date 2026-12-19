@@ -4,6 +4,7 @@ import type { Bridge } from '../ipc/bridge';
 import { errorText } from '../ipc/errors';
 import { t } from '../i18n';
 import { createProviderPicker } from './providerPicker';
+import { spawnWorker } from './spawnWorker';
 import { createCharacterPicker } from './characterPicker';
 import { characterQueue } from './sprites';
 import { createTeamPicker, spawnTeam } from './teamTemplates';
@@ -123,7 +124,7 @@ export function createAddDialog(
         } else dialog.close();
         return;
       }
-      const r = await bridge.invoke('agent.spawn', {
+      const r = await spawnWorker(bridge, {
         projectPath: path,
         role: role.value,
         provider: provider.value(),

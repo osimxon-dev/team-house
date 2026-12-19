@@ -587,7 +587,7 @@ export class AgentManager {
       isCoordinator: role.toLowerCase() === 'coordinator',
       startedAt: new Date().toISOString(),
     };
-    const tree = await this.isolate(session);
+    const tree = await this.isolate(session, input.allowSharedFolder === true);
     try {
       return await this.launch(session, integrated ? ['--session-id', id] : [], !!input.role?.trim());
     } catch (e) {
@@ -596,8 +596,8 @@ export class AgentManager {
     }
   }
 
-  /** The `worktrees` setting: a new worker (not the coordinator) gets its own copy. Without git it shares the folder, and says so. */
-  private async isolate(session: AgentSession): Promise<Worktree | undefined> {
+  /** With worktrees on, sharing the original folder requires explicit approval for this start. */
+  private async isolate(session: AgentSession, allowSharedFolder: boolean): Promise<Worktree | undefined> {
     if (!this.opts.store?.getSettings().worktrees || session.isCoordinator) return undefined;
     const root = this.opts.worktreeDir ?? join(this.opts.dataDir, 'worktrees');
     try {
@@ -606,8 +606,17 @@ export class AgentManager {
       return tree;
     } catch (e) {
       this.opts.log?.warn('worktree', e instanceof Error ? e.message : 'failed');
+      if (!allowSharedFolder) {
+        const detail = e instanceof Error ? e.message.trim().split('\n').at(-1)?.slice(0, 240) : undefined;
+        throw new AgentError(
+          'conflict',
+          `Could not create a separate worktree (${detail || 'unknown error'}). Retry in the app to approve sharing the folder.`,
+          'worktree_failed',
+          detail || 'Unknown error',
+        );
+      }
       this.chat?.system(
-        `${session.name} got no worktree (the folder needs git and a commit): it works in the folder itself.`,
+        `${session.name} is running in the original folder with your approval.`,
         {
           key: 'chat.system.noWorktree',
           params: { name: session.name },
