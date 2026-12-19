@@ -44,7 +44,7 @@ import {
   type TeamServer,
 } from './team.js';
 import { addWorktree, type Worktree } from './worktree.js';
-import { openPr, PrError, prPreview, type PrDeps, type PrPreview } from './openPr.js';
+import { openPr, PrError, prPreview, type PrDeps, type PrPreview, type PrReview } from './openPr.js';
 import { BoardError, TaskBoard } from './teamBoard.js';
 import { SubagentTracker, subagentSignal } from './subagents.js';
 import { liveLimits, lowestLeft, mergeLimits, readRateLimits, type LimitWindows } from './limitState.js';
@@ -1170,8 +1170,8 @@ export class AgentManager {
     return this.withPr(sessionId, prPreview);
   }
 
-  openPr(sessionId: string, title: string): Promise<{ url: string }> {
-    return this.withPr(sessionId, (cwd, deps) => openPr(cwd, title, deps));
+  openPr(sessionId: string, title: string, review: PrReview): Promise<{ url: string }> {
+    return this.withPr(sessionId, (cwd, deps) => openPr(cwd, title, review, deps));
   }
 
   /** The worker is looked up in the store: a pull request is usually opened after it has ended. */

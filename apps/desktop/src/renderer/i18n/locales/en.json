@@ -178,6 +178,7 @@
   "pr.uncommitted": "{n} files are not committed: they are not part of the pull request.",
   "pr.public": "Anyone who can see the repository will see what is pushed (everyone, if it is public). Check the list.",
   "pr.name": "Pull request title",
+  "err.pr_preview_changed": "The pull request changed. Review the updated commits before confirming again.",
   "pr.confirm": "Push and open PR",
   "pr.done": "Pull request opened. Address:",
   "settings.general": "General",

@@ -108,7 +108,7 @@ export function createDemoBridge(): Bridge {
         const list = changes.filter((c) => !sid || c.sessionId === sid).map((c) => ({ ...c, revertible: c.revertible && !noGit }));
         return out({ git: !noGit, ...(noGit ? { warning: 'Not a git repository: changes are listed but cannot be reverted.' } : {}), changes: list, worktrees: [{ sessionId: list[0]?.sessionId ?? 'demo', name: 'Demo' }] });
       }
-      case 'change.prPreview': return out({ repo: 'owner/project', branch: 'teamhouse/1a2b3c4d', base: 'main', commits: ['Add the login form (Demo)', 'Test the login form (Demo)'], files: ' src/login.ts | 40 ++++++++\n src/login.test.ts | 22 ++++\n 2 files changed, 62 insertions(+)', uncommitted: 1 }); case 'change.openPr': return out({ url: 'https://github.com/owner/project/pull/1' });
+      case 'change.prPreview': return out({ review: { repo: 'owner/project', branch: 'teamhouse/1a2b3c4d', base: 'main', head: '1'.repeat(40), baseHead: '2'.repeat(40) }, commits: ['Add the login form (Demo)', 'Test the login form (Demo)'], files: ' src/login.ts | 40 ++++++++\n src/login.test.ts | 22 ++++\n 2 files changed, 62 insertions(+)', uncommitted: 1 }); case 'change.openPr': return out({ url: 'https://github.com/owner/project/pull/1' });
       case 'change.revert': {
         const i = input as AgentCommandInput<'change.revert'>;
         const hit = changes.filter((c) => c.sessionId === i.sessionId && (!i.paths || i.paths.includes(c.path)));
