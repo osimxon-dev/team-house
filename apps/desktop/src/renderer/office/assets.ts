@@ -54,8 +54,12 @@ export async function loadAssets(): Promise<AssetPack | null> {
 }
 
 /** Our own characters (public/team/, committed). Null if one fails to load: the office then draws people by code. */
-export async function loadTeam(): Promise<TeamArt | null> {
-  const imgs = await Promise.all(TEAM.map((n) => load(`${n}.png`, './team/')));
-  if (imgs.some((i) => !i)) return null;
-  return Object.fromEntries(TEAM.map((n, i) => [n, imgs[i]!])) as Record<TeamName, HTMLImageElement>;
+let team: Promise<TeamArt | null> | undefined;
+export function loadTeam(): Promise<TeamArt | null> {
+  team ??= Promise.all(TEAM.map((n) => load(`${n}.png`, './team/'))).then((imgs) =>
+    imgs.some((i) => !i)
+      ? null
+      : (Object.fromEntries(TEAM.map((n, i) => [n, imgs[i]!])) as Record<TeamName, HTMLImageElement>),
+  );
+  return team;
 }
