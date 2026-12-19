@@ -72,7 +72,7 @@ export function createSubagentPainter(): {
           c.globalAlpha = sub.status === 'starting' ? 0.55 : 1;
           c.setTransform(sk, 0, 0, sk, Math.round(fx * L.k), Math.round(fy * L.k));
           // A sub-agent is a small copy of its own worker.
-          if (o.team) drawTeam(c, o.team[teamOf(p.agent)], 0, 0, 0);
+          if (o.team) drawTeam(c, o.team[teamOf(p.agent)]!, 0, 0, 0);
           else if (o.assets)
             drawFrame(c, characterFor(o.assets, wardrobe.get(p.agent.id, p.agent.role)), 'S', frame, -16, -31);
           else drawMini(c, p.agent.id, frame);

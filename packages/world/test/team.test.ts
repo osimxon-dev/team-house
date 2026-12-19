@@ -1,14 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { teamOf, walkFrame } from '../src/team.js';
+import { CAST, TEAM, TEAM_TONE, TOOLS, TOOL_CHARACTER, teamOf, walkFrame } from '../src/team.js';
 
 describe('team', () => {
-  it('the picked character first, then the one named like the worker, then the one of the tool', () => {
-    expect(teamOf({ name: 'Nur', spriteKey: 'kai', provider: 'codex' })).toBe('kai');
-    expect(teamOf({ name: ' Luna ', spriteKey: 'blue' })).toBe('luna');
-    expect(teamOf({ name: 'Nur', spriteKey: 'worker-1' })).toBe('mia');
-    expect(teamOf({ name: 'Nur', provider: 'codex' })).toBe('noa');
-    expect(teamOf({ name: 'Nur', provider: 'gemini' })).toBe('luna');
-    expect(teamOf({ name: 'Nur', provider: 'agy' })).toBe('amir');
+  it('each AI tool has eight people of its own, and nobody is in two tools', () => {
+    for (const t of TOOLS) expect(CAST[t]).toHaveLength(8);
+    expect(TEAM).toHaveLength(32);
+    expect(new Set(TEAM).size).toBe(32);
+    for (const id of TEAM) expect(TEAM_TONE[id]?.sleeve).toMatch(/^#/);
+    expect(TOOL_CHARACTER).toEqual({ claude: 'mia', codex: 'noa', gemini: 'luna', agy: 'amir' });
+  });
+
+  it("the picked character first, then the one named like the worker, then the tool's first; never another tool's", () => {
+    expect(teamOf({ id: 'w1', name: 'Nur', spriteKey: 'tomas', provider: 'claude' })).toBe('tomas');
+    expect(teamOf({ id: 'w1', name: ' Zoe ' })).toBe('zoe');
+    // no character picked (older workers): one of the tool's eight, the same one every time
+    for (const [provider, tool] of [
+      ['claude', 'claude'],
+      ['codex', 'codex'],
+      ['gemini', 'gemini'],
+      ['agy', 'agy'],
+    ] as const) {
+      const c = teamOf({ id: 'w-123', name: 'Nur', spriteKey: 'worker-1', provider });
+      expect(CAST[tool]).toContain(c);
+      expect(teamOf({ id: 'w-123', name: 'Nur', provider })).toBe(c);
+    }
+    // a character of another tool is not used: kai is Codex's
+    expect(CAST.claude).toContain(teamOf({ id: 'w1', name: 'Nur', spriteKey: 'kai', provider: 'claude' }));
+    expect(CAST.agy).toContain(teamOf({ id: 'w1', name: 'Kai', provider: 'agy' }));
   });
 
   it('walks with steps, and shows the back when going up', () => {

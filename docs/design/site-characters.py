@@ -1,6 +1,6 @@
 # The characters (and the desk) of the download page: original pixel art, drawn here in code (no outside images).
 # Writes site/img/<name>.png, a strip of frames next to each other: eyes open, eyes closed, and for Mia the hand moved.
-# The office in the app uses the same five: apps/desktop/src/renderer/public/team/<name>.png, one art pixel per pixel.
+# The office in the app uses 32 people, eight for each AI tool (packages/world/src/cast.json): public/team/<id>.png, one art pixel per pixel.
 # Usage (needs Pillow): python3 docs/design/site-characters.py
 from pathlib import Path
 from PIL import Image
@@ -144,11 +144,16 @@ if __name__=='__main__':
         strip=Image.new('RGBA',(W*K*len(frames),H*K))
         for i,g in enumerate(frames): strip.paste(g.img(K),(i*W*K,0))
         strip.quantize(64).save(out/f'{n}.png',optimize=True)
+    import json
+    cast=json.loads((Path(__file__).resolve().parents[2]/'packages'/'world'/'src'/'cast.json').read_text())
     app=out.parents[1]/'apps'/'desktop'/'src'/'renderer'/'public'/'team'; app.mkdir(parents=True,exist_ok=True)
-    for n,a in TEAM.items():
-        # In the office they stand with their hands down; frames: front, blink, two steps, back, two steps from behind.
-        b={**a,'pose':'stand'}
-        poses=[{},{'blink':True},{'step':1},{'step':2},{'back':True},{'back':True,'step':1},{'back':True,'step':2}]
-        strip=Image.new('RGBA',(W*len(poses),H))
-        for i,q in enumerate(poses): strip.paste(person(**b,**q).img(1),(i*W,0))
-        strip.save(app/f'{n}.png',optimize=True)
+    for tool in cast.values():
+        for p in tool['people']:
+            # In the office they stand with their hands down. Frames: front, blink, two steps, back, two steps from behind.
+            b=dict(cloth=tool['cloth'],hair=p['hair'],skin=p['skin'],style=p['style'],pose='stand')
+            for k in ('phones','pants','shoes'):
+                if k in p: b[k]=p[k]
+            poses=[{},{'blink':True},{'step':1},{'step':2},{'back':True},{'back':True,'step':1},{'back':True,'step':2}]
+            strip=Image.new('RGBA',(W*len(poses),H))
+            for i,q in enumerate(poses): strip.paste(person(**b,**q).img(1),(i*W,0))
+            strip.save(app/f"{p['id']}.png",optimize=True)

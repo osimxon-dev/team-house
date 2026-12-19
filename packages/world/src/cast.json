@@ -1,0 +1,225 @@
+{
+  "claude": {
+    "cloth": "#e8b454",
+    "people": [
+      {
+        "id": "mia",
+        "style": "mess",
+        "hair": "#5a3424",
+        "skin": "#f4c7a1"
+      },
+      {
+        "id": "leo",
+        "style": "cap",
+        "hair": "#2b1b14",
+        "skin": "#8d5a3b",
+        "phones": null
+      },
+      {
+        "id": "zoe",
+        "style": "bob",
+        "hair": "#c0562f",
+        "skin": "#fbd9c0"
+      },
+      {
+        "id": "ravi",
+        "style": "bun",
+        "hair": "#1f2530",
+        "skin": "#b57a50"
+      },
+      {
+        "id": "anya",
+        "style": "mess",
+        "hair": "#d9b26a",
+        "skin": "#f7d3b5"
+      },
+      {
+        "id": "tomas",
+        "style": "cap",
+        "hair": "#8a4a2a",
+        "skin": "#e2a97c",
+        "phones": null
+      },
+      {
+        "id": "yuki",
+        "style": "bob",
+        "hair": "#1f2530",
+        "skin": "#f4c7a1"
+      },
+      {
+        "id": "omar",
+        "style": "bun",
+        "hair": "#4a4f5e",
+        "skin": "#c98d62"
+      }
+    ]
+  },
+  "codex": {
+    "cloth": "#f1ede6",
+    "people": [
+      {
+        "id": "noa",
+        "style": "mess",
+        "hair": "#d9b26a",
+        "skin": "#f0c19a"
+      },
+      {
+        "id": "kai",
+        "style": "cap",
+        "hair": "#1f2530",
+        "skin": "#c98d62",
+        "phones": null,
+        "pants": "#4b4f5c",
+        "shoes": "#e8b454"
+      },
+      {
+        "id": "eva",
+        "style": "bob",
+        "hair": "#8a4a2a",
+        "skin": "#f7d3b5"
+      },
+      {
+        "id": "dani",
+        "style": "bun",
+        "hair": "#2b1b14",
+        "skin": "#8d5a3b"
+      },
+      {
+        "id": "ines",
+        "style": "mess",
+        "hair": "#c0562f",
+        "skin": "#fbd9c0"
+      },
+      {
+        "id": "jun",
+        "style": "cap",
+        "hair": "#5a3424",
+        "skin": "#f0c19a",
+        "phones": null
+      },
+      {
+        "id": "lena",
+        "style": "bob",
+        "hair": "#d9b26a",
+        "skin": "#e2a97c"
+      },
+      {
+        "id": "sami",
+        "style": "bun",
+        "hair": "#1f2530",
+        "skin": "#b57a50"
+      }
+    ]
+  },
+  "gemini": {
+    "cloth": "#7aa7ff",
+    "people": [
+      {
+        "id": "luna",
+        "style": "bob",
+        "hair": "#6a4c93",
+        "skin": "#f7d3b5"
+      },
+      {
+        "id": "max",
+        "style": "mess",
+        "hair": "#1f2530",
+        "skin": "#e2a97c"
+      },
+      {
+        "id": "ivy",
+        "style": "bun",
+        "hair": "#c0562f",
+        "skin": "#fbd9c0"
+      },
+      {
+        "id": "arlo",
+        "style": "cap",
+        "hair": "#5a3424",
+        "skin": "#b57a50",
+        "phones": null
+      },
+      {
+        "id": "nina",
+        "style": "mess",
+        "hair": "#8a4a2a",
+        "skin": "#f4c7a1"
+      },
+      {
+        "id": "hugo",
+        "style": "bob",
+        "hair": "#2b1b14",
+        "skin": "#8d5a3b"
+      },
+      {
+        "id": "sara",
+        "style": "bun",
+        "hair": "#d9b26a",
+        "skin": "#f0c19a"
+      },
+      {
+        "id": "idris",
+        "style": "cap",
+        "hair": "#4a4f5e",
+        "skin": "#c98d62",
+        "phones": null
+      }
+    ]
+  },
+  "agy": {
+    "cloth": "#6fd3a6",
+    "people": [
+      {
+        "id": "amir",
+        "style": "bun",
+        "hair": "#8a4a2a",
+        "skin": "#e2a97c",
+        "pants": "#3b3550"
+      },
+      {
+        "id": "lily",
+        "style": "bob",
+        "hair": "#2b1b14",
+        "skin": "#f4c7a1"
+      },
+      {
+        "id": "theo",
+        "style": "mess",
+        "hair": "#5a3424",
+        "skin": "#c98d62"
+      },
+      {
+        "id": "mira",
+        "style": "cap",
+        "hair": "#c0562f",
+        "skin": "#f7d3b5",
+        "phones": null
+      },
+      {
+        "id": "boris",
+        "style": "bob",
+        "hair": "#4a4f5e",
+        "skin": "#fbd9c0"
+      },
+      {
+        "id": "alma",
+        "style": "mess",
+        "hair": "#1f2530",
+        "skin": "#8d5a3b"
+      },
+      {
+        "id": "ken",
+        "style": "bun",
+        "hair": "#1f2530",
+        "skin": "#f0c19a"
+      },
+      {
+        "id": "dina",
+        "style": "cap",
+        "hair": "#d9b26a",
+        "skin": "#b57a50",
+        "phones": null
+      }
+    ]
+  }
+}
