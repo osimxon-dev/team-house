@@ -8,9 +8,7 @@ describe('concurrent worker starts', () => {
   it.each([false, true])('honours the worker limit with saving mode = %s', async (savingMode) => {
     const t = await setup();
     await t.call('settings.set', { savingMode });
-    const results = await Promise.all(
-      Array.from({ length: 4 }, () => t.call('agent.spawn', { projectPath: t.proj })),
-    );
+    const results = await Promise.all(Array.from({ length: 4 }, () => t.call('agent.spawn', { projectPath: t.proj })));
     const max = savingMode ? 2 : 3;
     expect(results.filter((r) => r.ok)).toHaveLength(max);
     expect(t.sp.ptys).toHaveLength(max);
