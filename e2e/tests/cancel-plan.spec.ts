@@ -11,7 +11,9 @@ test('an old draft can be cancelled from chat after reopening', async ({ launch,
   // The interrupted run left a saved draft. No real AI session is needed.
   const db = new DatabaseSync(join(profile.userData, 'teamhouse.db'));
   db.prepare('INSERT INTO plans (id, status, created_at) VALUES (?, ?, ?)').run(
-    'interrupted-draft', 'draft', new Date().toISOString(),
+    'interrupted-draft',
+    'draft',
+    new Date().toISOString(),
   );
   db.close();
 

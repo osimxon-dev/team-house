@@ -74,16 +74,16 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
   function act(action: 'approve' | 'stop'): void {
     if (!plan || busy) return;
     const { id, status } = plan;
-    if (action === 'approve' ? status !== 'proposed' : !['draft', 'proposed', 'approved'].includes(status))
-      return;
+    if (action === 'approve' ? status !== 'proposed' : !['draft', 'proposed', 'approved'].includes(status)) return;
     busy = true;
     planErr.hidden = true;
     renderPlan();
-    const result = action === 'approve'
-      ? bridge.invoke('plan.approve', { planId: id })
-      : status === 'approved'
-        ? bridge.invoke('team.stop', {})
-        : bridge.invoke('plan.cancel', { planId: id });
+    const result =
+      action === 'approve'
+        ? bridge.invoke('plan.approve', { planId: id })
+        : status === 'approved'
+          ? bridge.invoke('team.stop', {})
+          : bridge.invoke('plan.cancel', { planId: id });
     void result.then((r) => {
       busy = false;
       if (!r.ok) {

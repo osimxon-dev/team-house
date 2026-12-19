@@ -111,9 +111,7 @@ export class TaskBoard {
   startDraft(): PlanInfo {
     const open = this.store.openPlan();
     if (open)
-      throw new BoardError(
-        `a plan is already active (${open.status}); cancel the plan or wait for it to finish`,
-      );
+      throw new BoardError(`a plan is already active (${open.status}); cancel the plan or wait for it to finish`);
     const plan: StoredPlan = { id: randomUUID(), status: 'draft', createdAt: this.deps.now() };
     this.store.savePlan(plan);
     const info = this.info(plan);
