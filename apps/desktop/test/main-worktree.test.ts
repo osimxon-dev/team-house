@@ -105,3 +105,18 @@ describe('the worktrees setting', () => {
     expect(t.sp.ptys[0]!.opts.cwd).toBe(dir);
   });
 });
+
+it('requires an explicit retry before spawning in the original folder', async () => {
+  const t = await setup();
+  await t.call('settings.set', { worktrees: true });
+  const input = { projectPath: t.proj };
+  const refused = await t.call('agent.spawn', input);
+  expect(refused.error).toMatchObject({ code: 'conflict', reason: 'worktree_failed' });
+  expect(t.sp.ptys).toHaveLength(0);
+  expect(t.manager.list()).toEqual([]);
+
+  const approved = await t.call('agent.spawn', { ...input, allowSharedFolder: true });
+  expect(approved.ok).toBe(true);
+  expect(approved.data.worktreePath).toBeUndefined();
+  expect(t.sp.ptys[0]!.opts.cwd).toBe(t.proj);
+});
