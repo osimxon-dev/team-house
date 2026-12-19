@@ -39,7 +39,7 @@
   "chat.yesterday": "Yesterday",
   "chat.placeholder": "Write to the team… (Ctrl+Enter sends)",
   "chat.mode.legend": "Message type",
-  "chat.mode.chat": "Chat (to everyone)",
+  "chat.mode.chat": "Chat (to Claude workers)",
   "chat.mode.command": "Make a plan (to the coordinator)",
   "chat.send": "Send",
   "chat.from.user": "You",

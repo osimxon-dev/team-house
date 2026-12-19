@@ -1,7 +1,10 @@
 import { dismissWelcome } from '../helpers/app';
 import { expect, test } from '../helpers/test';
 
-test('the chat opens at the newest message, and reading older ones is not interrupted', async ({ launch, profile }) => {
+test('the chat opens at the newest message, and reading older ones is not interrupted', async ({
+  launch,
+  profile,
+}, info) => {
   const { page } = await launch();
   await dismissWelcome(page);
   const send = (text: string) =>
@@ -34,4 +37,9 @@ test('the chat opens at the newest message, and reading older ones is not interr
   await page.locator('#view-chat').click();
   await expect(page.locator('#team .agent-row .avatar')).toBeVisible();
   await expect(page.locator('#stale-note')).toBeHidden();
+  await expect(page.getByRole('radio', { name: 'Chat (to Claude workers)' })).toBeVisible();
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({ path: info.outputPath(`chat-${width}.png`) });
+  }
 });
