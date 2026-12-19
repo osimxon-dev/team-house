@@ -53,11 +53,17 @@ describe.skipIf(process.platform === 'win32')('open PR from a worktree', () => {
     f.commit();
     writeFileSync(join(f.tree.cwd, 'loose.txt'), 'x\n');
     const preview = await prPreview(f.tree.cwd, f.deps);
-    expect(preview).toMatchObject({ review: { repo: 'owner/project', base: 'main' }, commits: ['add b (Wes)'], uncommitted: 1 });
+    expect(preview).toMatchObject({
+      review: { repo: 'owner/project', base: 'main' },
+      commits: ['add b (Wes)'],
+      uncommitted: 1,
+    });
     expect(preview.files).toContain('b.txt');
 
     const before = f.mainAt();
-    expect(await openPr(f.tree.cwd, 'Add b', preview.review, f.deps)).toEqual({ url: 'https://github.com/owner/project/pull/7' });
+    expect(await openPr(f.tree.cwd, 'Add b', preview.review, f.deps)).toEqual({
+      url: 'https://github.com/owner/project/pull/7',
+    });
     expect(f.remoteBranches().split('\n').sort()).toEqual(['main', 'teamhouse/abcdef12']);
     expect(f.mainAt()).toBe(before);
     const calls = readFileSync(f.log, 'utf8');
@@ -97,13 +103,16 @@ describe.skipIf(process.platform === 'win32')('open PR from a worktree', () => {
     const f = await fixture();
     f.commit();
     const { review } = await prPreview(f.tree.cwd, f.deps);
-    writeFileSync(f.deps.gh!, `#!/bin/sh
+    writeFileSync(
+      f.deps.gh!,
+      `#!/bin/sh
 if [ "$1" = auth ]; then
   git -c user.email=t@t -c user.name=Wes commit --allow-empty -qm "after validation"
   exit $?
 fi
 echo https://github.com/owner/project/pull/7
-`);
+`,
+    );
     await openPr(f.tree.cwd, 't', review, f.deps);
     expect(git(f.tree.cwd, 'rev-parse', 'HEAD')).not.toBe(review.head);
     expect(git(f.repo, 'ls-remote', 'origin', f.tree.branch).split(/\s/)[0]).toBe(review.head);

@@ -5,7 +5,14 @@ import { isAbsolute, relative } from 'node:path';
 import type { AgentCommandOutput } from '@teamhouse/shared';
 
 export type PrReason =
-  'not_worktree' | 'nothing_to_push' | 'not_github' | 'gh_missing' | 'gh_auth' | 'push_failed' | 'pr_failed' | 'pr_preview_changed';
+  | 'not_worktree'
+  | 'nothing_to_push'
+  | 'not_github'
+  | 'gh_missing'
+  | 'gh_auth'
+  | 'push_failed'
+  | 'pr_failed'
+  | 'pr_preview_changed';
 
 export class PrError extends Error {
   constructor(
@@ -82,7 +89,8 @@ export async function prPreview(cwd: string, deps: PrDeps): Promise<PrPreview> {
       )?.[1] ?? '';
   const baseRev = await git(cwd, deps, 'rev-parse', '--verify', `refs/remotes/origin/${base}^{commit}`);
   const branchRev = await git(cwd, deps, 'rev-parse', '--verify', `refs/heads/${branch}^{commit}`);
-  if (!base || !baseRev.ok) throw new PrError('not_github', 'the default branch of "origin" is not known (run git fetch)');
+  if (!base || !baseRev.ok)
+    throw new PrError('not_github', 'the default branch of "origin" is not known (run git fetch)');
   if (!branchRev.ok) throw new PrError('not_worktree', 'could not read the worktree branch');
   const head = branchRev.out;
   const baseHead = baseRev.out;
@@ -101,8 +109,13 @@ export async function prPreview(cwd: string, deps: PrDeps): Promise<PrPreview> {
 export async function openPr(cwd: string, title: string, confirmed: PrReview, deps: PrDeps): Promise<{ url: string }> {
   const { review } = await prPreview(cwd, deps);
   const { repo, branch, base, head, baseHead } = review;
-  if (repo !== confirmed.repo || branch !== confirmed.branch || base !== confirmed.base ||
-      head !== confirmed.head || baseHead !== confirmed.baseHead)
+  if (
+    repo !== confirmed.repo ||
+    branch !== confirmed.branch ||
+    base !== confirmed.base ||
+    head !== confirmed.head ||
+    baseHead !== confirmed.baseHead
+  )
     throw new PrError('pr_preview_changed', 'The pull request preview changed. Review it and confirm again.');
   const gh = deps.gh ?? 'gh';
   // Before pushing, so a missing login does not leave a pushed branch without a pull request.

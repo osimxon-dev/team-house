@@ -71,9 +71,7 @@ export function createPrView(ctx: PanelContext) {
       link.addEventListener('focus', () => link.select());
       wrap.append(el('p', 'notice', t('pr.done')), link);
     } else if (preview) {
-      wrap.append(
-        el('p', undefined, t('pr.where', preview.review)),
-      );
+      wrap.append(el('p', undefined, t('pr.where', preview.review)));
       const list = el('ul', 'plain-list');
       for (const c of preview.commits.slice(0, 20)) list.append(el('li', undefined, c));
       if (preview.commits.length > 20) list.append(el('li', 'muted', `+${preview.commits.length - 20}`));
