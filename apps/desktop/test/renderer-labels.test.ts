@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyLabels } from '../src/renderer/app/labels';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 
 interface FakeEl {
   textContent: string | null;
@@ -22,13 +22,11 @@ function makeFakeEl(dataset: Record<string, string> = {}): FakeEl {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
 describe('app/labels', () => {
   it('applies all localized labels, sets lang and aria attributes, relabels parts, and paints', () => {
-    setLocale('en');
     const ids = [
       '#room-name',
       '#btn-add',

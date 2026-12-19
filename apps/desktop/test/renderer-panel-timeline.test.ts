@@ -2,7 +2,7 @@ import type { AgentEvent } from '@teamhouse/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTimelineView } from '../src/renderer/panels/timeline';
 import type { PanelContext } from '../src/renderer/panels/context';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 import type { Bridge } from '../src/renderer/ipc/bridge';
 import { AgentStore } from '../src/renderer/state/store';
 
@@ -57,13 +57,11 @@ function findAll(root: FakeEl, pred: (n: FakeEl) => boolean): FakeEl[] {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
 describe('panels/timeline', () => {
   it('seeds open permissions, loads chat.history once, filters live events, and supports worker/kind filters', async () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createChangesView } from '../src/renderer/panels/changes';
 import type { PanelContext } from '../src/renderer/panels/context';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 import type { Bridge } from '../src/renderer/ipc/bridge';
 import { AgentStore } from '../src/renderer/state/store';
 
@@ -56,13 +56,11 @@ function findAll(root: FakeEl, pred: (n: FakeEl) => boolean): FakeEl[] {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
 describe('panels/changes', () => {
   it('loads changes on open, shows non-git warning and empty state, and refreshes only on version bump', async () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');
@@ -122,7 +120,6 @@ describe('panels/changes', () => {
   });
 
   it('handles revert confirmation, conflict force checkbox, and revert error path', async () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');
@@ -189,7 +186,6 @@ describe('panels/changes', () => {
   });
 
   it('shows loadError alert when change.list fails', async () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');

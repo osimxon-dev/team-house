@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { describe, expect, it, vi } from 'vitest';
+import { DICTS } from '../src/renderer/i18n';
 import { createSoundPlayer, type AudioContextLike } from '../src/renderer/app/sound';
 import { createSoundControl, ICON_OFF, ICON_ON } from '../src/renderer/app/soundControl';
-
-afterEach(() => setLocale('uz'));
 
 /** A context that starts suspended (autoplay rules): tones may only be scheduled after resume() resolved. */
 function suspendedContext() {
@@ -86,7 +84,6 @@ function parts(enabled = false) {
 
 describe('sound control: menu checkbox and chat button stay in sync', () => {
   it('turning on from either control primes, plays one test cue, saves, and updates both', () => {
-    setLocale('en');
     const p = parts();
     const c = createSoundControl(p);
     c.setSounds(true, true);
@@ -121,12 +118,11 @@ describe('sound control: menu checkbox and chat button stay in sync', () => {
     expect(p.player.play).not.toHaveBeenCalled();
   });
 
-  it('relabel redraws in the new language', () => {
+  it('relabel redraws the texts', () => {
     const p = parts(true);
     const c = createSoundControl(p);
-    setLocale('ru');
     c.relabel();
-    expect(p.attrs['aria-label']).toBe(DICTS.ru['menu.sounds']);
-    expect(p.chatBtn.title).toContain(DICTS.ru['sound.on']!);
+    expect(p.attrs['aria-label']).toBe(DICTS.en['menu.sounds']);
+    expect(p.chatBtn.title).toContain(DICTS.en['sound.on']!);
   });
 });

@@ -1,7 +1,6 @@
 import type { PlanInfo } from '@teamhouse/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountPlanCard } from '../src/renderer/chat/planCard';
-import { setLocale } from '../src/renderer/i18n';
 import type { Bridge } from '../src/renderer/ipc/bridge';
 
 class FakeEl {
@@ -66,13 +65,11 @@ function makePlan(status: PlanInfo['status'] = 'proposed'): PlanInfo {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
 describe('chat/planCard', () => {
   it('renders plan tasks, shows approve button only when proposed, and handles approve success and error', async () => {
-    setLocale('en');
     vi.stubGlobal('document', {
       createElement: (tag: string) => new FakeEl(tag),
     });

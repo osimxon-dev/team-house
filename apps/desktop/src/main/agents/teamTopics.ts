@@ -5,7 +5,6 @@
 //  - every worker gets at most `rounds` looks at the negotiation and every unclaimed worker at most `nudges` extra nudges, then it ends
 //    and everybody works (a worker without a topic helps a teammate).
 // One worker alone: the protocol never starts.
-import type { Locale } from '@teamhouse/shared';
 
 export const TOPIC_LIMITS = { rounds: 2, nudges: 2, minLen: 3, maxLen: 200 } as const;
 
@@ -53,13 +52,10 @@ export function sameTopic(a: string, b: string): boolean {
   return shared / (sx.size + sy.size - shared) >= 0.6;
 }
 
-const LANGUAGE: Record<Locale, string> = { uz: 'Uzbek', en: 'English', ru: 'Russian' };
-export const announceText = (locale: Locale, topic: string): string =>
-  ({ uz: `Men buni olaman: ${topic}`, en: `I'll take: ${topic}`, ru: `Беру: ${topic}` })[locale];
+export const announceText = (topic: string): string => `I'll take: ${topic}`;
 
-export function summaryText(locale: Locale, rows: { name: string; topic: string }[]): string {
-  const head = { uz: 'Ish bo‘lindi:', en: 'Work split:', ru: 'Работа распределена:' }[locale];
-  return [head, ...rows.map((r) => `• ${r.name}: ${r.topic}`)].join('\n');
+export function summaryText(rows: { name: string; topic: string }[]): string {
+  return ['Work split:', ...rows.map((r) => `• ${r.name}: ${r.topic}`)].join('\n');
 }
 
 export class TopicBoard {
@@ -127,12 +123,12 @@ export class TopicBoard {
   }
 
   /** Text added to team_read for a participant, or '' when the protocol is off for it. Each call is one round for that worker. */
-  view(id: string, locale: Locale, nameOf: (id: string) => string): string {
+  view(id: string, nameOf: (id: string) => string): string {
     if (!this.active || !this.takes(id)) return '';
     const round = (this.views.get(id) ?? 0) + 1;
     this.views.set(id, round);
     const list = this.claims.map((c) => `- ${nameOf(c.workerId)}: ${c.topic}`);
-    const head = `WORK SPLIT (the user gave the whole team one general task; you share it with ${this.participants.length - 1} teammate(s)). Write in ${LANGUAGE[locale]}. Taken so far:`;
+    const head = `WORK SPLIT (the user gave the whole team one general task; you share it with ${this.participants.length - 1} teammate(s)). Write in English. Taken so far:`;
     const mine = this.claimOf(id);
     const body = list.length > 0 ? list : ['- (nothing yet)'];
     if (round > TOPIC_LIMITS.rounds)

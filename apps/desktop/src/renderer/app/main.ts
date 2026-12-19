@@ -20,7 +20,7 @@ import { STARTUP_PROMPT_TOOL } from '../ipc/startup';
 import { getBridge } from '../ipc/bridge';
 import { migrateStorageKeys } from '../legacy/legacy';
 import { AgentStore } from '../state/store';
-import { setLocale, statusLabel, t } from '../i18n';
+import { statusLabel, t } from '../i18n';
 import { mountOffice } from '../office/office';
 import { fillEmpty } from '../utils/emptyState';
 import { mountAgentList } from '../agents/agentList';
@@ -166,7 +166,6 @@ void (async () => {
     $<HTMLInputElement>('#menu-notifications').checked = s.data.notifications ?? true;
     soundControl.setSounds(s.data.sounds ?? false, false);
   }
-  setLocale('en'); // the app is English only
   tabs.syncTabs();
   labels();
   bridge.onEvent(onEvent);

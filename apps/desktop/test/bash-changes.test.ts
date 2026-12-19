@@ -275,13 +275,11 @@ describe('Bash changes outside git, and when git is slow', () => {
     expect(of(t, 'file.changed')).toEqual([]);
   });
 
-  it('the panel says Bash changes are shown only in a git repository, in all three languages', async () => {
+  it('the panel says Bash changes are shown only in a git repository, in English', async () => {
     const dir = new URL('../src/renderer/i18n/locales/', import.meta.url).pathname;
     const read = async (l: string): Promise<Record<string, string>> =>
       JSON.parse(await readFile(join(dir, `${l}.json`), 'utf8')) as Record<string, string>;
     expect((await read('en'))['changes.bash']).toMatch(/only in a git repository/);
-    expect((await read('uz'))['changes.bash']).toMatch(/faqat git repoda/);
-    expect((await read('ru'))['changes.bash']).toMatch(/только в git/);
   });
 
   it('git slower than the limit: that Bash command is skipped and logged, and the hook is not held up', async () => {

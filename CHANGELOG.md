@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The small faces in the team list and in the chat are the same characters as in the office.
+- The unused Uzbek and Russian texts are removed from the app (screen, notifications and the messages workers get). Voice input keeps its languages.
 
 ## [0.6.5] - 2026-12-19
 

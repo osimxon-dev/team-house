@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderGuest } from '../src/renderer/panels/guest';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 import { AgentStore } from '../src/renderer/state/store';
 
 class FakeEl {
@@ -23,13 +23,11 @@ class FakeEl {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
 describe('panels/guest', () => {
   it('renders gone message when guest is not in store', () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');
@@ -52,7 +50,6 @@ describe('panels/guest', () => {
   });
 
   it('renders guest facts and note when guest exists in store', () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');

@@ -51,7 +51,7 @@ describe('cleanEnv edges', () => {
 });
 
 describe('notifications edges', () => {
-  const make = (over: { focused?: boolean; locale?: string; now?: () => number } = {}) => {
+  const make = (over: { focused?: boolean; now?: () => number } = {}) => {
     const shown: NotificationContent[] = [];
     let clicks: (() => void)[] = [];
     let focused = 0;
@@ -59,7 +59,6 @@ describe('notifications edges', () => {
       isSupported: () => true,
       isFocused: () => over.focused ?? false,
       isEnabled: () => true,
-      getLocale: () => (over.locale ?? 'en') as never,
       createNotification: (c) => ({
         on: (_e, l) => {
           clicks.push(l);
@@ -106,7 +105,6 @@ describe('notifications edges', () => {
       isSupported: () => true,
       isFocused: () => focused,
       isEnabled: () => true,
-      getLocale: () => 'en',
       createNotification: (c) => ({ on: () => {}, show: () => shown.push(c) }),
       focusWindow: () => {},
       now: () => t,
@@ -117,18 +115,18 @@ describe('notifications edges', () => {
     expect(n.notify(ev('task_failed'))).toBe(true);
   });
 
-  it('an unknown locale or a blank name shows nothing and does not use the cooldown', () => {
-    const m = make({ locale: 'de' });
-    expect(m.n.notify(ev('task_failed'))).toBe(false);
-    expect(formatNotification(ev('task_failed', 'w', '   '), 'en')).toBeNull();
-    expect(formatNotification({ kind: 'nope' as never, workerId: 'w', workerName: 'A' }, 'en')).toBeNull();
+  it('a blank name or an unknown kind shows nothing and does not use the cooldown', () => {
+    const m = make();
+    expect(formatNotification(ev('task_failed', 'w', '   '))).toBeNull();
+    expect(formatNotification({ kind: 'nope' as never, workerId: 'w', workerName: 'A' })).toBeNull();
+    expect(m.n.notify({ kind: 'nope' as never, workerId: 'w', workerName: 'A' })).toBe(false);
     expect(m.shown).toEqual([]);
   });
 
   it('the name is trimmed; the click focuses the window', () => {
-    const m = make({ locale: 'ru' });
+    const m = make();
     m.n.notify(ev('task_failed', 'w1', '  Ali  '));
-    expect(m.shown[0]).toEqual({ title: 'Задача не выполнена', body: 'Ali: задача не выполнена' });
+    expect(m.shown[0]).toEqual({ title: 'Task failed', body: 'Ali: task failed' });
     m.click();
     expect(m.focused()).toBe(1);
   });

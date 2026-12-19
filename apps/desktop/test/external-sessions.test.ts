@@ -10,7 +10,6 @@ import { PEEK_BYTES, claudeProjectsDir, cwdFromLines, scanExternalSessions } fro
 import { ExternalSessions } from '../src/main/external/watch.js';
 import { AgentStore } from '../src/renderer/state/store';
 import { agoText, clockText } from '../src/renderer/agents/guests';
-import { setLocale } from '../src/renderer/i18n';
 import { cleanups, runCleanups, setup } from './harness.js';
 
 const NOW = Date.parse('2026-12-07T12:00:00.000Z');
@@ -315,18 +314,12 @@ describe('renderer store: guests', () => {
 });
 
 describe('renderer text for guests', () => {
-  afterEach(() => setLocale('uz'));
-  it('says how long ago in the chosen language', () => {
+  it('says how long ago', () => {
     const now = new Date(NOW);
     const at = (ms: number): string => new Date(NOW - ms).toISOString();
-    setLocale('uz');
-    expect(agoText(at(20_000), now)).toBe('hozirgina');
-    expect(agoText(at(3 * MIN), now)).toBe('3 daqiqa oldin');
-    setLocale('en');
+    expect(agoText(at(20_000), now)).toBe('just now');
     expect(agoText(at(3 * MIN), now)).toBe('3 min ago');
     expect(agoText(at(125 * MIN), now)).toBe('2 h ago');
-    setLocale('ru');
-    expect(agoText(at(3 * MIN), now)).toBe('3 мин назад');
     expect(agoText('not a date', now)).toBe('');
     expect(clockText('not a date')).toBe('');
     expect(clockText(at(0))).toMatch(/^\d{2}:\d{2}$/);

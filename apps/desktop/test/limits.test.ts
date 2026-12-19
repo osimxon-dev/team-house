@@ -2,8 +2,7 @@
 // `rate_limits.{five_hour,seven_day}.{used_percentage,resets_at}`, `resets_at` in Unix seconds. Nothing is guessed.
 import { agentEvent, type AgentEvent } from '@teamhouse/shared';
 import { afterEach, describe, expect, it } from 'vitest';
-import { getLocale, setLocale } from '../src/renderer/i18n';
-import { limitLine, resetText } from '../src/renderer/agents/limits';
+import { limitLine } from '../src/renderer/agents/limits';
 import { AgentStore } from '../src/renderer/state/store';
 import { idle, runCleanups, setup } from './harness.js';
 
@@ -79,15 +78,7 @@ describe('renderer: limit line', () => {
   const now = new Date('2026-12-05T10:00:00.000Z');
   const inTwoHours = '2026-12-05T12:00:00.000Z';
   const inFourDays = '2026-12-09T10:00:00.000Z';
-  const withLocale = (l: 'uz' | 'en' | 'ru', fn: () => void): void => {
-    const b = getLocale();
-    setLocale(l);
-    try {
-      fn();
-    } finally {
-      setLocale(b);
-    }
-  };
+  const withLocale = (_l: 'en', fn: () => void): void => fn();
 
   it('shows both windows with reset times (clock time today, date later)', () => {
     withLocale('en', () => {
@@ -111,26 +102,6 @@ describe('renderer: limit line', () => {
     withLocale('en', () => {
       expect(limitLine(undefined, 62, now).text).toBe('Limit: 62% left');
       expect(limitLine(undefined, undefined, now).text).toBe('Limit: unknown');
-    });
-  });
-
-  it('uz and ru texts', () => {
-    withLocale('uz', () => {
-      expect(limitLine({ fiveHour: { leftPct: 77 } }, 77, now).text).toBe('Qolgan limit: 5 soat 77%');
-    });
-    withLocale('ru', () => {
-      expect(limitLine({ fiveHour: { leftPct: 77 }, weekly: { leftPct: 50 } }, 50, now).text).toBe(
-        'Остаток лимита: 5 ч 77% · неделя 50%',
-      );
-    });
-    withLocale('uz', () => {
-      expect(resetText(inFourDays, now)).toBe('9-dek');
-    });
-    withLocale('ru', () => {
-      expect(resetText(inFourDays, now)).toBe('9 дек');
-    });
-    withLocale('uz', () => {
-      expect(resetText(inTwoHours, now)).toMatch(/^\d{2}:\d{2}$/);
     });
   });
 

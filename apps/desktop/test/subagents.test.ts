@@ -11,7 +11,6 @@ import {
 } from '../src/main/agents/subagents.js';
 import { SubagentBoard, SUBAGENTS_SHOWN, visibleSubagents } from '../src/renderer/agents/subagents';
 import { tipLines } from '../src/renderer/office/subagentTip';
-import { setLocale } from '../src/renderer/i18n';
 import { runCleanups, setup, wait } from './harness.js';
 
 afterEach(runCleanups);
@@ -305,23 +304,16 @@ describe('renderer: SubagentBoard, +N and the card text', () => {
     expect(b.of(P)).toEqual([]);
   });
 
-  it('shows at most four; the rest are "+N" with their descriptions, in uz, en and ru', () => {
+  it('shows at most four; the rest are "+N" with their descriptions', () => {
     const six = [1, 2, 3, 4, 5, 6].map((n) => sub(n));
     const { shown, hidden } = visibleSubagents(six);
     expect(SUBAGENTS_SHOWN).toBe(4);
     expect(shown.map((s) => s.id)).toEqual(['t1', 't2', 't3', 't4']);
     expect(hidden.map((s) => s.id)).toEqual(['t5', 't6']);
     expect(visibleSubagents(six.slice(0, 3)).hidden).toEqual([]);
-    const titles: string[] = [];
-    for (const l of ['uz', 'en', 'ru'] as const) {
-      setLocale(l);
-      const more = tipLines({ items: hidden, more: true });
-      expect(more.lines).toEqual(['d5', 'd6']);
-      expect(more.title).toContain('2');
-      titles.push(more.title, tipLines({ items: [sub(1)], more: false }).title);
-      expect(tipLines({ items: [{ ...sub(1), description: '' }], more: false }).lines[0]).not.toBe('');
-    }
-    expect(new Set(titles).size).toBeGreaterThan(2); // really translated
-    setLocale('uz');
+    const more = tipLines({ items: hidden, more: true });
+    expect(more.lines).toEqual(['d5', 'd6']);
+    expect(more.title).toContain('2');
+    expect(tipLines({ items: [{ ...sub(1), description: '' }], more: false }).lines[0]).not.toBe('');
   });
 });

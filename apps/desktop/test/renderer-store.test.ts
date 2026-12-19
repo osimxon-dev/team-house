@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentEvent, AgentSession } from '@teamhouse/shared';
 import { AgentStore } from '../src/renderer/state/store';
-import { DICTS, LOCALES, detectLocale, summaryText } from '../src/renderer/i18n';
+import { DICTS, summaryText } from '../src/renderer/i18n';
+
+const LOCALES = ['en'] as const;
 import { DEMO_AGENTS } from '../src/renderer/fixtures/demo';
 
 const ts = '2026-12-02T10:00:00.000Z';
@@ -69,11 +71,6 @@ describe('AgentStore', () => {
 });
 
 describe('i18n', () => {
-  it('uz, en and ru have exactly the same keys', () => {
-    const keys = (l: (typeof LOCALES)[number]) => Object.keys(DICTS[l]).sort();
-    expect(keys('en')).toEqual(keys('uz'));
-    expect(keys('en')).toEqual(keys('ru'));
-  });
   it('has no empty strings and keeps placeholders identical', () => {
     const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
     for (const k of Object.keys(DICTS.en)) {
@@ -100,16 +97,7 @@ describe('i18n', () => {
         expect(DICTS[l][`status.${s}`]).toBeTruthy();
   });
   it('summary line uses plural forms', () => {
-    expect(summaryText('en', 1, 1)).toBe('1 worker · 1 working');
-    expect(summaryText('en', 6, 3)).toBe('6 workers · 3 working');
-    expect(summaryText('uz', 6, 3)).toBe('6 ishchi · 3 ishlayapti');
-    expect(summaryText('ru', 1, 1)).toBe('1 работник · 1 работает');
-    expect(summaryText('ru', 2, 2)).toBe('2 работника · 2 работают');
-    expect(summaryText('ru', 5, 11)).toBe('5 работников · 11 работают');
-  });
-  it('detects locale from storage first, then browser language', () => {
-    expect(detectLocale('ru', 'en-US')).toBe('ru');
-    expect(detectLocale(null, 'ru-RU')).toBe('ru');
-    expect(detectLocale(null, 'de')).toBe('uz');
+    expect(summaryText(1, 1)).toBe('1 worker · 1 working');
+    expect(summaryText(6, 3)).toBe('6 workers · 3 working');
   });
 });

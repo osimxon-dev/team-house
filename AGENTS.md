@@ -42,4 +42,4 @@ Har vazifa oxirida `docs/reports/<nom>.md`: nima qilindi, qaysi buyruq qanday na
 
 ## Dizayn va til
 
-Minimal qora dizayn, bitta urg'u rangi (amber), ichma-ich karta yo'q. Har matn uch tilda: o'zbek, ingliz, rus.
+Minimal qora dizayn, bitta urg'u rangi (amber), ichma-ich karta yo'q. Ilova matni faqat inglizcha (`apps/desktop/src/renderer/i18n/locales/en.json`); ovozli kiritish o'z tillarini saqlaydi.

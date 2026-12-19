@@ -1,4 +1,3 @@
-import type { Locale } from '@teamhouse/shared';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createNotifier,
@@ -10,7 +9,6 @@ import {
 import { SqliteStore } from '../src/main/store.js';
 
 const KINDS: NotifyKind[] = ['permission_requested', 'not_started', 'plan_proposed', 'task_failed'];
-const LOCALES: Locale[] = ['uz', 'en', 'ru'];
 
 function makeMockNotificationFactory() {
   const shown: Array<NotificationContent & { click?: () => void }> = [];
@@ -29,19 +27,17 @@ function makeMockNotificationFactory() {
 }
 
 describe('formatNotification', () => {
-  it('formats all 4 events in uz, en, and ru with only worker name and short reason', () => {
+  it('formats all 4 events in English with only worker name and short reason', () => {
     for (const kind of KINDS) {
-      for (const locale of LOCALES) {
-        const res = formatNotification({ kind, workerId: 'w-1', workerName: 'Agent 1' }, locale);
-        expect(res).not.toBeNull();
-        expect(res!.title.length).toBeGreaterThan(0);
-        expect(res!.body).toContain('Agent 1');
-      }
+      const res = formatNotification({ kind, workerId: 'w-1', workerName: 'Agent 1' });
+      expect(res).not.toBeNull();
+      expect(res!.title.length).toBeGreaterThan(0);
+      expect(res!.body).toContain('Agent 1');
     }
   });
 
   it('returns null when workerName is empty', () => {
-    expect(formatNotification({ kind: 'permission_requested', workerId: 'w-1', workerName: '   ' }, 'en')).toBeNull();
+    expect(formatNotification({ kind: 'permission_requested', workerId: 'w-1', workerName: '   ' })).toBeNull();
   });
 });
 
@@ -53,7 +49,6 @@ describe('createNotifier', () => {
       isSupported: () => true,
       isFocused: () => false,
       isEnabled: () => true,
-      getLocale: () => 'en',
       createNotification,
       focusWindow,
       now: () => 1_000,
@@ -73,7 +68,6 @@ describe('createNotifier', () => {
       isSupported: () => true,
       isFocused: () => true,
       isEnabled: () => true,
-      getLocale: () => 'uz',
       createNotification,
       focusWindow: vi.fn(),
     });
@@ -88,7 +82,6 @@ describe('createNotifier', () => {
       isSupported: () => true,
       isFocused: () => false,
       isEnabled: () => false,
-      getLocale: () => 'ru',
       createNotification,
       focusWindow: vi.fn(),
     });
@@ -103,7 +96,6 @@ describe('createNotifier', () => {
       isSupported: () => false,
       isFocused: () => false,
       isEnabled: () => true,
-      getLocale: () => 'en',
       createNotification,
       focusWindow: vi.fn(),
     });
@@ -119,7 +111,6 @@ describe('createNotifier', () => {
       isSupported: () => true,
       isFocused: () => false,
       isEnabled: () => true,
-      getLocale: () => 'en',
       createNotification,
       focusWindow: vi.fn(),
       now: () => clock,

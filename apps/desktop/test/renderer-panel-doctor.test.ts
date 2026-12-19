@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createDoctorView } from '../src/renderer/panels/doctor';
 import type { PanelContext } from '../src/renderer/panels/context';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 import type { Bridge } from '../src/renderer/ipc/bridge';
 import type { AgentStore } from '../src/renderer/state/store';
 
@@ -54,13 +54,11 @@ function findAll(root: FakeEl, pred: (n: FakeEl) => boolean): FakeEl[] {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
 describe('panels/doctor', () => {
   it('runs doctor.run on first open, renders checks, and toggles global_hooks explanation', async () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');
@@ -121,7 +119,6 @@ describe('panels/doctor', () => {
   });
 
   it('shows alerts when doctor.run or logs.open fails', async () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');

@@ -4,14 +4,10 @@ import type { LimitWindow } from '@teamhouse/shared';
 import { getLocale, t } from '../i18n';
 import type { LimitWindows } from '../state/store';
 
-export const LOCALE_TAG = { uz: 'uz-UZ', en: 'en-GB', ru: 'ru-RU' } as const;
+export const LOCALE_TAG = { en: 'en-GB' } as const;
 
 /** Short month names. Our own, because Chromium's ICU has no Uzbek month names (it printed "M12 9"). */
-const MONTHS = {
-  uz: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'],
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  ru: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
-} as const;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 /** Reset time in local time: clock time when it is within a day, otherwise the date. */
 export function resetText(iso: string, now: Date): string {
@@ -22,8 +18,7 @@ export function resetText(iso: string, now: Date): string {
     return new Intl.DateTimeFormat(LOCALE_TAG[l], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
   }
   const d = at.getDate();
-  const m = MONTHS[l][at.getMonth()]!;
-  return l === 'uz' ? `${d}-${m}` : `${d} ${m}`;
+  return `${d} ${MONTHS[at.getMonth()]!}`;
 }
 
 function windowText(key: 'limit.fiveHour' | 'limit.weekly', w: LimitWindow, now: Date): string {
