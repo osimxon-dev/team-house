@@ -287,7 +287,10 @@ it('rejects direct chat to terminal-only workers without saving the message', as
   for (const provider of ['codex', 'gemini', 'agy'] as const) {
     const worker = await t.manager.spawn({ projectPath: t.proj, provider });
     const r = await t.call('chat.send', { text: 'Check build', to: worker.id, mode: 'chat' });
-    expect(r.error).toMatchObject({ code: 'conflict', message: expect.stringContaining(`teamhouse attach ${worker.id}`) });
+    expect(r.error).toMatchObject({
+      code: 'conflict',
+      message: expect.stringContaining(`teamhouse attach ${worker.id}`),
+    });
   }
   expect(t.manager.chatHistory()).toEqual([]);
 });
