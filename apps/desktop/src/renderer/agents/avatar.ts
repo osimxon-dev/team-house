@@ -28,7 +28,7 @@ export function avatar(who: Who): HTMLCanvasElement {
       if (!art) return;
       c.clearRect(0, 0, SIZE, SIZE);
       c.imageSmoothingEnabled = false;
-      c.drawImage(art[teamOf(who)], 7, 2, 42, 42, 0, 0, SIZE, SIZE);
+      c.drawImage(art[teamOf(who)]!, 7, 2, 42, 42, 0, 0, SIZE, SIZE);
     });
   }
   return el;

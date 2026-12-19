@@ -354,7 +354,7 @@ export class OfficeRenderer {
       }
       const who = p && o.team ? teamOf(p.agent) : undefined;
       drawDesk(c, {
-        ...(who ? { team: { name: who, img: o.team![who] } } : {}),
+        ...(who ? { team: { name: who, img: o.team![who]! } } : {}),
         ...(p ? { agent: p.agent, mark: roleMark(p.agent.role) } : {}),
         ...(look ? { look } : {}),
         ...(p && pack ? { character: characterFor(pack, this.wardrobe.get(p.agent.id, p.agent.role)) } : {}),
@@ -397,7 +397,7 @@ export class OfficeRenderer {
     for (const w of walkers) {
       const frame = still ? 0 : w.frame;
       c.globalAlpha = o.guests?.has(w.p.agent.id) ? GUEST_ALPHA : 1;
-      if (o.team) drawTeam(c, o.team[teamOf(w.p.agent)], walkFrame(w.dir, frame), Math.round(w.x), Math.round(w.y));
+      if (o.team) drawTeam(c, o.team[teamOf(w.p.agent)]!, walkFrame(w.dir, frame), Math.round(w.x), Math.round(w.y));
       else if (pack) drawSpriteWalker(c, pack, this.wardrobe.get(w.p.agent.id, w.p.agent.role), w.x, w.y, w.dir, frame);
       else drawWalker(c, lookOf(w.p.agent), roleMark(w.p.agent.role), w.x, w.y, w.dir, frame % 4);
       if (this.breaks.carrying(w.p.agent.id)) drawHeldCup(c, w.x, w.y, w.dir, frame);
@@ -441,7 +441,7 @@ export class OfficeRenderer {
     const dot = (a: AgentSession, cx: number, y: number): void => {
       // a small square in the worker's own shirt colour, left of the name
       const name = a.name;
-      main.fillStyle = o.team ? TEAM_TONE[teamOf(a)].sleeve : PAL[lookOf(a).top];
+      main.fillStyle = o.team ? TEAM_TONE[teamOf(a)]!.sleeve : PAL[lookOf(a).top];
       const d = Math.max(3, Math.round(fs * 0.55));
       main.fillRect(Math.round(cx - main.measureText(name).width / 2 - d - 2), Math.round(y + fs * 0.2), d, d);
     };

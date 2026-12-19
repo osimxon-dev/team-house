@@ -25,8 +25,8 @@ test('a worker can be added with another AI tool, which is never the coordinator
   // A second worker of the same tool asks which character, by picture.
   await page.locator('#btn-add').click();
   await provider.selectOption('codex');
-  await expect(dlg.locator('[data-sprites] button')).toHaveCount(5);
-  await expect(dlg.locator('[data-sprites] button[aria-pressed=true]')).toHaveAttribute('data-sprite', 'mia');
+  await expect(dlg.locator('[data-sprites] button')).toHaveCount(8);
+  await expect(dlg.locator('[data-sprites] button[aria-pressed=true]')).toHaveAttribute('data-sprite', 'kai');
   await provider.selectOption('gemini');
   await expect(dlg.locator('[data-sprites]')).toBeHidden();
 });
