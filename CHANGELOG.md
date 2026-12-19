@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.6] - 2026-12-19
+
 ### Changed
 
-- Each AI tool has eight characters of its own, so tools never look alike: Claude's wear amber hoodies, Codex's white, Gemini's blue, Antigravity's green. The first worker of a tool gets its first character; the add dialog asks which of the eight, by picture, only when the tool already has a worker. The colour names are gone.
-- The small faces in the team list and in the chat are the same characters as in the office.
-- The unused Uzbek and Russian texts are removed from the app (screen, notifications and the messages workers get). Voice input keeps its languages.
+- Each AI tool has eight characters of its own, so tools never look alike: Claude's wear amber hoodies, Codex's white, Gemini's blue, Antigravity's green. The first worker of a tool gets its first character; the add dialog asks which of the eight, by picture, only when the tool already has a worker. The colour names are gone (#171, #172).
+- The small faces in the team list and in the chat are the same characters as in the office (#169).
+- The unused Uzbek and Russian texts are removed from the app (screen, notifications and the messages workers get). Voice input keeps its languages (#170).
 
 ## [0.6.5] - 2026-12-19
 
