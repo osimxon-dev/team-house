@@ -1,7 +1,6 @@
 // Main process shell (CONTRACT §5). IPC handlers, storage and tools are added by 04.
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { app, BrowserWindow, dialog, ipcMain, Notification, session, shell, utilityProcess } from 'electron';
 import type { AgentEvent } from '@teamhouse/shared';
@@ -14,12 +13,10 @@ import { realExec, realReadGlobalSettings, runDoctor } from './doctor.js';
 import { recordSmokeEvent, recordSmokeHook, runChatSmoke, runReopenSmoke, runTeamSmoke } from './reopenSmoke.js';
 import { nodePtySpawn } from './agents/pty.js';
 import { applyLegacyEnv, migrateProfile } from './legacy.js';
-import { ExternalSessions } from './external/watch.js';
 import { enginePathFor } from './voice/engine.js';
 import { installMicPermission, ownPageFor } from './voice/permission.js';
 import { VoiceService } from './voice/service.js';
 import { createUtilityStt } from './voice/sttProcess.js';
-import { claudeProjectsDir } from './external/scan.js';
 import {
   removeControlFile,
   startControlServer,
@@ -73,7 +70,6 @@ const migrated = gotLock
 /** Listeners of the control server (terminal streams); the manager's `emit` below reads this set whenever it runs. */
 const eventListeners = new Set<(event: AgentEvent) => void>();
 let manager: AgentManager | null = null;
-let external: ExternalSessions | null = null;
 let store: SqliteStore | null = null;
 let logger: Logger | null = null;
 let control: ControlServer | null = null;
@@ -262,24 +258,11 @@ void app.whenReady().then(async () => {
       logger.warn('control', `not started: ${e instanceof Error ? e.message : 'error'}`);
     }
   }
-  // Sessions started in a terminal, shown as guests. Read-only; the smoke tests that count events run without them.
-  if (!agentSmoke && !reopenSmoke) {
-    external = new ExternalSessions({
-      root: claudeProjectsDir(process.env, homedir()),
-      isOwn: (id) => m.owns(id),
-      onChange: (guests) => {
-        const event = m.guestsEvent(guests);
-        for (const w of BrowserWindow.getAllWindows()) broadcast(w.webContents)(event);
-      },
-    });
-    void external.start();
-  }
   const window = createWindow();
   // Every load (first start and every reload) gets the full list: live workers and the ones saved by the last run.
   window.webContents.on('did-finish-load', () => {
     const send = broadcast(window.webContents);
     send(m.snapshot());
-    if (external) send(m.guestsEvent(external.current()));
     const plan = m.currentPlan();
     if (plan) send(m.planEvent(plan));
     for (const e of m.pendingPermissionEvents()) send(e); // requests still waiting for an answer (page reload)
@@ -340,7 +323,6 @@ app.on('before-quit', () => {
     void control.close();
     control = null;
   }
-  external?.dispose();
   voice?.dispose();
   void manager?.dispose();
   store?.close();
