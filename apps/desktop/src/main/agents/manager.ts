@@ -615,13 +615,10 @@ export class AgentManager {
           detail || 'Unknown error',
         );
       }
-      this.chat?.system(
-        `${session.name} is running in the original folder with your approval.`,
-        {
-          key: 'chat.system.noWorktree',
-          params: { name: session.name },
-        },
-      );
+      this.chat?.system(`${session.name} is running in the original folder with your approval.`, {
+        key: 'chat.system.noWorktree',
+        params: { name: session.name },
+      });
       return undefined;
     }
   }

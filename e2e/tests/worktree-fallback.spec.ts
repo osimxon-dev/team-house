@@ -1,11 +1,15 @@
 import { dismissWelcome } from '../helpers/app';
 import { expect, test } from '../helpers/test';
 
-test('starting in the original folder requires confirmation when a worktree fails', async ({ launch, profile }, info) => {
+test('starting in the original folder requires confirmation when a worktree fails', async ({
+  launch,
+  profile,
+}, info) => {
   const { page } = await launch();
   await dismissWelcome(page);
-  expect(await page.evaluate(() => window.teamhouse!.agents.invoke('settings.set', { worktrees: true })))
-    .toMatchObject({ ok: true });
+  expect(await page.evaluate(() => window.teamhouse!.agents.invoke('settings.set', { worktrees: true }))).toMatchObject(
+    { ok: true },
+  );
   await page.locator('#btn-add').click();
   const dialog = page.locator('#add-dialog');
   await dialog.locator('[name=provider]').selectOption('codex');
@@ -19,8 +23,10 @@ test('starting in the original folder requires confirmation when a worktree fail
   });
   await Promise.all([declined, submit.click()]);
   await expect(dialog.getByText(/Could not create a separate Git worktree/)).toBeVisible();
-  expect(await page.evaluate(() => window.teamhouse!.agents.invoke('agents.list', {})))
-    .toMatchObject({ ok: true, data: [] });
+  expect(await page.evaluate(() => window.teamhouse!.agents.invoke('agents.list', {}))).toMatchObject({
+    ok: true,
+    data: [],
+  });
 
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 900 });
