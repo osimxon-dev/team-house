@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The small faces in the team list and in the chat are the same characters as in the office.
+
 ## [0.6.5] - 2026-12-19
 
 ### Changed
