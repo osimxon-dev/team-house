@@ -112,7 +112,7 @@ The command and the app are versioned and published separately, so their numbers
 1. **From a terminal:** type `teamhouse` in your project folder. The app starts in the background, a worker opens for that folder and its terminal appears in the same window. **Or from the app:** open it (or `teamhouse open`), press **Add worker** and pick a specific project folder, not your whole home folder. You can also start a ready-made team.
 2. On first launch a **doctor** screen checks that the tool is installed and signed in and that the terminal module works. Follow the advice on any red row.
 3. The first time a tool enters a folder it asks whether you trust it. Choose the answer yourself in the worker's terminal (Claude defaults to "No, exit", so do not press Enter blindly).
-4. Write to the worker, in its terminal or in the app's chat.
+4. Write to any worker in its terminal. Team chat delivers messages to Claude Code workers.
 
 ### In the terminal
 
@@ -124,7 +124,7 @@ teamhouse office                  # who is doing what, with which AI (live; q qu
 teamhouse attach api              # the terminal of the worker named api
 teamhouse chat                    # the team chat
 teamhouse add ~/projects/api --name api --provider codex   # start a worker in the background
-teamhouse send api "run the tests"                         # message a worker
+teamhouse send api "run the tests"                         # queue a chat message for a Claude worker
 teamhouse list                    # workers and their state (--json for machine-readable output)
 teamhouse status                  # app version, worker count, pending permissions
 teamhouse open                    # open the app window

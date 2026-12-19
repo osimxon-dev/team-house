@@ -292,11 +292,11 @@ export class AgentManager {
         {
           // A worker of an earlier run is not in the list any more, but its old messages keep its name.
           nameOf: (id) => this.list().find((a) => a.id === id)?.name ?? this.opts.store?.getSession(id)?.name ?? id,
-          knows: (id) => this.list().some((a) => a.id === id),
+          knows: (id) => this.list().some((a) => a.id === id && PROVIDERS[providerOf(a.provider)].integrated),
           isCoordinator: (id) => this.list().some((a) => a.id === id && a.isCoordinator),
           liveWorkers: () =>
             this.list()
-              .filter((a) => this.live.has(a.id))
+              .filter((a) => this.live.has(a.id) && PROVIDERS[providerOf(a.provider)].integrated)
               .map((a) => ({ id: a.id, isCoordinator: a.isCoordinator })),
           nudge: (ids) => this.notifyTeam(ids),
           caughtUp: (id) => {
@@ -401,8 +401,16 @@ export class AgentManager {
       }
       return chat.fromUser(text, coordinator.id, 'command');
     }
-    if (to !== 'all' && !this.list().some((a) => a.id === to))
-      throw new AgentError('not_found', `no such agent ${to}`, 'agent_gone');
+    if (to !== 'all') {
+      const target = this.list().find((a) => a.id === to);
+      if (!target) throw new AgentError('not_found', `no such agent ${to}`, 'agent_gone');
+      const spec = PROVIDERS[providerOf(target.provider)];
+      if (!spec.integrated)
+        throw new AgentError(
+          'conflict',
+          `${spec.label} does not receive team chat. Use its Terminal tab or run teamhouse attach ${to}.`,
+        );
+    }
     return chat.fromUser(text, to);
   }
 
@@ -487,7 +495,7 @@ export class AgentManager {
     if (guard?.frozen) return;
     if (from === 'agent' && guard && guard.botPosts >= LIMITS.botMessages) return;
     for (const e of this.live.values()) {
-      if (e.session.id === m.from) continue;
+      if (e.session.id === m.from || !PROVIDERS[providerOf(e.session.provider)].integrated) continue;
       if (m.to === 'all' || m.to === e.session.id) {
         e.nudgeDue += 1;
         this.tryDeliver(e);
