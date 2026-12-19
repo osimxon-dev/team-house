@@ -82,6 +82,7 @@ describe('chat/planCard', () => {
       ['[data-plan-tasks]', new FakeEl('ol')],
       ['[data-plan-error]', new FakeEl('p')],
       ['[data-plan-approve]', new FakeEl('button')],
+      ['[data-plan-stop]', new FakeEl('button')],
     ]);
     const root = {
       querySelector: (sel: string) => parts.get(sel) ?? null,
@@ -128,9 +129,10 @@ describe('chat/planCard', () => {
     expect(parts.get('[data-plan-error]')!.hidden).toBe(false);
     expect(announce).toHaveBeenCalledTimes(1);
 
-    // Approved plan hides hint and approve button.
     card.set(makePlan('approved'));
-    expect(parts.get('[data-plan-hint]')!.hidden).toBe(true);
+    expect(parts.get('[data-plan-hint]')!.hidden).toBe(false);
     expect(parts.get('[data-plan-approve]')!.hidden).toBe(true);
+    parts.get('[data-plan-stop]')!.click();
+    expect(invoke).toHaveBeenLastCalledWith('team.stop', {});
   });
 });

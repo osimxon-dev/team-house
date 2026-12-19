@@ -23,12 +23,10 @@ export function createDemoBridge(): Bridge {
   let messages: ChatMsg[] = (empty ? [] : DEMO_MESSAGES).map((m) => ({ ...m }));
   let plan: PlanInfo | undefined = empty ? undefined : { ...DEMO_PLAN, tasks: DEMO_PLAN.tasks.map((t) => ({ ...t })) };
   let msgSeq = 2;
-  // Workers of an "earlier run" (history panel screenshots and tests).
   let history: HistoryEntry[] = empty ? [] : [
     { id: '3f6c1a52-8d0e-4b7a-9c11-0a1b2c3d4e90', name: 'Nodira', role: 'backend', projectPath: '/home/demo/site', spriteKey: 'worker-4', isCoordinator: false, startedAt: '2026-12-08T09:00:00.000Z', endedAt: '2026-12-08T11:20:00.000Z' },
     { id: '3f6c1a52-8d0e-4b7a-9c11-0a1b2c3d4e91', name: 'Timur', role: 'tester', projectPath: '/home/demo/teamhouse-project', spriteKey: 'worker-5', isCoordinator: false, startedAt: '2026-12-07T14:00:00.000Z' },
   ];
-
   let step = 0;
   const tick = (): void => {
     const s = DEMO_SCRIPT[step % DEMO_SCRIPT.length]!;
@@ -41,10 +39,8 @@ export function createDemoBridge(): Bridge {
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Autoplay starts when the first listener appears; paused with ?still for screenshots.
   const still = typeof location !== 'undefined' && new URLSearchParams(location.search).has('still');
   const start = (): void => { if (!timer && !still && !reducedMotion) timer = setTimeout(tick, 1500); };
-
   const ok = <T>(data: T): AgentResult<T> => ({ ok: true, data });
   async function invoke<C extends AgentCommand>(command: C, input: AgentCommandInput<C>): Promise<AgentResult<AgentCommandOutput<C>>> {
     const out = (v: unknown): AgentResult<AgentCommandOutput<C>> => ok(v) as AgentResult<AgentCommandOutput<C>>;
@@ -140,22 +136,26 @@ export function createDemoBridge(): Bridge {
         }
         return out(m);
       }
+      case 'plan.cancel':
+      case 'team.stop':
       case 'plan.approve': {
-        const i = input as AgentCommandInput<'plan.approve'>;
-        if (!plan || plan.id !== i.planId) return { ok: false, error: { code: 'not_found', message: 'no such plan' } };
-        if (plan.status !== 'proposed') return { ok: false, error: { code: 'conflict', message: `the plan is ${plan.status}` } };
-        plan = { ...plan, status: 'approved' };
-        emit({ v: 1, seq: ++seq, ts: ts(), type: 'plan.updated', payload: plan } as AgentEvent);
+        const approve = command === 'plan.approve';
+        const draft = plan?.status === 'draft';
+        if (!plan && command === 'team.stop') return out({});
+        if (!plan || (command !== 'team.stop' && plan.id !== (input as AgentCommandInput<'plan.approve'>).planId))
+          return { ok: false, error: { code: 'not_found', message: 'no such plan' } };
+        if (command !== 'team.stop' && plan.status !== 'proposed' && (approve || !draft))
+          return { ok: false, error: { code: 'conflict', message: `the plan is ${plan.status}` } };
+        plan = { ...plan, status: approve ? 'approved' : 'stopped' };
+        emit({ v: 1, seq: ++seq, ts: ts(), type: 'plan.updated', payload: plan });
         return out({});
       }
       case 'doctor.run': {
-        // ?doctor=noclaude|nologin|nopty plays a failing first-open check (screenshots of the welcome screen).
         const fail = { noclaude: ['claude_installed', 'claude_logged_in'], nologin: ['claude_logged_in'], nopty: ['node_pty'] }[params.get('doctor') ?? ''] ?? [];
         return out({ checks: DEMO_DOCTOR.map((c) => (fail.includes(c.id) ? { ...c, ok: false, detail: 'demo: failed' } : { ...c })) });
       }
       case 'projects.list': return out([{ path: '/home/demo/teamhouse-project', name: 'teamhouse-project' }, { path: '/home/demo/site', name: 'site' }]);
       case 'projects.add': case 'logs.open': case 'app.reportBug': return out({});
-      // ?pick=cancel plays a cancelled folder dialog (the field must not change).
       case 'projects.pick': return out(params.get('pick') === 'cancel' ? null : '/home/demo/teamhouse-project');
       case 'settings.get': return out({ locale: 'en' as const, skipPermissions: false, permissionMode: 'default' as const, notifications: true, sounds: false });
       case 'settings.set': return out({});

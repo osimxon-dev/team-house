@@ -450,6 +450,15 @@ export class AgentManager {
     });
   }
 
+  cancelPlan(planId: string): void {
+    const board = this.chat?.board;
+    const plan = board?.current();
+    if (!board || plan?.id !== planId) throw new AgentError('not_found', 'This plan is no longer active.');
+    if (plan.status !== 'draft' && plan.status !== 'proposed')
+      throw new AgentError('conflict', 'The plan has already started. Use Stop team to interrupt it.');
+    board.stop();
+  }
+
   approvePlan(planId: string): void {
     if (!this.chat) throw new AgentError('internal', 'team chat is not available');
     try {
