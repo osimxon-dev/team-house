@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-19
+
 ### Changed
 
-- The app is English only: the language buttons are gone, and a language saved by an older version is ignored. Voice input keeps its own languages.
-- The team chat starts empty each time the app opens: messages of an earlier run are deleted.
-- Claude sessions started outside TeamHouse are no longer shown as guests in the office and the team list.
+- The app is English only: the language buttons are gone, and a language saved by an older version is ignored. Voice input keeps its own languages (#167).
+- The team chat starts empty each time the app opens: messages of an earlier run are deleted (#167).
+- Claude sessions started outside TeamHouse are no longer shown as guests in the office and the team list (#166).
 
 ## [0.6.4] - 2026-12-18
 
