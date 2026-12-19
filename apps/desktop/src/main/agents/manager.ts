@@ -258,7 +258,11 @@ export class AgentManager {
       const store = this.opts.store;
       const guard = new TeamGuard();
       const board = new TaskBoard(store, guard, {
-        workers: () => this.list().map((a) => ({ id: a.id, name: a.name, isCoordinator: a.isCoordinator })),
+        workers: () =>
+          [...this.live.values()]
+            .map(({ session }) => session)
+            .filter((a) => PROVIDERS[providerOf(a.provider)].integrated)
+            .map((a) => ({ id: a.id, name: a.name, isCoordinator: a.isCoordinator })),
         emitPlan: (plan) => {
           this.opts.emit(this.build('plan.updated', plan));
           if (plan.status === 'proposed') {
@@ -575,6 +579,8 @@ export class AgentManager {
     const role = input.role?.trim() || 'worker';
     const provider = providerOf(input.provider);
     const integrated = PROVIDERS[provider].integrated;
+    if (!integrated && role.toLowerCase() === 'coordinator')
+      throw new AgentError('validation', 'Only Claude Code can coordinate a team.');
     const session: AgentSession = {
       id,
       name: input.name?.trim() || `Agent ${this.count}`,
