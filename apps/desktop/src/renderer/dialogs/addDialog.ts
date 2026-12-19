@@ -1,12 +1,13 @@
-// "Add worker": folder -> role -> character -> Add. Real work happens in main; this only collects input and reports errors.
-import { SPRITE_KEYS } from '@teamhouse/world';
+// "Add worker": folder -> role -> (character, when the tool already has a worker) -> Add. Real work happens in main; this only collects input and reports errors.
 import type { AgentSession } from '@teamhouse/shared';
 import type { Bridge } from '../ipc/bridge';
 import { errorText } from '../ipc/errors';
 import { t } from '../i18n';
 import { createProviderPicker } from './providerPicker';
-import { freeSprite, spriteQueue } from './sprites';
+import { createCharacterPicker } from './characterPicker';
+import { characterQueue } from './sprites';
 import { createTeamPicker, spawnTeam } from './teamTemplates';
+import { teamOf } from '@teamhouse/world';
 
 export const ROLES = ['coordinator', 'developer', 'frontend', 'backend', 'tests', 'reviewer', 'docs'] as const;
 const LAST_FOLDER = 'teamhouse.lastFolder';
@@ -33,7 +34,7 @@ export function createAddDialog(
   dialog: HTMLDialogElement,
   bridge: Bridge,
   onAdded: (a: AgentSession) => void,
-  usedSprites: () => readonly string[] = () => [],
+  workers: () => readonly AgentSession[] = () => [],
 ): AddDialog {
   const $ = <T extends HTMLElement>(sel: string): T => dialog.querySelector<T>(sel)!;
   const form = $<HTMLFormElement>('form');
@@ -46,9 +47,11 @@ export function createAddDialog(
   const error = $<HTMLElement>('[data-error]');
   const submit = $<HTMLButtonElement>('[type=submit]');
   const cancel = $<HTMLButtonElement>('[data-cancel]');
-  let sprite: string = SPRITE_KEYS[1];
+  const picker = createCharacterPicker(sprites.parentElement!, sprites);
   const provider = createProviderPicker(role);
-  const team = createTeamPicker([provider.field, role.parentElement!, name.parentElement!, sprites.parentElement!]);
+  const sync = (): void => picker.update(provider.value(), workers(), team.value() !== undefined);
+  const team = createTeamPicker([provider.field, role.parentElement!, name.parentElement!], sync);
+  provider.field.addEventListener('change', sync);
   const relabel = (): void => {
     $('[data-t=title]').textContent = t('add.title');
     $('[data-t=folder]').textContent = t('add.folder');
@@ -65,22 +68,6 @@ export function createAddDialog(
     role.replaceChildren(...ROLES.map((r) => new Option(t(`role.${r}`), r)));
     if (cur) role.value = cur;
     provider.relabel();
-    sprites.replaceChildren(
-      ...SPRITE_KEYS.map((k) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sprite-choice';
-        b.dataset['sprite'] = k;
-        b.textContent = t(`sprite.${k}`);
-        b.setAttribute('aria-pressed', String(k === sprite));
-        b.addEventListener('click', () => {
-          sprite = k;
-          for (const c of Array.from(sprites.children))
-            c.setAttribute('aria-pressed', String((c as HTMLElement).dataset['sprite'] === k));
-        });
-        return b;
-      }),
-    );
   };
 
   recent.addEventListener('change', () => {
@@ -126,7 +113,7 @@ export function createAddDialog(
     void (async () => {
       const chosen = team.value();
       if (chosen) {
-        const res = await spawnTeam(bridge, path, chosen, spriteQueue(usedSprites()), onAdded);
+        const res = await spawnTeam(bridge, path, chosen, characterQueue(workers().map((w) => teamOf(w))), onAdded);
         submit.disabled = false;
         submit.textContent = t('add.submit');
         if (res.added > 0) remember();
@@ -140,7 +127,7 @@ export function createAddDialog(
         projectPath: path,
         role: role.value,
         provider: provider.value(),
-        spriteKey: sprite,
+        spriteKey: picker.value(),
         ...(label ? { name: label } : {}),
       });
       submit.disabled = false;
@@ -176,9 +163,7 @@ export function createAddDialog(
         /* storage unavailable */
       }
       if (!folder.value) folder.value = last;
-      sprite = freeSprite(usedSprites());
-      for (const c of Array.from(sprites.children))
-        c.setAttribute('aria-pressed', String((c as HTMLElement).dataset['sprite'] === sprite));
+      sync();
       void loadRecent();
       dialog.showModal();
       folder.focus();

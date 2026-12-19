@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { TEAM, teamOf, walkFrame } from '../src/team.js';
+import { teamOf, walkFrame } from '../src/team.js';
 
 describe('team', () => {
-  it('a worker named after a character is that character; others keep theirs', () => {
-    expect(teamOf({ id: 'x', name: ' Kai ' })).toBe('kai');
-    const a = teamOf({ id: 'w1', name: 'Nur' });
-    expect(TEAM).toContain(a);
-    expect(teamOf({ id: 'w1', name: 'Vali' })).toBe(a);
+  it('the picked character first, then the one named like the worker, then the one of the tool', () => {
+    expect(teamOf({ name: 'Nur', spriteKey: 'kai', provider: 'codex' })).toBe('kai');
+    expect(teamOf({ name: ' Luna ', spriteKey: 'blue' })).toBe('luna');
+    expect(teamOf({ name: 'Nur', spriteKey: 'worker-1' })).toBe('mia');
+    expect(teamOf({ name: 'Nur', provider: 'codex' })).toBe('noa');
+    expect(teamOf({ name: 'Nur', provider: 'gemini' })).toBe('luna');
+    expect(teamOf({ name: 'Nur', provider: 'agy' })).toBe('amir');
   });
 
   it('walks with steps, and shows the back when going up', () => {
