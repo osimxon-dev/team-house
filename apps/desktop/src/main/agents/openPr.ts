@@ -2,9 +2,10 @@
 // Never merges, never forces, and only ever pushes a `teamhouse/<id>` branch.
 import { execFile } from 'node:child_process';
 import { isAbsolute, relative } from 'node:path';
+import type { AgentCommandOutput } from '@teamhouse/shared';
 
 export type PrReason =
-  'not_worktree' | 'nothing_to_push' | 'not_github' | 'gh_missing' | 'gh_auth' | 'push_failed' | 'pr_failed';
+  'not_worktree' | 'nothing_to_push' | 'not_github' | 'gh_missing' | 'gh_auth' | 'push_failed' | 'pr_failed' | 'pr_preview_changed';
 
 export class PrError extends Error {
   constructor(
@@ -16,16 +17,8 @@ export class PrError extends Error {
   }
 }
 
-export interface PrPreview {
-  repo: string;
-  branch: string;
-  base: string;
-  /** "subject (author)", newest first: everything the pull request would publish. */
-  commits: string[];
-  files: string;
-  /** Files changed but not committed: they are NOT in the pull request. */
-  uncommitted: number;
-}
+export type PrPreview = AgentCommandOutput<'change.prPreview'>;
+export type PrReview = PrPreview['review'];
 
 export interface PrDeps {
   /** Where TeamHouse makes worktrees: nothing outside it is ever pushed. */
@@ -87,30 +80,37 @@ export async function prPreview(cwd: string, deps: PrDeps): Promise<PrPreview> {
       /^ref: refs\/heads\/(\S+)\s+HEAD/m.exec(
         (await git(cwd, deps, 'ls-remote', '--symref', 'origin', 'HEAD')).out,
       )?.[1] ?? '';
-  const range = `refs/remotes/origin/${base}`;
-  const log = await git(cwd, deps, 'log', '--format=%s (%an)', `${range}..HEAD`);
-  if (!base || !log.ok) throw new PrError('not_github', 'the default branch of "origin" is not known (run git fetch)');
+  const baseRev = await git(cwd, deps, 'rev-parse', '--verify', `refs/remotes/origin/${base}^{commit}`);
+  const branchRev = await git(cwd, deps, 'rev-parse', '--verify', `refs/heads/${branch}^{commit}`);
+  if (!base || !baseRev.ok) throw new PrError('not_github', 'the default branch of "origin" is not known (run git fetch)');
+  if (!branchRev.ok) throw new PrError('not_worktree', 'could not read the worktree branch');
+  const head = branchRev.out;
+  const baseHead = baseRev.out;
+  const log = await git(cwd, deps, 'log', '--format=%s (%an)', `${baseHead}..${head}`);
+  const diff = await git(cwd, deps, 'diff', '--stat=100', `${baseHead}...${head}`);
+  if (!log.ok || !diff.ok) throw new PrError('not_worktree', 'could not preview the commits and changed files');
   if (!log.out) throw new PrError('nothing_to_push', 'no commits to open a pull request for');
   return {
-    repo,
-    branch,
-    base,
+    review: { repo, branch, base, head, baseHead },
     commits: log.out.split('\n'),
-    files: (await git(cwd, deps, 'diff', '--stat=100', `${range}...HEAD`)).out,
+    files: diff.out,
     uncommitted: (await git(cwd, deps, 'status', '--porcelain')).out.split('\n').filter(Boolean).length,
   };
 }
 
-export async function openPr(cwd: string, title: string, deps: PrDeps): Promise<{ url: string }> {
-  // Everything is checked again: the preview the user saw may be old.
-  const { repo, branch, base } = await prPreview(cwd, deps);
+export async function openPr(cwd: string, title: string, confirmed: PrReview, deps: PrDeps): Promise<{ url: string }> {
+  const { review } = await prPreview(cwd, deps);
+  const { repo, branch, base, head, baseHead } = review;
+  if (repo !== confirmed.repo || branch !== confirmed.branch || base !== confirmed.base ||
+      head !== confirmed.head || baseHead !== confirmed.baseHead)
+    throw new PrError('pr_preview_changed', 'The pull request preview changed. Review it and confirm again.');
   const gh = deps.gh ?? 'gh';
   // Before pushing, so a missing login does not leave a pushed branch without a pull request.
   const auth = await run(gh, cwd, ['auth', 'status'], deps);
   if (auth.missing) throw new PrError('gh_missing', 'gh is not installed');
   if (!auth.ok) throw new PrError('gh_auth', 'gh is not signed in');
   const ref = `refs/heads/${branch}`;
-  const push = await git(cwd, deps, 'push', '--no-follow-tags', '--recurse-submodules=no', 'origin', `${ref}:${ref}`);
+  const push = await git(cwd, deps, 'push', '--no-follow-tags', '--recurse-submodules=no', 'origin', `${head}:${ref}`);
   if (!push.ok) throw new PrError('push_failed', 'git push failed', lastLine(push.err));
   const body = 'Opened from TeamHouse.';
   const pr = await run(

@@ -24,10 +24,11 @@ export function createPrView(ctx: PanelContext) {
     redraw();
   };
 
-  function open(sessionId: string): void {
+  function open(sessionId: string, notice = ''): void {
     session = sessionId;
     preview = null;
-    error = url = '';
+    error = notice;
+    url = '';
     busy = false;
     redraw();
     void bridge.invoke('change.prPreview', { sessionId }).then((r) => {
@@ -41,15 +42,20 @@ export function createPrView(ctx: PanelContext) {
   }
 
   function send(): void {
-    const sessionId = session!;
+    const sessionId = session;
+    if (!sessionId || !preview || busy) return;
+    const { review } = preview;
     busy = true;
     error = '';
     redraw();
-    void bridge.invoke('change.openPr', { sessionId, title: title.trim() }).then((r) => {
+    void bridge.invoke('change.openPr', { sessionId, title: title.trim(), review }).then((r) => {
       if (session !== sessionId) return;
       busy = false;
       if (r.ok) url = r.data.url;
-      else error = errorText(r.error);
+      else if (r.error.reason === 'pr_preview_changed') {
+        open(sessionId, errorText(r.error));
+        return;
+      } else error = errorText(r.error);
       redraw();
     });
   }
@@ -66,7 +72,7 @@ export function createPrView(ctx: PanelContext) {
       wrap.append(el('p', 'notice', t('pr.done')), link);
     } else if (preview) {
       wrap.append(
-        el('p', undefined, t('pr.where', { repo: preview.repo, branch: preview.branch, base: preview.base })),
+        el('p', undefined, t('pr.where', preview.review)),
       );
       const list = el('ul', 'plain-list');
       for (const c of preview.commits.slice(0, 20)) list.append(el('li', undefined, c));

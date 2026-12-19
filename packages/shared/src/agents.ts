@@ -314,6 +314,7 @@ export const agentErrorReason = z.enum([
   'gh_auth',
   'push_failed',
   'pr_failed',
+  'pr_preview_changed',
   'already_running',
   'no_transcript',
   'agent_gone',
@@ -336,6 +337,15 @@ export type AgentErrorReason = z.infer<typeof agentErrorReason>;
 
 // ---- renderer -> main commands ----
 const none = z.strictObject({});
+const prRevision = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/);
+const prReview = z.strictObject({
+  repo: z.string(),
+  branch: z.string(),
+  base: z.string(),
+  head: prRevision,
+  baseHead: prRevision,
+});
+
 export const agentCommands = {
   'agent.spawn': {
     input: z.strictObject({
@@ -409,17 +419,15 @@ export const agentCommands = {
   'change.prPreview': {
     input: z.strictObject({ sessionId }),
     output: z.object({
-      repo: z.string(),
-      branch: z.string(),
-      base: z.string(),
-      commits: z.array(z.string()),
+      review: prReview,
+      commits: z.array(z.string()).min(1),
       files: z.string(),
       uncommitted: z.number().int().min(0),
     }),
   },
   /** Pushes that branch and opens a pull request with `gh`. Never merges or forces. */
   'change.openPr': {
-    input: z.strictObject({ sessionId, title: z.string().trim().min(1).max(200) }),
+    input: z.strictObject({ sessionId, title: z.string().trim().min(1).max(200), review: prReview }),
     output: z.object({ url: z.string() }),
   },
   /** Only valid when the request had `answerable: true`. */
