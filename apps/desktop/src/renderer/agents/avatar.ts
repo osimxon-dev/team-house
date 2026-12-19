@@ -7,6 +7,7 @@ export interface Who {
   id: string;
   name: string;
   spriteKey?: string;
+  provider?: 'claude' | 'codex' | 'gemini' | 'agy';
 }
 
 const SIZE = 21; // two art pixels of the character for one canvas pixel: its head and the top of the shoulders

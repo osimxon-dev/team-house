@@ -1,20 +1,21 @@
-import { SPRITE_KEYS } from '@teamhouse/world';
 import { describe, expect, it } from 'vitest';
-import { freeSprite } from '../src/renderer/dialogs/sprites';
+import { characterQueue, freeCharacter } from '../src/renderer/dialogs/sprites';
 
 describe('add dialog: the character it starts on', () => {
-  it('starts on the first worker look when nobody is running', () => {
-    expect(freeSprite([])).toBe('worker-1');
+  it("starts on the tool's own character when nobody wears it", () => {
+    expect(freeCharacter([], 'noa')).toBe('noa');
+    expect(freeCharacter([])).toBe('mia');
   });
 
-  it('skips looks other workers already wear, lead last', () => {
-    expect(freeSprite(['worker-1', 'worker-2'])).toBe('worker-3');
-    expect(freeSprite(['worker-1', 'guest'])).toBe('worker-2');
-    expect(freeSprite(SPRITE_KEYS.slice(1))).toBe('lead');
+  it('skips characters other workers wear, in the order of the five', () => {
+    expect(freeCharacter(['mia'], 'mia')).toBe('kai');
+    expect(freeCharacter(['mia', 'kai', 'noa'], 'mia')).toBe('luna');
+    expect(freeCharacter(['noa'], 'noa')).toBe('mia');
   });
 
-  it('repeats in order once every look is taken', () => {
-    expect(freeSprite([...SPRITE_KEYS])).toBe('worker-1');
-    expect(freeSprite([...SPRITE_KEYS, 'worker-1'])).toBe('worker-2');
+  it('repeats in order once all five are taken, and a team takes them one after another', () => {
+    expect(freeCharacter(['mia', 'kai', 'luna', 'amir', 'noa'])).toBe('mia');
+    const next = characterQueue(['mia']);
+    expect([next(), next(), next()]).toEqual(['kai', 'luna', 'amir']);
   });
 });

@@ -1,6 +1,6 @@
 // The office's people: the five characters of the download page, as strips of 56x72 frames drawn by
 // docs/design/site-characters.py. One art pixel is half a logical pixel, so the office canvas is drawn at twice the grid.
-import { hash, type Ctx } from './people.js';
+import type { Ctx } from './people.js';
 
 export const TEAM = ['mia', 'kai', 'luna', 'amir', 'noa'] as const;
 export type TeamName = (typeof TEAM)[number];
@@ -18,10 +18,23 @@ export const TEAM_TONE: Record<TeamName, { skin: string; sleeve: string; pants: 
   noa: { skin: '#f0c19a', sleeve: '#f1ede6', pants: '#39435c' },
 };
 
-/** A worker called by a character's name is that character; anyone else keeps one picked from their id. */
-export function teamOf(agent: { id: string; name: string }): TeamName {
+/** The character each AI tool starts with, as on the download page. */
+export const TOOL_CHARACTER = { claude: 'mia', codex: 'noa', gemini: 'luna', agy: 'amir' } as const satisfies Record<
+  string,
+  TeamName
+>;
+
+/**
+ * The character of a worker: the one picked in the add dialog (`spriteKey`), else the one named like the worker,
+ * else the one of its AI tool (Claude when the tool is not recorded).
+ */
+export function teamOf(agent: { name: string; spriteKey?: string; provider?: keyof typeof TOOL_CHARACTER }): TeamName {
   const name = agent.name.trim().toLowerCase();
-  return TEAM.find((t) => t === name) ?? TEAM[hash(agent.id) % TEAM.length]!;
+  return (
+    TEAM.find((t) => t === agent.spriteKey) ??
+    TEAM.find((t) => t === name) ??
+    TOOL_CHARACTER[agent.provider ?? 'claude']
+  );
 }
 
 /** The frame for a walker: from behind when going up; every other step a foot is lifted. */

@@ -18,12 +18,12 @@ export async function spawnTeam(
   bridge: Pick<Bridge, 'invoke'>,
   projectPath: string,
   template: TeamTemplate,
-  nextSprite: () => string,
+  nextCharacter: () => string,
   onAdded: (a: AgentSession) => void,
 ): Promise<{ added: number; error?: string }> {
   let added = 0;
   for (const role of TEAM_TEMPLATES[template]) {
-    const r = await bridge.invoke('agent.spawn', { projectPath, role, spriteKey: nextSprite() });
+    const r = await bridge.invoke('agent.spawn', { projectPath, role, spriteKey: nextCharacter() });
     if (!r.ok) return { added, error: errorText(r.error) };
     onAdded(r.data);
     added += 1;
@@ -35,7 +35,10 @@ export async function spawnTeam(
  * The "Team" choices, put above the one-worker fields: one button per option, so a long team wraps instead of being
  * cut off. A team needs only the folder, so those fields are hidden while one is chosen.
  */
-export function createTeamPicker(single: HTMLElement[]): {
+export function createTeamPicker(
+  single: HTMLElement[],
+  onChange: () => void = () => {},
+): {
   value(): TeamTemplate | undefined;
   relabel(): void;
   reset(): void;
@@ -62,6 +65,7 @@ export function createTeamPicker(single: HTMLElement[]): {
     chosen = key;
     for (const x of buttons) x.b.setAttribute('aria-pressed', String(x.key === key));
     for (const el of single) el.hidden = key !== undefined;
+    onChange();
   }
   return {
     value: () => chosen,
