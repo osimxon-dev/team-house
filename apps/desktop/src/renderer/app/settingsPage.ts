@@ -15,7 +15,7 @@ function make<K extends 'h3' | 'select' | 'label' | 'span' | 'input' | 'textarea
 const heading = (id: string): HTMLElement => make('h3', { id, className: 'settings-section' });
 
 export function setupSettingsPage(bridge: Bridge): void {
-  $('#menu-lang-label').before(heading('settings-general'));
+  $('#menu-notifications').parentElement!.before(heading('settings-general'));
   const trees = $('#menu-worktrees').parentElement!;
   // Workers: how they ask for permission, then the worktree switch.
   const mode = make('select', { id: 'settings-permission' });

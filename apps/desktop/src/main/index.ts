@@ -146,11 +146,12 @@ void app.whenReady().then(async () => {
       `data of an older version (AgentLounge or Olam) carried over: profile folder ${migrated.copiedFrom ? 'copied' : 'not needed'}, renamed ${JSON.stringify(migrated.renamed)}${'error' in migrated ? `, error: ${migrated.error}` : ''}`,
     );
   store = new SqliteStore(join(app.getPath('userData'), 'teamhouse.db'));
+  store.clearChat(); // the chat of an earlier run is not kept
   const notifier = createNotifier({
     isSupported: () => Notification.isSupported(),
     isFocused: () => BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isFocused()),
     isEnabled: () => store?.getSettings().notifications ?? true,
-    getLocale: () => store?.getSettings().locale ?? 'uz',
+    getLocale: () => store?.getSettings().locale ?? 'en',
     createNotification: (opts) => new Notification(opts),
     focusWindow: focusMainWindow,
   });

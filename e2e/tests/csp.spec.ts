@@ -1,5 +1,4 @@
 import { dismissWelcome } from '../helpers/app';
-import { chooseLanguage } from '../helpers/i18n';
 import { expect, test } from '../helpers/test';
 
 declare global {
@@ -25,9 +24,8 @@ test('the built page keeps its Content-Security-Policy and nothing in normal use
   await expect(page.locator('#btn-add')).not.toHaveText('');
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', POLICY);
 
-  // Normal use: welcome, every language, the three menu panels, the add-worker form.
+  // Normal use: welcome, the three menu panels, the add-worker form.
   await dismissWelcome(page);
-  for (const l of ['en', 'ru', 'uz'] as const) await chooseLanguage(page, l);
   for (const item of ['#menu-about', '#menu-doctor', '#menu-changes']) {
     await page.locator('#btn-menu').click();
     await page.locator(item).click();

@@ -13,7 +13,7 @@ test('an empty folder field shows "enter a folder" and adds nothing', async ({ l
   await page.locator('#add-folder').fill('   ');
   await dlg.locator('button[type=submit]').click();
   await expect(dlg.locator('[data-error]')).toBeVisible();
-  await expect(dlg.locator('[data-error]')).toHaveText(tr('uz', 'add.errorFolder'));
+  await expect(dlg.locator('[data-error]')).toHaveText(tr('en', 'add.errorFolder'));
   await expect(page.locator('#add-folder')).toBeFocused();
   await expect(dlg).toHaveAttribute('open', '');
 });
@@ -36,12 +36,12 @@ test('a folder that does not exist, or a file, shows the "folder not found" erro
     await dlg.locator('button[type=submit]').click();
     // main answers folder_not_found with the full path; the form shows it in the user's language.
     await expect(error).toHaveText(
-      tr('uz', 'add.errorSpawn', { msg: tr('uz', 'err.folder_not_found', { detail: path }) }),
+      tr('en', 'add.errorSpawn', { msg: tr('en', 'err.folder_not_found', { detail: path }) }),
     );
     await expect(error).toBeVisible();
     await expect(dlg).toHaveAttribute('open', '');
     // The submit button is usable again for a corrected path.
-    await expect(dlg.locator('button[type=submit]')).toHaveText(tr('uz', 'add.submit'));
+    await expect(dlg.locator('button[type=submit]')).toHaveText(tr('en', 'add.submit'));
   }
   // Nothing was added and no claude session was started (the fake only saw the first-open check).
   await expect(page).toHaveTitle('TeamHouse · 0');

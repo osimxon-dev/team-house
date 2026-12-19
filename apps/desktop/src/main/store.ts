@@ -120,7 +120,7 @@ export interface Settings {
 }
 
 const DEFAULT_SETTINGS: Settings = {
-  locale: 'uz',
+  locale: 'en',
   skipPermissions: false,
   permissionMode: 'default',
   notifications: true,
@@ -311,6 +311,11 @@ export class SqliteStore {
   }
 
   // ---- team chat ----
+  /** Forgets every saved message (and what each worker had read), so the chat starts empty. */
+  clearChat(): void {
+    this.db.exec('DELETE FROM messages; DELETE FROM read_cursors;');
+  }
+
   /** Saves a message and returns its order number `n` (grows with every message, never reused). */
   addMessage(m: {
     id: string;
@@ -573,7 +578,7 @@ export class SqliteStore {
     for (const r of this.db.prepare('SELECT key, value FROM settings').all() as Row[]) {
       const key = str(r['key']);
       const value = str(r['value']);
-      if (key === 'locale' && (value === 'uz' || value === 'en' || value === 'ru')) out.locale = value;
+      // The app is English only: a language saved by an older version is ignored.
       if (key === 'skipPermissions') out.skipPermissions = value === 'true';
       // Anything else in the database (a hand edit, an older or newer app) falls back to `default`, never to a looser mode.
       if (key === 'permissionMode') {

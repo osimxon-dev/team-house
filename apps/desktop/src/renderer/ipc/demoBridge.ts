@@ -157,7 +157,7 @@ export function createDemoBridge(): Bridge {
       case 'projects.add': case 'logs.open': case 'app.reportBug': return out({});
       // ?pick=cancel plays a cancelled folder dialog (the field must not change).
       case 'projects.pick': return out(params.get('pick') === 'cancel' ? null : '/home/demo/teamhouse-project');
-      case 'settings.get': return out({ locale: 'uz' as const, skipPermissions: false, permissionMode: 'default' as const, notifications: true, sounds: false });
+      case 'settings.get': return out({ locale: 'en' as const, skipPermissions: false, permissionMode: 'default' as const, notifications: true, sounds: false });
       case 'settings.set': return out({});
       default:
         return (demoVoice(command, params) as AgentResult<AgentCommandOutput<C>> | undefined) ?? { ok: false, error: { code: 'internal', message: `${command} is not available in demo mode` } };

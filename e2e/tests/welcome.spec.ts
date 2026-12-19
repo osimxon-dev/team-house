@@ -10,11 +10,11 @@ test('first open shows the welcome steps from the Claude check, "Later" closes i
   const first = await launch();
   const dlg = first.page.locator('#welcome');
   await expect(dlg).toHaveAttribute('open', '');
-  await expect(dlg.locator('[data-welcome-title]')).toHaveText(tr('uz', 'welcome.title'));
+  await expect(dlg.locator('[data-welcome-title]')).toHaveText(tr('en', 'welcome.title'));
   // The fake claude says "installed" and "logged in": all three steps turn ok and "Add worker" is enabled.
   const steps = dlg.locator('[data-welcome-steps] > li');
   await expect(steps).toHaveCount(3);
-  await expect(steps.nth(0)).toContainText(tr('uz', 'welcome.install'));
+  await expect(steps.nth(0)).toContainText(tr('en', 'welcome.install'));
   for (let i = 0; i < 3; i++) await expect(steps.nth(i)).toHaveAttribute('data-state', 'ok');
   await expect(dlg.locator('[data-welcome-add]')).toBeEnabled();
   // The check asked the fake only for its version and login state, never for a session.
@@ -46,6 +46,6 @@ test('"Add worker" in the welcome dialog closes it and opens the add-worker form
   await expect(dlg).not.toHaveAttribute('open');
   const add = page.locator('#add-dialog');
   await expect(add).toHaveAttribute('open', '');
-  await expect(add.locator('[data-t=title]')).toHaveText(tr('uz', 'add.title'));
+  await expect(add.locator('[data-t=title]')).toHaveText(tr('en', 'add.title'));
   await expect(page.locator('#add-folder')).toBeFocused();
 });

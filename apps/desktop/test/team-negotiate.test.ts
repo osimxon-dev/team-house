@@ -33,7 +33,7 @@ describe('work split through the real tools', () => {
     const said = messages(t);
     for (const [i, a] of list.entries())
       expect(said.some((m) => m.from === a.id && m.text.includes(parts[i]!))).toBe(true);
-    const summary = said.find((m) => m.from === 'system' && m.text.startsWith('Ish bo'));
+    const summary = said.find((m) => m.from === 'system' && m.text.startsWith('Work split'));
     expect(summary?.text).toMatch(/Ann: login form[\s\S]*Bek: database schema[\s\S]*Cem: unit tests/);
     // after claiming, the worker is told to start
     expect((await clients[0]!.tool('team_read')).text).toMatch(/You took: login form/);
