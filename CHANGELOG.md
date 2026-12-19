@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Claude sessions started outside TeamHouse are no longer shown as guests in the office and the team list.
+
 ## [0.6.4] - 2026-12-18
 
 ### Changed
