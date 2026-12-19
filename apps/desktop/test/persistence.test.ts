@@ -312,7 +312,7 @@ describe('projects and settings', () => {
     const d = await dirs();
     const a = await appRun(d.db, d.data);
     expect((await a.call('settings.get')).data).toEqual({
-      locale: 'uz',
+      locale: 'en',
       skipPermissions: false,
       permissionMode: 'default',
       notifications: true,
@@ -321,7 +321,7 @@ describe('projects and settings', () => {
     expect((await a.call('settings.set', { locale: 'ru' })).ok).toBe(true);
     expect((await a.call('settings.set', {})).ok).toBe(true);
     expect((await a.call('settings.get')).data).toEqual({
-      locale: 'ru',
+      locale: 'en',
       skipPermissions: false,
       permissionMode: 'default',
       notifications: true,
@@ -332,7 +332,7 @@ describe('projects and settings', () => {
     expect(bad.error?.code).toBe('validation');
     expect((await a.call('settings.set', { locale: 'xx' })).error?.code).toBe('validation');
     expect((await a.call('settings.get')).data).toEqual({
-      locale: 'ru',
+      locale: 'en',
       skipPermissions: false,
       permissionMode: 'default',
       notifications: true,
@@ -342,7 +342,7 @@ describe('projects and settings', () => {
     const b = await appRun(d.db, d.data);
     cleanups.push(b.close);
     expect((await b.call('settings.get')).data).toEqual({
-      locale: 'ru',
+      locale: 'en',
       skipPermissions: false,
       permissionMode: 'default',
       notifications: true,

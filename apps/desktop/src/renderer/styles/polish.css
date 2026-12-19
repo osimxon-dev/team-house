@@ -41,8 +41,7 @@ button.danger:hover:not(:disabled) {
 }
 /* tabs and the menu are flat: no shadow, a bar under the chosen one */
 .view-tabs button,
-[data-summary],
-.lang-row button {
+[data-summary] {
   background: transparent;
 }
 .view-tabs button {

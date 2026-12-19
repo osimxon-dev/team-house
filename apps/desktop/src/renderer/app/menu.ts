@@ -1,12 +1,10 @@
-// The ⋯ menu in the header (the views) and the settings dialog it opens (language and switches).
-import type { Locale } from '../i18n';
+// The ⋯ menu in the header (the views) and the settings dialog it opens (the switches).
 import type { Panels } from '../panels/panels';
 import { $ } from '../utils/dom';
 
 /** Wires the menu and the settings dialog. */
 export function setupMenu(
   panels: Panels,
-  chooseLocale: (l: Locale) => void,
   toggleNotifications?: (enabled: boolean) => void,
   toggleSounds?: (enabled: boolean) => void,
   openWelcome?: () => void,
@@ -57,10 +55,6 @@ export function setupMenu(
     menuBtn.setAttribute('aria-expanded', String(open));
   };
   menuBtn.addEventListener('click', () => setMenu(menu.hidden));
-  for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-lang]')))
-    b.addEventListener('click', () => {
-      chooseLocale(b.dataset['lang'] as Locale);
-    });
   $<HTMLInputElement>('#menu-notifications').addEventListener('change', (e) => {
     toggleNotifications?.((e.currentTarget as HTMLInputElement).checked);
   });

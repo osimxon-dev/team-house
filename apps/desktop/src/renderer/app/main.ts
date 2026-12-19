@@ -20,7 +20,7 @@ import { STARTUP_PROMPT_TOOL } from '../ipc/startup';
 import { getBridge } from '../ipc/bridge';
 import { migrateStorageKeys } from '../legacy/legacy';
 import { AgentStore } from '../state/store';
-import { detectLocale, setLocale, statusLabel, t, type Locale } from '../i18n';
+import { setLocale, statusLabel, t } from '../i18n';
 import { mountOffice } from '../office/office';
 import { fillEmpty } from '../utils/emptyState';
 import { mountAgentList } from '../agents/agentList';
@@ -110,14 +110,6 @@ function paint(): void {
 
 function labels(): void { applyLabels(bridge.demo, { chat, addDialog, panels, welcome, term }, paint); soundControl.relabel(); }
 
-async function chooseLocale(l: Locale, persist: boolean): Promise<void> {
-  setLocale(l);
-  if (persist) {
-    try { localStorage.setItem('teamhouse.locale', l); } catch { /* storage unavailable */ }
-    void bridge.invoke('settings.set', { locale: l }); // best effort
-  }
-  labels();
-}
 // Header
 $('#btn-add').addEventListener('click', () => addDialog.open());
 $('#btn-stop').addEventListener('click', () => {
@@ -139,7 +131,6 @@ const soundControl = createSoundControl({
 $('#chat-sound').addEventListener('click', () => soundControl.setSounds(!sound.isEnabled(), true));
 setupMenu(
   panels,
-  (l) => { void chooseLocale(l, true); },
   (enabled) => { void bridge.invoke('settings.set', { notifications: enabled }); },
   (enabled) => soundControl.setSounds(enabled, true),
   () => welcome.open(),
@@ -170,16 +161,12 @@ function onEvent(e: AgentEvent): void {
 }
 
 void (async () => {
-  let stored: string | null = null;
-  try { stored = localStorage.getItem('teamhouse.locale'); } catch { /* storage unavailable */ }
-  let locale = detectLocale(stored, navigator.language);
   const s = await bridge.invoke('settings.get', {});
   if (s.ok) {
-    if (!stored) locale = s.data.locale;
     $<HTMLInputElement>('#menu-notifications').checked = s.data.notifications ?? true;
     soundControl.setSounds(s.data.sounds ?? false, false);
   }
-  setLocale(locale);
+  setLocale('en'); // the app is English only
   tabs.syncTabs();
   labels();
   bridge.onEvent(onEvent);

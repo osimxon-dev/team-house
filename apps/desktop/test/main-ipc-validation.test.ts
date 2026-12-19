@@ -119,15 +119,15 @@ describe('ipc: validation', () => {
     setup({ store });
     const r = await call('settings.set', { skipPermissions: true, locale: 'en' });
     expect(r).toMatchObject({ ok: false, error: { code: 'validation', reason: 'unsafe_permissions' } });
-    expect(store.getSettings()).toMatchObject({ locale: 'uz', skipPermissions: false });
+    expect(store.getSettings()).toMatchObject({ locale: 'en', skipPermissions: false });
     store.close();
   });
 
-  it('settings.set stores locale, permissionMode and notifications', async () => {
+  it('settings.set stores permissionMode and notifications; a language is accepted but the app stays English', async () => {
     const store = new SqliteStore(':memory:');
     setup({ store });
     expect((await call('settings.set', { locale: 'ru', permissionMode: 'plan', notifications: false })).ok).toBe(true);
-    expect(store.getSettings()).toMatchObject({ locale: 'ru', permissionMode: 'plan', notifications: false });
+    expect(store.getSettings()).toMatchObject({ locale: 'en', permissionMode: 'plan', notifications: false });
     store.close();
   });
 

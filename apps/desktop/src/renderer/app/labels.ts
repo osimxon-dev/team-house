@@ -46,7 +46,6 @@ export function applyLabels(
   $('#settings-report-send').textContent = t('settings.reportSend');
   $('#settings-close').setAttribute('aria-label', t('panel.close'));
   $('#btn-menu').setAttribute('aria-label', t('bar.menu'));
-  $('#menu-lang-label').textContent = t('bar.language');
   $('#menu-notifications-label').textContent = t('menu.notifications');
   $('#menu-sounds-label').textContent = t('menu.sounds');
   $('#menu-limit-guard-label').textContent = t('menu.limitGuard');
@@ -65,8 +64,6 @@ export function applyLabels(
   chat.relabel();
   $('#stale-note').textContent = t('conn.stale');
   $('#office').setAttribute('aria-label', t('office.label'));
-  for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-lang]')))
-    b.setAttribute('aria-pressed', String(b.dataset['lang'] === getLocale()));
   addDialog.relabel();
   panels.relabel();
   welcome.relabel();

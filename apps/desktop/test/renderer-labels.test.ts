@@ -59,7 +59,6 @@ describe('app/labels', () => {
       '#settings-report-note',
       '#settings-report-send',
       '#btn-menu',
-      '#menu-lang-label',
       '#menu-notifications-label',
       '#menu-sounds-label',
       '#menu-limit-guard-label',
@@ -77,13 +76,12 @@ describe('app/labels', () => {
       '#office',
     ];
     const elements = new Map(ids.map((id) => [id, makeFakeEl()]));
-    const langButtons = [makeFakeEl({ lang: 'uz' }), makeFakeEl({ lang: 'en' }), makeFakeEl({ lang: 'ru' })];
     const docEl = { lang: '' };
 
     vi.stubGlobal('document', {
       documentElement: docEl,
       querySelector: (sel: string) => elements.get(sel) ?? null,
-      querySelectorAll: (sel: string) => (sel === '[data-lang]' ? langButtons : []),
+      querySelectorAll: () => [],
     });
 
     const parts = {
@@ -102,10 +100,6 @@ describe('app/labels', () => {
     expect(elements.get('#btn-add')!.textContent).toBe(DICTS.en['bar.add']);
     expect(elements.get('#btn-menu')!.attrs['aria-label']).toBe(DICTS.en['bar.menu']);
     expect(elements.get('#office')!.attrs['aria-label']).toBe(DICTS.en['office.label']);
-
-    expect(langButtons[0]!.attrs['aria-pressed']).toBe('false');
-    expect(langButtons[1]!.attrs['aria-pressed']).toBe('true');
-    expect(langButtons[2]!.attrs['aria-pressed']).toBe('false');
 
     for (const part of Object.values(parts)) expect(part.relabel).toHaveBeenCalledTimes(1);
     expect(paint).toHaveBeenCalledTimes(1);

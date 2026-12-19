@@ -80,7 +80,7 @@ describe('store: migrating an old database', () => {
     const [m] = s.recentMessages(10);
     expect(m).toEqual({ n: 1, id: 'm1', from: 'user', to: 'all', text: 'hello', at: '2025-01-01T00:00:01Z', depth: 0 });
     expect(s.getTask('t1')).toMatchObject({ dependsOn: ['x'], attempts: 0, status: 'running', assignee: 's1' });
-    expect(s.getSettings().locale).toBe('ru');
+    expect(s.getSettings().locale).toBe('en');
     // the tables the old file lacked were created
     expect(s.listProjects()).toEqual([]);
     expect(s.openPlan()).toBeUndefined();
@@ -131,7 +131,7 @@ describe('store: values edited by hand or written by another version', () => {
     put.run('notifications', '0');
     put.run('somethingNew', 'x');
     expect(s.getSettings()).toEqual({
-      locale: 'uz',
+      locale: 'en',
       permissionMode: 'default',
       skipPermissions: false,
       sounds: false,
@@ -326,5 +326,16 @@ describe('store: behaviour the team and the change panel rely on', () => {
     expect(back.active).toBe(true);
     expect(back).not.toHaveProperty('endReason');
     expect(back).not.toHaveProperty('endedAt');
+  });
+});
+
+describe('store: clearChat', () => {
+  it('forgets every message and what was read; numbers are not reused', () => {
+    const s = new SqliteStore(':memory:');
+    s.addMessage({ id: 'a', from: 'user', to: 'all', text: 'x', at: 't' });
+    s.clearChat();
+    expect(s.recentMessages(10)).toEqual([]);
+    expect(s.addMessage({ id: 'b', from: 'user', to: 'all', text: 'y', at: 't' })).toBe(2);
+    s.close();
   });
 });

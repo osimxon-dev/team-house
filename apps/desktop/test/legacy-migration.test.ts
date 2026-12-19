@@ -78,7 +78,7 @@ describe('R: old profile folder (userData)', () => {
     const s = new SqliteStore(join(next, 'teamhouse.db'));
     expect(s.getSession(worker.id)?.name).toBe('Mira');
     expect(s.activeSessions().map((x) => x.id)).toEqual([worker.id]);
-    expect(s.getSettings().locale).toBe('ru');
+    expect(s.getSettings().locale).toBe('en'); // the saved language is ignored: English only
     s.close();
     expect(await readFile(join(next, 'sessions', 'x.json'), 'utf8')).toBe('{"keep":1}');
     expect(existsSync(join(next, 'SingletonLock'))).toBe(false);
@@ -268,7 +268,7 @@ describe('TeamHouse: the AgentLounge profile folder is copied (temporary HOME, t
     expect(await readFile(join(next, 'teamhouse.db-shm'), 'utf8')).toBe('shm-bytes');
     const s = new SqliteStore(join(next, 'teamhouse.db'));
     expect(s.getSession(worker.id)?.name).toBe('Mira');
-    expect(s.getSettings().locale).toBe('uz');
+    expect(s.getSettings().locale).toBe('en');
     s.close();
     expect(await readFile(join(next, 'logs', 'teamhouse.log'), 'utf8')).toBe('{"msg":"agentlounge line"}\n');
     expect(await readFile(join(next, 'sessions', 'x.json'), 'utf8')).toBe('{"keep":2}');

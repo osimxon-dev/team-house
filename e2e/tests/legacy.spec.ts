@@ -51,6 +51,7 @@ test('a teamhouse.* value that already exists is not overwritten by the old olam
   const second = await launch();
   expect(await storageGet(second.page, 'teamhouse.locale')).toBe('ru');
   expect(await storageGet(second.page, 'teamhouse.welcomed')).toBe('1');
-  await expect(second.page.locator('html')).toHaveAttribute('lang', 'ru');
-  await expect(second.page.locator('#btn-add')).toHaveText(tr('ru', 'bar.add'));
+  // The saved language is kept as it was, but the app is English only.
+  await expect(second.page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(second.page.locator('#btn-add')).toHaveText(tr('en', 'bar.add'));
 });

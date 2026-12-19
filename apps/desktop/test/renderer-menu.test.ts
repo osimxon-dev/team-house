@@ -49,7 +49,7 @@ afterEach(() => {
 });
 
 describe('app/menu', () => {
-  it('opens panels, toggles menu, switches locale, forwards checkboxes, and closes on Escape or outside click', () => {
+  it('opens panels, toggles menu, forwards checkboxes, and closes on Escape or outside click', () => {
     const nodes = new Map<string, FakeNode>([
       ['#menu-changes', makeNode()],
       ['#menu-timeline', makeNode()],
@@ -67,12 +67,11 @@ describe('app/menu', () => {
       ['#menu-sounds', makeNode()],
     ]);
     nodes.get('#menu')!.hidden = true;
-    const langButtons = [makeNode({ lang: 'uz' }), makeNode({ lang: 'en' })];
     const docListeners = new Map<string, Array<(e: unknown) => void>>();
 
     vi.stubGlobal('document', {
       querySelector: (sel: string) => nodes.get(sel) ?? null,
-      querySelectorAll: (sel: string) => (sel === '[data-lang]' ? langButtons : []),
+      querySelectorAll: () => [],
       addEventListener(ev: string, fn: (e: unknown) => void) {
         const list = docListeners.get(ev) ?? [];
         list.push(fn);
@@ -81,12 +80,11 @@ describe('app/menu', () => {
     });
 
     const panels = { open: vi.fn() } as unknown as Panels;
-    const chooseLocale = vi.fn();
     const toggleNotifications = vi.fn();
     const toggleSounds = vi.fn();
 
     const openWelcome = vi.fn();
-    setupMenu(panels, chooseLocale, toggleNotifications, toggleSounds, openWelcome);
+    setupMenu(panels, toggleNotifications, toggleSounds, openWelcome);
 
     const menu = nodes.get('#menu')!;
     const menuBtn = nodes.get('#btn-menu')!;
@@ -120,14 +118,12 @@ describe('app/menu', () => {
     nodes.get('#menu-about')!.trigger('click');
     expect(panels.open).toHaveBeenCalledWith('about');
 
-    // Settings opens its dialog; a language button calls chooseLocale; closing gives focus back to the menu button.
+    // Settings opens its dialog; closing gives focus back to the menu button.
     const dialog = nodes.get('#settings-dialog') as FakeNode & { showModal(): void; close(): void };
     menuBtn.trigger('click');
     nodes.get('#menu-settings')!.trigger('click');
     expect(dialog.showModal).toHaveBeenCalled();
     expect(menu.hidden).toBe(true);
-    langButtons[1]!.trigger('click');
-    expect(chooseLocale).toHaveBeenCalledWith('en');
     nodes.get('#settings-close')!.trigger('click');
     expect(dialog.close).toHaveBeenCalled();
     dialog.trigger('close');

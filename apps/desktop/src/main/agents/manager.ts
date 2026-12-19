@@ -298,7 +298,7 @@ export class AgentManager {
             this.list()
               .filter((a) => this.live.has(a.id))
               .map((a) => ({ id: a.id, isCoordinator: a.isCoordinator })),
-          locale: () => this.opts.store?.getSettings().locale ?? 'uz',
+          locale: () => this.opts.store?.getSettings().locale ?? 'en',
           nudge: (ids) => this.notifyTeam(ids),
           caughtUp: (id) => {
             const e = this.live.get(id);
