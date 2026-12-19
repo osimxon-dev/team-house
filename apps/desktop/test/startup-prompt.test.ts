@@ -4,7 +4,7 @@
 import { STARTUP_PROMPT_TOOL as SHARED_TOOL, type AgentEvent } from '@teamhouse/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { STARTUP_PROMPT_TOOL as RENDERER_TOOL } from '../src/renderer/ipc/startup';
-import { getLocale, setLocale, t } from '../src/renderer/i18n';
+import { t } from '../src/renderer/i18n';
 import { runCleanups, setup, wait } from './harness.js';
 
 afterEach(runCleanups);
@@ -73,17 +73,9 @@ describe('startup prompt (no SessionStart yet)', () => {
     expect(updates(tt.events, id)).toEqual([]);
   });
 
-  it('renderer mirror equals the shared constant; the hint and the list text exist in uz/en/ru', () => {
+  it('renderer mirror equals the shared constant; the hint and the list text exist', () => {
     expect(RENDERER_TOOL).toBe(SHARED_TOOL);
-    const before = getLocale();
-    try {
-      for (const l of ['uz', 'en', 'ru'] as const) {
-        setLocale(l);
-        for (const k of ['term.startupHint', 'activity.startup']) expect(t(k)).not.toBe(k);
-        expect(t('term.startupHint')).toContain('Enter');
-      }
-    } finally {
-      setLocale(before);
-    }
+    for (const k of ['term.startupHint', 'activity.startup']) expect(t(k)).not.toBe(k);
+    expect(t('term.startupHint')).toContain('Enter');
   });
 });

@@ -2,7 +2,7 @@
 import { summarize } from '@teamhouse/world';
 import type { AgentSession, GuestSession } from '@teamhouse/shared';
 import { STARTUP_PROMPT_TOOL } from '../ipc/startup';
-import { getLocale, statusLabel, summaryText, t } from '../i18n';
+import { statusLabel, summaryText, t } from '../i18n';
 import { guestRow } from './guests';
 import { fillEmpty } from '../utils/emptyState';
 import { avatar } from './avatar';
@@ -41,12 +41,8 @@ export function mountAgentList(
     render(agents, selectedId, guests = []) {
       count = agents.length;
       const s = summarize(agents);
-      toggle.querySelector<HTMLElement>('[data-summary-text]')!.textContent = summaryText(
-        getLocale(),
-        s.total,
-        s.working,
-      );
-      toggle.setAttribute('aria-label', `${summaryText(getLocale(), s.total, s.working)}. ${t('summary.toggle')}`);
+      toggle.querySelector<HTMLElement>('[data-summary-text]')!.textContent = summaryText(s.total, s.working);
+      toggle.setAttribute('aria-label', `${summaryText(s.total, s.working)}. ${t('summary.toggle')}`);
       waiting.hidden = s.waiting === 0;
       waiting.textContent = s.waiting ? t('summary.waiting', { n: s.waiting }) : '';
       fillEmpty(empty, 'office', t('list.empty'));

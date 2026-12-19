@@ -1,7 +1,9 @@
 // Every text the push-to-talk button can show exists in uz, en and ru, and every reason main can send has a sentence.
 import { agentErrorReason } from '@teamhouse/shared';
 import { describe, expect, it } from 'vitest';
-import { DICTS, LOCALES } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
+
+const LOCALES = ['en'] as const;
 import { REASONS } from '../src/renderer/chat/voiceTypes';
 
 const STATES = ['unavailable', 'no-model', 'downloading', 'ready', 'starting', 'listening', 'transcribing', 'error'];

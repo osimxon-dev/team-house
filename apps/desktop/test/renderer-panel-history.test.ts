@@ -1,6 +1,6 @@
 import type { HistoryEntry } from '@teamhouse/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 import { createHistoryView } from '../src/renderer/panels/history';
 import type { PanelContext } from '../src/renderer/panels/context';
 
@@ -39,7 +39,6 @@ const all = (n: FakeEl): FakeEl[] => [n, ...n.children.flatMap(all)];
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
@@ -55,7 +54,6 @@ const entry = (id: string, name: string, endedAt?: string): HistoryEntry => ({
 });
 
 function setup(list: HistoryEntry[], resumeResult: unknown = { ok: true, data: {} }) {
-  setLocale('en');
   vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
   const title = new FakeEl('h2');
   const body = new FakeEl('div');

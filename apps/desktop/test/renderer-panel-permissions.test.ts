@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPermissionsView } from '../src/renderer/panels/permissions';
 import type { PanelContext } from '../src/renderer/panels/context';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 import type { Bridge } from '../src/renderer/ipc/bridge';
 import { AgentStore } from '../src/renderer/state/store';
 
@@ -52,13 +52,11 @@ function findAll(root: FakeEl, pred: (n: FakeEl) => boolean): FakeEl[] {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
 describe('panels/permissions', () => {
   it('renders empty state when there are no pending permissions', () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');
@@ -83,7 +81,6 @@ describe('panels/permissions', () => {
   });
 
   it('renders answerable and terminal-only requests, answers via bridge, and shows errors on failure', async () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');

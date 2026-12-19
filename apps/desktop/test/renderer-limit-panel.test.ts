@@ -1,6 +1,6 @@
 // The limit gauges (coffee mugs in the top bar): level per percent left, filled rows, what each mug shows, demo states.
-import { afterEach, describe, expect, it } from 'vitest';
-import { DICTS, getLocale, setLocale } from '../src/renderer/i18n';
+import { describe, expect, it } from 'vitest';
+import { DICTS } from '../src/renderer/i18n';
 import {
   LEVEL_MARK,
   LIMIT_CRITICAL_PCT,
@@ -12,8 +12,6 @@ import {
 } from '../src/renderer/agents/limits';
 import { demoLimits } from '../src/renderer/ipc/demoBridge';
 
-const before = getLocale();
-afterEach(() => setLocale(before));
 const now = new Date(2026, 11, 9, 10, 0, 0);
 
 describe('limitLevel: boundaries', () => {
@@ -67,7 +65,6 @@ describe('mugCells', () => {
 
 describe('limitMeters', () => {
   it('two windows: both mugs, rounded, with reset time and the "no guessing" note in the tooltip', () => {
-    setLocale('en');
     const m = limitMeters(
       { fiveHour: { leftPct: 76.6, resetsAt: new Date(2026, 11, 9, 12, 30).toISOString() }, weekly: { leftPct: 8 } },
       8,
@@ -83,7 +80,6 @@ describe('limitMeters', () => {
   });
 
   it('a window Claude did not report is an unknown mug with the unknown hint', () => {
-    setLocale('en');
     const m = limitMeters({ fiveHour: { leftPct: 20 } }, 20, now);
     expect(m.map((x) => [x.id, x.pct, x.level])).toEqual([
       ['fiveHour', 20, 'low'],
@@ -93,25 +89,16 @@ describe('limitMeters', () => {
   });
 
   it('only the older single number: one mug', () => {
-    setLocale('en');
     const m = limitMeters(undefined, 62, now);
     expect(m).toHaveLength(1);
     expect(m[0]).toMatchObject({ id: 'any', pct: 62, level: 'ok', name: 'Limit' });
   });
 
   it('nothing reported: both mugs unknown, hintUnknown kept', () => {
-    setLocale('en');
     const m = limitMeters(undefined, undefined, now);
     expect(m.map((x) => x.level)).toEqual(['unknown', 'unknown']);
     expect(m.every((x) => x.pct === undefined && x.cells === 0)).toBe(true);
     expect(m[0]!.tip).toContain(DICTS.en['limit.hintUnknown']);
-  });
-
-  it('uz and ru words', () => {
-    setLocale('uz');
-    expect(limitMeters({ weekly: { leftPct: 25 } }, 25, now)[1]).toMatchObject({ name: 'Hafta', levelText: 'kam' });
-    setLocale('ru');
-    expect(limitMeters(undefined, undefined, now)[0]).toMatchObject({ name: '5 ч', levelText: 'неизвестно' });
   });
 });
 

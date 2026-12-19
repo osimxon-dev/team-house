@@ -1,9 +1,10 @@
-// The translations live in src/renderer/i18n/locales/*.json. uz.json is the source of the key list (the TypeScript
-// type comes from it); en.json and ru.json must have exactly the same keys. This reads the files themselves.
+// The texts live in src/renderer/i18n/locales/en.json (the app is English only). This reads the file itself.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DICTS, LOCALES } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
+
+const LOCALES = ['en'] as const;
 
 const renderer = join(__dirname, '../src/renderer');
 const dir = join(renderer, 'i18n/locales');
@@ -15,14 +16,8 @@ const sources = (d: string): string[] =>
   );
 
 describe('i18n locale files', () => {
-  it('has one file per locale and nothing else', () => {
+  it('has the English file and nothing else', () => {
     expect(readdirSync(dir).sort()).toEqual(LOCALES.map((l) => `${l}.json`).sort());
-  });
-
-  it('en.json and ru.json have exactly the keys of uz.json, in the same order', () => {
-    const uz = Object.keys(read('uz'));
-    expect(uz.length).toBeGreaterThan(100);
-    for (const l of ['en', 'ru']) expect(Object.keys(read(l)), l).toEqual(uz);
   });
 
   it('every value is a non-empty string', () => {
@@ -37,8 +32,8 @@ describe('i18n locale files', () => {
     for (const l of LOCALES) expect(DICTS[l]).toEqual(read(l));
   });
 
-  it('every literal key the renderer passes to t() or data-t is in uz.json', () => {
-    const uz = read('uz');
+  it('every literal key the renderer passes to t() or data-t is in en.json', () => {
+    const uz = read('en');
     const missing: string[] = [];
     let seen = 0;
     for (const f of sources(renderer)) {

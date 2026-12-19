@@ -32,7 +32,7 @@ test('a terminal session is not shown in the app', async ({ profile, launch }) =
 
   // The team list is in the Chat tab. Only workers TeamHouse started are there.
   await page.locator('#view-chat').click();
-  await expect(page.locator('#team [data-summary-text]')).toHaveText(tr('en', 'summary.none'));
+  await expect(page.locator('#team [data-summary-text]')).toHaveText(tr('summary.none'));
   await expect(page.locator(`#team [data-guest="${ID}"]`)).toHaveCount(0);
   const events = (await page.evaluate(() => (window as unknown as { __events: AgentEvent[] }).__events)) ?? [];
   expect(events.filter((e) => e.type === 'guests.updated')).toEqual([]);

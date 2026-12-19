@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The unused Uzbek and Russian texts are removed from the app (screen, notifications and the messages workers get). Voice input keeps its languages.
+
 ## [0.6.5] - 2026-12-19
 
 ### Changed

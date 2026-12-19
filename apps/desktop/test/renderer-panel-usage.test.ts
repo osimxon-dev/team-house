@@ -1,6 +1,6 @@
 import type { AgentEvent, AgentSession } from '@teamhouse/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 import type { Bridge } from '../src/renderer/ipc/bridge';
 import type { PanelContext } from '../src/renderer/panels/context';
 import { createUsageView, formatTokens } from '../src/renderer/panels/usage';
@@ -34,7 +34,6 @@ function allText(node: FakeEl): string {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
@@ -47,7 +46,6 @@ describe('panels/usage', () => {
   });
 
   it('renders empty state when no usage was reported', () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
     const title = new FakeEl('h2');
     const body = new FakeEl('div');
@@ -68,7 +66,6 @@ describe('panels/usage', () => {
   });
 
   it('renders worker and task usage breakdown', () => {
-    setLocale('uz');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
     const title = new FakeEl('h2');
     const body = new FakeEl('div');
@@ -175,10 +172,7 @@ describe('panels/usage', () => {
       render: () => {},
     };
 
-    for (const locale of ['uz', 'en', 'ru'] as const) {
-      setLocale(locale);
-      createUsageView(ctx).render();
-      expect(allText(body)).toContain(DICTS[locale]['usage.unknown']);
-    }
+    createUsageView(ctx).render();
+    expect(allText(body)).toContain(DICTS.en['usage.unknown']);
   });
 });

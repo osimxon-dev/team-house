@@ -151,7 +151,6 @@ void app.whenReady().then(async () => {
     isSupported: () => Notification.isSupported(),
     isFocused: () => BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isFocused()),
     isEnabled: () => store?.getSettings().notifications ?? true,
-    getLocale: () => store?.getSettings().locale ?? 'en',
     createNotification: (opts) => new Notification(opts),
     focusWindow: focusMainWindow,
   });

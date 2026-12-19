@@ -36,7 +36,7 @@ test('olam.* settings in browser storage are copied to teamhouse.* and used on t
   expect(await storageGet(page, 'olam.lastFolder')).toBe(project);
   // And the app uses them: English, no first-open dialog, last folder filled in.
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#btn-add')).toHaveText(tr('en', 'bar.add'));
+  await expect(page.locator('#btn-add')).toHaveText(tr('bar.add'));
   await expect(page.locator('#welcome')).not.toHaveAttribute('open');
   await page.locator('#btn-add').click();
   await expect(page.locator('#add-folder')).toHaveValue(project);
@@ -53,5 +53,5 @@ test('a teamhouse.* value that already exists is not overwritten by the old olam
   expect(await storageGet(second.page, 'teamhouse.welcomed')).toBe('1');
   // The saved language is kept as it was, but the app is English only.
   await expect(second.page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(second.page.locator('#btn-add')).toHaveText(tr('en', 'bar.add'));
+  await expect(second.page.locator('#btn-add')).toHaveText(tr('bar.add'));
 });

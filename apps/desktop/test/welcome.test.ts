@@ -1,6 +1,6 @@
 // First-open screen (plan C3) and the About/privacy panel (C4): the pure step and show logic, and texts in uz/en/ru.
 import { describe, expect, it } from 'vitest';
-import { getLocale, setLocale, t } from '../src/renderer/i18n';
+import { t } from '../src/renderer/i18n';
 import { shouldShowWelcome, welcomeSteps } from '../src/renderer/dialogs/welcome';
 
 type Id = 'claude_installed' | 'claude_logged_in' | 'pnpm_installed' | 'hooks_work' | 'node_pty' | 'global_hooks';
@@ -87,18 +87,10 @@ describe('texts', () => {
     'about.data',
     'tab.terminal',
   ];
-  it('exist in uz, en and ru; the install help names the address, privacy names Anthropic', () => {
-    const before = getLocale();
-    try {
-      for (const l of ['uz', 'en', 'ru'] as const) {
-        setLocale(l);
-        for (const k of keys) expect(t(k), `${l} ${k}`).not.toBe(k);
-        expect(t('welcome.installHelp')).toContain('claude.com/claude-code');
-        expect(t('about.claude')).toContain('Anthropic');
-      }
-    } finally {
-      setLocale(before);
-    }
+  it('exist; the install help names the address, privacy names Anthropic', () => {
+    for (const k of keys) expect(t(k), k).not.toBe(k);
+    expect(t('welcome.installHelp')).toContain('claude.com/claude-code');
+    expect(t('about.claude')).toContain('Anthropic');
   });
   it('the collapse toggle strings are gone (the terminal is a full tab now)', () => {
     expect(t('term.collapse')).toBe('term.collapse');

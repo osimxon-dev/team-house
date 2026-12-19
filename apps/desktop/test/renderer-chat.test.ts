@@ -9,7 +9,7 @@ import {
   formatChatMessageText,
   type ChatMsg,
 } from '../src/renderer/chat/chatModel';
-import { getLocale, setLocale, t } from '../src/renderer/i18n';
+import { t } from '../src/renderer/i18n';
 import { getBridge } from '../src/renderer/ipc/bridge';
 
 const msg = (id: string, text = id): ChatMsg => ({ id, from: 'user', to: 'all', text, at: '2026-12-03T10:00:00.000Z' });
@@ -48,27 +48,17 @@ describe('chat messages', () => {
     expect(sendPayload(' plan it ', 'command')).toEqual({ text: 'plan it', mode: 'command', to: 'all' });
   });
 
-  it('formatChatMessageText translates keyed system messages in uz, en, and ru', () => {
-    const prev = getLocale();
-    try {
-      const m: ChatMsg = {
-        id: 'sys-1',
-        from: 'system',
-        to: 'all',
-        at: '2026-12-03T10:00:00.000Z',
-        text: 'Ada has not started yet: fallback',
-        key: 'chat.system.notStarted',
-        params: { name: 'Ada' },
-      };
-      setLocale('uz');
-      expect(formatChatMessageText(m, t)).toContain('Ada hali ishga tushmadi');
-      setLocale('en');
-      expect(formatChatMessageText(m, t)).toContain('Ada has not started yet');
-      setLocale('ru');
-      expect(formatChatMessageText(m, t)).toContain('Ada ещё не запустился');
-    } finally {
-      setLocale(prev);
-    }
+  it('formatChatMessageText translates keyed system messages', () => {
+    const m: ChatMsg = {
+      id: 'sys-1',
+      from: 'system',
+      to: 'all',
+      at: '2026-12-03T10:00:00.000Z',
+      text: 'Ada has not started yet: fallback',
+      key: 'chat.system.notStarted',
+      params: { name: 'Ada' },
+    };
+    expect(formatChatMessageText(m, t)).toContain('Ada has not started yet');
   });
 
   it('formatChatMessageText falls back to text when key is absent or unknown', () => {

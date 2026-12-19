@@ -1,7 +1,7 @@
 import type { AgentEvent } from '@teamhouse/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPanels } from '../src/renderer/panels/panels';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 import type { Bridge } from '../src/renderer/ipc/bridge';
 import { AgentStore } from '../src/renderer/state/store';
 
@@ -54,13 +54,11 @@ class FakeEl {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
 describe('panels/panels shell', () => {
   it('opens views, tracks current(), handles close/backdrop/relabel/refresh/handleEvent', async () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const title = new FakeEl('h2');
@@ -91,10 +89,9 @@ describe('panels/panels shell', () => {
     expect(closeBtn.attrs['aria-label']).toBe(DICTS.en['panel.close']);
     expect(title.textContent).toBe(DICTS.en['about.title']);
 
-    // Locale switch + relabel updates title.
-    setLocale('ru');
+    // relabel keeps the title.
     panels.relabel();
-    expect(title.textContent).toBe(DICTS.ru['about.title']);
+    expect(title.textContent).toBe(DICTS.en['about.title']);
 
     // Backdrop click closes dialog.
     dlg.trigger('click', { target: dlg });
@@ -121,6 +118,6 @@ describe('panels/panels shell', () => {
       type: 'chat.message',
       payload: { id: 'm1', from: 'user', to: 'all', text: 'hello', at: '2026-01-01T00:00:00.000Z' },
     } as AgentEvent);
-    expect(title.textContent).toBe(DICTS.ru['timeline.title']);
+    expect(title.textContent).toBe(DICTS.en['timeline.title']);
   });
 });

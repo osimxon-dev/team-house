@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KIND, REASON, renderDiff } from '../src/renderer/panels/changeParts';
-import { DICTS, setLocale } from '../src/renderer/i18n';
+import { DICTS } from '../src/renderer/i18n';
 
 class FakeEl {
   tagName: string;
@@ -23,7 +23,6 @@ class FakeEl {
 }
 
 afterEach(() => {
-  setLocale('uz');
   vi.unstubAllGlobals();
 });
 
@@ -34,7 +33,6 @@ describe('panels/changeParts', () => {
   });
 
   it('renders empty-diff message when diff has no lines', () => {
-    setLocale('en');
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 
     const out = renderDiff('') as unknown as FakeEl;
