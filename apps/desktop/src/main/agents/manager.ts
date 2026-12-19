@@ -198,6 +198,7 @@ function targetOf(payload: HookPayload): string | undefined {
 
 export class AgentManager {
   private readonly live = new Map<string, Live>();
+  private readonly starting = new Set<string>();
   private seq = 0;
   private count = 0;
   private hook: HookServer | null = null;
@@ -570,7 +571,14 @@ export class AgentManager {
     if (!this.hook) throw new AgentError('internal', 'hook server is not running');
     const projectPath = await this.checkProject(input.projectPath);
     const id = randomUUID();
-    this.checkCapacity();
+    return this.withStartSlot(id, () => this.startNewSession(input, projectPath, id));
+  }
+
+  private async startNewSession(
+    input: AgentCommandInput<'agent.spawn'>,
+    projectPath: string,
+    id: string,
+  ): Promise<AgentSession> {
     this.count += 1;
     const role = input.role?.trim() || 'worker';
     const provider = providerOf(input.provider);
@@ -617,23 +625,33 @@ export class AgentManager {
     }
   }
 
-  private checkCapacity(): void {
+  private async withStartSlot(id: string, start: () => Promise<AgentSession>): Promise<AgentSession> {
+    if (this.live.has(id) || this.starting.has(id))
+      throw new AgentError('conflict', 'this worker is already running or starting', 'already_running');
     const full = this.opts.maxWorkers ?? LIMITS.maxWorkers;
     const max = this.opts.store?.getSettings().savingMode ? Math.min(full, LIMITS.savingWorkers) : full;
-    if (this.live.size >= max)
+    if (this.live.size + this.starting.size >= max)
       throw new AgentError(
         'conflict',
         `at most ${max} workers can run at once. Stop one first.`,
         'too_many_workers',
         String(max),
       );
+    this.starting.add(id);
+    try {
+      return await start();
+    } finally {
+      this.starting.delete(id);
+    }
   }
 
   /** Continues a saved session with `claude --resume <id>` in its original folder. The id stays the same. */
   async resume(sessionId: string): Promise<AgentSession> {
     if (!this.hook) throw new AgentError('internal', 'hook server is not running');
-    if (this.live.has(sessionId)) throw new AgentError('conflict', 'this worker is already running', 'already_running');
-    this.checkCapacity();
+    return this.withStartSlot(sessionId, () => this.restoreSession(sessionId));
+  }
+
+  private async restoreSession(sessionId: string): Promise<AgentSession> {
     const saved = this.opts.store?.getSession(sessionId);
     if (!saved) throw new AgentError('not_found', `no saved worker ${sessionId}`, 'agent_gone');
     const spec = PROVIDERS[providerOf(saved.provider)];
@@ -747,6 +765,7 @@ export class AgentManager {
       this.chat.startCursor(id);
       if (sessionArgs[0] === '--resume' && this.chat.unreadCount(id) > 0) entry.nudgeDue = 1; // messages that came while it was away
     }
+    this.starting.delete(id);
     this.live.set(id, entry);
     this.opts.store?.saveSession(session);
     this.opts.store?.touchProject(projectPath, basename(projectPath));
