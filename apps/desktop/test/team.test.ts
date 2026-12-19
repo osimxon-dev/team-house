@@ -555,3 +555,26 @@ describe('G7: Stop', () => {
     }
   });
 });
+
+describe('mixed teams', () => {
+  it('only assigns tasks to running workers that have team tools', async () => {
+    const t = await setup();
+    const cora = await t.manager.spawn({ projectPath: t.proj, name: 'Cora', role: 'coordinator' });
+    const codex = await t.manager.spawn({ projectPath: t.proj, name: 'Codex', provider: 'codex' });
+    const cm = await t.mcp(t.sp.ptys[0]!);
+    const task = { key: 'a', title: 'Check build', brief: 'Check build', acceptance: 'Build passes' };
+
+    expect((await cm.tool('team_task_create', { tasks: [{ ...task, assignee: codex.name }] })).isError).toBe(true);
+    expect((await cm.tool('team_task_create', { tasks: [task] })).isError).toBe(false);
+    const plan = t.manager.currentPlan()!;
+    expect((await t.call('plan.approve', { planId: plan.id })).ok).toBe(true);
+    expect(t.manager.currentPlan()?.tasks[0]).toMatchObject({ assigneeId: cora.id, status: 'claimed' });
+  });
+
+  it('rejects terminal-only coordinators through the runtime', async () => {
+    const t = await setup();
+    await expect(
+      t.manager.spawn({ projectPath: t.proj, provider: 'codex', role: 'coordinator' }),
+    ).rejects.toMatchObject({ code: 'validation' });
+  });
+});
