@@ -241,6 +241,7 @@ export const changeInfo = z.object({
 /** A worker that is not running any more (see `history.list`). `endedAt` = last activity, when known. */
 export const historyEntry = z.object({
   id: sessionId,
+  provider: agentProvider.optional(),
   name: z.string(),
   role: z.string(),
   projectPath: z.string(),

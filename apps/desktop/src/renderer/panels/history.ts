@@ -1,6 +1,7 @@
 // History view: workers that are not running (earlier app runs, or ended in this one). The app always starts with an
-// empty office; nothing is lost: each worker can be reopened here (`claude --resume`, same conversation) or taken out.
+// empty office. Saved Claude conversations can be reopened; any row can be removed.
 import type { AgentErrorInfo, HistoryEntry } from '@teamhouse/shared';
+import { providerBadge } from '../agents/providerBadge';
 import { errorText } from '../ipc/errors';
 import { t } from '../i18n';
 import { button, el } from '../utils/dom';
@@ -80,7 +81,7 @@ export function createHistoryView(ctx: PanelContext): HistoryView {
       const li = el('li', 'history-row');
       li.dataset['id'] = h.id;
       const head = el('div', 'row-head');
-      head.append(el('strong', undefined, h.name), el('span', 'muted', ` · ${h.role}`));
+      head.append(el('strong', undefined, h.name), el('span', 'muted', ` · ${h.role}`), providerBadge(h.provider));
       const last = h.endedAt ?? h.startedAt;
       li.append(
         head,
@@ -88,12 +89,18 @@ export function createHistoryView(ctx: PanelContext): HistoryView {
         el('p', 'muted', t('history.lastActive', { when: whenText(last) })),
       );
       const actions = el('div', 'row-actions');
-      const resume = button(t('history.resume'), 'primary', () => act(h, 'resume'));
       const remove = button(t('history.remove'), '', () => act(h, 'remove'));
-      resume.dataset['historyResume'] = '';
       remove.dataset['historyRemove'] = '';
-      resume.disabled = remove.disabled = busy.has(h.id);
-      actions.append(remove, resume);
+      remove.disabled = busy.has(h.id);
+      actions.append(remove);
+      if (h.provider === undefined || h.provider === 'claude') {
+        const resume = button(t('history.resume'), 'primary', () => act(h, 'resume'));
+        resume.dataset['historyResume'] = '';
+        resume.disabled = busy.has(h.id);
+        actions.append(resume);
+      } else {
+        li.append(el('p', 'muted', t('history.resumeUnavailable')));
+      }
       li.append(actions);
       const err = rowError.get(h.id);
       if (err) {

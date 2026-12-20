@@ -349,6 +349,7 @@ export class AgentManager {
       .filter((s) => !this.live.has(s.id))
       .map((s) => ({
         id: s.id,
+        provider: providerOf(s.provider),
         name: s.name,
         role: s.role,
         projectPath: s.projectPath,
