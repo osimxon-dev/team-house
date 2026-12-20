@@ -53,8 +53,8 @@ export interface IpcOptions {
   store?: SqliteStore;
   /** Opens the system folder dialog; resolves to the chosen path or null when cancelled. */
   pickFolder?: () => Promise<string | null>;
-  /** Saves chat to a path explicitly chosen by the user. */
-  saveChat?: (transcript: string) => Promise<boolean>;
+  /** Saves text to a path explicitly chosen by the user. */
+  saveText?: (text: string, kind: 'chat' | 'summary') => Promise<boolean>;
   /** Runs the doctor checks (first-run and doctor.run). */
   doctor?: () => Promise<{ id: string; ok: boolean; detail: string }[]>;
   /** Shows the error log file in the system file manager (`logs.open`). */
@@ -128,7 +128,7 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
     },
     'chat.history': (i: { limit?: number }) => manager.chatHistory(i.limit),
     'chat.export': async () => {
-      if (!opts.saveChat) throw new AgentError('internal', 'saving chat is unavailable');
+      if (!opts.saveText) throw new AgentError('internal', 'saving chat is unavailable');
       const db = needStore();
       const messages = db.recentMessages(-1); // SQLite LIMIT -1 returns every message from this run.
       if (!messages.length) return { saved: false };
@@ -143,7 +143,48 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
         return label.replace(/[\r\n]+/g, ' ');
       };
       const transcript = messages.map((m) => `[${m.at}] ${name(m.from)} → ${name(m.to)}\n${m.text}`).join('\n\n');
-      return { saved: await opts.saveChat(`TeamHouse chat\n\n${transcript}\n`) };
+      return { saved: await opts.saveText(`TeamHouse chat\n\n${transcript}\n`, 'chat') };
+    },
+    'plan.export': async ({ planId }: AgentCommandInput<'plan.export'>) => {
+      if (!opts.saveText) throw new AgentError('internal', 'saving a session summary is unavailable');
+      const db = needStore();
+      const plan = db.getPlan(planId);
+      if (!plan || !['done', 'stopped', 'cancelled'].includes(plan.status))
+        throw new AgentError('conflict', 'Finish or stop the plan before exporting its summary.');
+      const tasks = db.tasksOf(planId);
+      const workers = new Map<string, string>();
+      const lines = tasks.map((task) => {
+        const assignee = task.assignee;
+        if (assignee && !workers.has(assignee)) workers.set(assignee, db.getSession(assignee)?.name ?? assignee);
+        const name = assignee ? workers.get(assignee) : 'Unassigned';
+        return [`- ${task.title} [${task.status}] — ${name}`, task.result].filter(Boolean).join('\n  ');
+      });
+      const { createdAt, endedAt } = plan;
+      const within = (at: string): boolean => !!endedAt && at >= createdAt && at <= endedAt;
+      const files = endedAt
+        ? [...workers].flatMap(([id, name]) =>
+            db
+              .changesOf(id)
+              .filter((change) => change.afterHash !== undefined && (within(change.firstAt) || within(change.lastAt)))
+              .map((change) => `- ${name} — ${change.path}`),
+          )
+        : [];
+      const summary = [
+        'TeamHouse session summary',
+        `Plan status: ${plan.status}`,
+        `Started: ${createdAt}`,
+        ...(endedAt ? [`Ended: ${endedAt}`] : []),
+        '',
+        'Tasks',
+        ...(lines.length ? lines : ['No tasks recorded.']),
+        '',
+        'Files tracked for assigned workers during the plan',
+        ...(files.length
+          ? files
+          : [endedAt ? 'No tracked files recorded in this period.' : 'This plan has no saved end time.']),
+        '',
+      ].join('\n');
+      return { saved: await opts.saveText(summary, 'summary') };
     },
     'projects.list': () => needStore().listProjects(),
     'projects.add': async (i: { path: string }) => {
