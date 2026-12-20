@@ -391,6 +391,7 @@ export const agentCommands = {
     output: none,
   },
   /** Saves the user's message and emits `chat.message` (with seq). `mode: 'command'` goes to the coordinator (`to` must be it or omitted) and starts a plan; refused when there is no coordinator or a plan is active. */
+  'review.request': { input: z.strictObject({ authorId: sessionId, reviewerId: sessionId }), output: chatMessage },
   'chat.send': {
     input: z.strictObject({
       text: z.string().min(1).max(20_000),

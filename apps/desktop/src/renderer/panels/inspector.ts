@@ -14,6 +14,8 @@ export function createInspectorView(ctx: PanelContext, back: () => void) {
   let changeVersion = -1;
   let files: Changes | undefined;
   let error = '';
+  let reviewNote = '';
+  let reviewing = false;
 
   function refresh(): void {
     const version = store.changeVersion();
@@ -66,7 +68,43 @@ export function createInspectorView(ctx: PanelContext, back: () => void) {
           : error || t(files ? 'inspector.noFiles' : 'inspector.loadingFiles');
       wrap.append(el('p', 'muted', hint));
     }
-    wrap.append(button(t('inspector.terminal'), '', back));
+    if (files?.length && !bridge.demo) {
+      const reviewers = store
+        .list()
+        .filter(
+          (other) =>
+            other.id !== id &&
+            other.projectPath === worker.projectPath &&
+            other.role === 'reviewer' &&
+            (other.provider ?? 'claude') === 'claude' &&
+            other.status !== 'exited' &&
+            other.status !== 'error',
+        );
+      if (reviewers.length) {
+        wrap.append(el('h3', undefined, t('review.title')));
+        const actions = el('div', 'row-actions');
+        for (const reviewer of reviewers) {
+          const request = button(t('review.ask', { name: reviewer.name }), '', () => {
+            if (reviewing) return;
+            const authorId = id;
+            reviewing = true;
+            reviewNote = '';
+            render();
+            void bridge.invoke('review.request', { authorId, reviewerId: reviewer.id }).then((r) => {
+              reviewing = false;
+              if (id === authorId) reviewNote = r.ok ? t('review.sent') : errorText(r.error);
+              if (ctx.kind() === 'inspector') render();
+            });
+          });
+          request.disabled = reviewing;
+          actions.append(request);
+        }
+        wrap.append(actions);
+      }
+    }
+    const status = el('p', 'muted', reviewNote);
+    status.setAttribute('role', 'status');
+    wrap.append(status, button(t('inspector.terminal'), '', back));
     body.replaceChildren(wrap);
   }
 
@@ -76,6 +114,7 @@ export function createInspectorView(ctx: PanelContext, back: () => void) {
       changeVersion = -1;
       files = undefined;
       error = '';
+      reviewNote = '';
     },
     render: refresh,
     refresh,

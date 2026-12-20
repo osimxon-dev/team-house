@@ -126,6 +126,7 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
       if (!opts.doctor) throw new AgentError('internal', 'doctor is not available');
       return { checks: await opts.doctor() };
     },
+    'review.request': (i: AgentCommandInput<'review.request'>) => manager.requestReview(i.authorId, i.reviewerId),
     'chat.history': (i: { limit?: number }) => manager.chatHistory(i.limit),
     'chat.export': async () => {
       if (!opts.saveChat) throw new AgentError('internal', 'saving chat is unavailable');
