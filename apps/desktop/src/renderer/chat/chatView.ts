@@ -31,12 +31,14 @@ export function mountChat(
   const form = root.querySelector<HTMLFormElement>('[data-composer]')!;
   const textarea = form.querySelector<HTMLTextAreaElement>('textarea')!;
   const sendBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const exportBtn = root.querySelector<HTMLButtonElement>('[data-chat-export]')!;
   const composerErr = root.querySelector<HTMLElement>('[data-composer-error]')!;
   const planCard = mountPlanCard(root, bridge, announce);
   const voice = mountVoice(root, bridge, form, textarea, announce);
 
   let messages: ChatMsg[] = [];
   let sending = false;
+  let exporting = false;
   // Messages already on screen. The first load does not animate; later arrivals slide in.
   let loaded = false;
   const onScreen = new Set<string>();
@@ -50,7 +52,22 @@ export function mountChat(
     for (const m of messages) onScreen.add(m.id);
     emptyEl.hidden = messages.length > 0;
     list.render(messages, fresh);
+    exportBtn.disabled = bridge.demo || exporting || messages.length === 0;
   }
+
+  exportBtn.addEventListener('click', () => {
+    exporting = exportBtn.disabled = true;
+    composerErr.hidden = true;
+    void bridge.invoke('chat.export', {}).then((r) => {
+      exporting = exportBtn.disabled = false;
+      if (r.ok) {
+        if (r.data.saved) announce(t('chat.exported'));
+      } else {
+        composerErr.textContent = t('chat.exportError', { msg: r.error.message });
+        composerErr.hidden = false;
+      }
+    });
+  });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();

@@ -403,6 +403,7 @@ export const agentCommands = {
     input: z.strictObject({ limit: z.number().int().min(1).max(500).optional() }),
     output: z.array(chatMessage),
   },
+  'chat.export': { input: none, output: z.object({ saved: z.boolean() }) },
   /** The user approves a `proposed` plan; only then can workers claim tasks. */
   'plan.cancel': { input: z.strictObject({ planId: evId }), output: none },
   'plan.approve': { input: z.strictObject({ planId: evId }), output: none },
