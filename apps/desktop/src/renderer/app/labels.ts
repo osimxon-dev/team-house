@@ -25,6 +25,7 @@ export function applyLabels(
   $('#btn-add').textContent = t('bar.add');
   $('#btn-saving').textContent = t('bar.saving');
   $('#btn-saving').title = t('menu.savingHint');
+  $('[data-term-inspect]').textContent = t('inspector.open');
   $('#btn-stop').textContent = t('bar.stop');
   $('#menu-changes').textContent = t('menu.changes');
   $('#menu-timeline').textContent = t('menu.timeline');

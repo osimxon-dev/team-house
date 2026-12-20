@@ -32,6 +32,7 @@ describe('app/labels', () => {
       '#btn-add',
       '#btn-saving',
       '#btn-stop',
+      '[data-term-inspect]',
       '#menu-changes',
       '#menu-timeline',
       '#menu-usage',
@@ -96,6 +97,7 @@ describe('app/labels', () => {
     expect(docEl.lang).toBe('en');
     expect(elements.get('#room-name')!.textContent).toBe(`${DICTS.en['app.title']} · ${DICTS.en['app.demo']}`);
     expect(elements.get('#btn-add')!.textContent).toBe(DICTS.en['bar.add']);
+    expect(elements.get('[data-term-inspect]')!.textContent).toBe(DICTS.en['inspector.open']);
     expect(elements.get('#btn-menu')!.attrs['aria-label']).toBe(DICTS.en['bar.menu']);
     expect(elements.get('#office')!.attrs['aria-label']).toBe(DICTS.en['office.label']);
 
