@@ -171,6 +171,7 @@ export const planTask = z.object({
   acceptance: z.string(),
   dependsOn: z.array(z.string()),
   assigneeId: sessionId.optional(),
+  assigneeName: z.string().optional(),
   status: agentTask.shape.status,
   result: z.string().max(5000).optional(),
 });
