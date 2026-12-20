@@ -1,3 +1,5 @@
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { claudeCalls, storageGet } from '../helpers/app';
 import { tr } from '../helpers/i18n';
 import { expect, test } from '../helpers/test';
@@ -48,4 +50,23 @@ test('"Add worker" in the welcome dialog closes it and opens the add-worker form
   await expect(add).toHaveAttribute('open', '');
   await expect(add.locator('[data-t=title]')).toHaveText(tr('add.title'));
   await expect(page.locator('#add-folder')).toBeFocused();
+});
+
+test('a new user can add Codex when the Claude check fails', async ({ launch, profile }, info) => {
+  writeFileSync(join(profile.home, '.teamhouse-test-no-claude'), '');
+  const { page } = await launch();
+  await expect(page.locator('[data-welcome-steps] li').first()).toHaveAttribute('data-state', 'fail');
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({ path: info.outputPath(`welcome-${width}.png`) });
+  }
+  await page.locator('[data-welcome-add]').click();
+  const add = page.locator('#add-dialog');
+  await add.locator('[name=provider]').selectOption('codex');
+  await page.locator('#add-folder').fill(profile.root);
+  await add.locator('button[type=submit]').click();
+  await expect(add).not.toHaveAttribute('open');
+  await expect
+    .poll(() => page.evaluate(() => window.teamhouse!.agents.invoke('agents.list', {})))
+    .toMatchObject({ ok: true, data: [{ provider: 'codex' }] });
 });

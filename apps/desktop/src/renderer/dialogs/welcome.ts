@@ -1,4 +1,4 @@
-// First-open screen (plan C3): is Claude Code installed, is it logged in, then pick a folder. Shown once: the flag is
+// First-open screen: show optional Claude checks and let users choose any provider. The flag is
 // set when the person adds a worker from here or closes it (button, ×, Escape). Existing users (workers or folders
 // already saved) never see it. Links are plain selectable text: a link would navigate the app window.
 import type { AgentCommandOutput } from '@teamhouse/shared';
@@ -15,18 +15,17 @@ export type StepState = 'ok' | 'fail' | 'wait';
 export interface WelcomeSteps {
   installed: StepState;
   loggedIn: StepState;
-  ready: boolean;
   otherProblems: boolean;
 }
 
-/** Only the two checks a person can act on gate the steps. Other failures (pnpm, hooks, pty) get one line pointing at the Check panel. */
+/** Claude checks are advisory. Hook or PTY errors point at the Check panel. */
 export function welcomeSteps(checks: readonly DoctorCheck[] | null): WelcomeSteps {
-  if (!checks) return { installed: 'wait', loggedIn: 'wait', ready: false, otherProblems: false };
+  if (!checks) return { installed: 'wait', loggedIn: 'wait', otherProblems: false };
   const ok = (id: DoctorCheck['id']): boolean | undefined => checks.find((c) => c.id === id)?.ok;
   const installed: StepState = ok('claude_installed') ? 'ok' : 'fail';
   const loggedIn: StepState = installed !== 'ok' ? 'wait' : ok('claude_logged_in') ? 'ok' : 'fail';
   const otherProblems = checks.some((c) => !c.ok && (c.id === 'hooks_work' || c.id === 'node_pty'));
-  return { installed, loggedIn, ready: installed === 'ok' && loggedIn === 'ok', otherProblems };
+  return { installed, loggedIn, otherProblems };
 }
 
 /** Show once, and never to someone who already has workers or folders saved. */
@@ -119,7 +118,7 @@ export function createWelcome(
     list.replaceChildren(
       step(s.installed, t('welcome.install'), s.installed === 'fail' ? t('welcome.installHelp') : null),
       step(s.loggedIn, t('welcome.login'), s.loggedIn === 'fail' ? t('welcome.loginHelp') : null),
-      step(s.ready ? 'ok' : 'wait', t('welcome.folder'), s.ready ? t('welcome.folderHelp') : null),
+      step('ok', t('welcome.folder'), t('welcome.folderHelp')),
     );
     other.hidden = !s.otherProblems;
     other.textContent = t('welcome.other');
@@ -129,7 +128,6 @@ export function createWelcome(
     recheck.disabled = busy;
     later.textContent = t('welcome.later');
     add.textContent = t('bar.add');
-    add.disabled = !s.ready;
   }
 
   async function run(): Promise<void> {
