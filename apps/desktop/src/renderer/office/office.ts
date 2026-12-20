@@ -1,5 +1,5 @@
-// Mounts the shared office on one canvas that always fills its container.
 import { OfficeRenderer, Scene, layoutFor, type AssetPack, type BoardTask, type Layout } from '@teamhouse/world';
+import { createOfficeEditing, type OfficeEditing } from './editing';
 import type { AgentSession, GuestSession, SubAgent } from '@teamhouse/shared';
 import { loadAssets, loadTeam } from './assets';
 import { createSubagentPainter, type SubagentHit } from './subagents';
@@ -23,7 +23,7 @@ export function guestAsSeat(g: GuestSession): AgentSession {
   };
 }
 
-export interface OfficeView {
+export interface OfficeView extends OfficeEditing {
   /** Workers, then guests (terminal sessions), which take the free desks and are drawn see-through. */
   setAgents(agents: readonly AgentSession[], guests?: readonly GuestSession[]): void;
   /** The word drawn under a guest's name, in the user's language. */
@@ -68,6 +68,11 @@ export function mountOffice(
   const hour =
     hourParam !== null && hourParam !== '' && Number.isFinite(Number(hourParam)) ? Number(hourParam) : undefined;
   let layout: Layout = layoutFor(scene, 1, 1);
+  const editing = createOfficeEditing(
+    scene,
+    () => layout,
+    () => guestIds,
+  );
   let raf = 0;
   let first = true;
   let assets: AssetPack | null = null;
@@ -99,7 +104,7 @@ export function mountOffice(
 
   const frame = (now: number): void => {
     scene.prune(now);
-    layout = layoutFor(scene, width, height, dpr);
+    layout = layoutFor(scene, width, height, dpr, editing.arrangement());
     renderer.render(ctx, scene, layout, now, {
       reducedMotion: motion.matches,
       selectedId: selected,
@@ -170,6 +175,7 @@ export function mountOffice(
       scene.setAgents(agents, t, first && agents.length > 0);
       if (agents.length > 0) first = false;
     },
+    ...editing,
     setSelected: (id) => {
       selected = id;
     },
