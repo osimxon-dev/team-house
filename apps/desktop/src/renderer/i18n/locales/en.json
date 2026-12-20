@@ -63,6 +63,7 @@
   "chat.system.compactHint": "{name}: the conversation is long, so every turn now costs more of the limit. Type /compact in its terminal, or stop it and add a new worker.",
   "chat.system.limitHoldUntil": "{pct}% of the 5-hour limit is used, so no new task starts. It resets at {time}. Write to the team after that to continue.",
   "chat.system.limitHold": "{pct}% of the 5-hour limit is used, so no new task starts. Write to the team after the limit resets.",
+  "plan.progress": "{done} of {total} tasks completed",
   "plan.title": "Plan",
   "plan.hint": "Workers do not start until you approve.",
   "plan.status.draft": "being drafted",

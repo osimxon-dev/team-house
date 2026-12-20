@@ -78,6 +78,7 @@ describe('chat/planCard', () => {
       ['[data-plan]', new FakeEl('section')],
       ['[data-plan-title]', new FakeEl('h3')],
       ['[data-plan-status]', new FakeEl('span')],
+      ['[data-plan-progress]', new FakeEl('p')],
       ['[data-plan-hint]', new FakeEl('p')],
       ['[data-plan-tasks]', new FakeEl('ol')],
       ['[data-plan-error]', new FakeEl('p')],
@@ -110,6 +111,7 @@ describe('chat/planCard', () => {
     expect(parts.get('[data-plan]')!.hidden).toBe(false);
     expect(parts.get('[data-plan]')!.dataset['status']).toBe('proposed');
     expect(parts.get('[data-plan-approve]')!.hidden).toBe(false);
+    expect(parts.get('[data-plan-progress]')!.textContent).toBe('0 of 2 tasks completed');
     expect(parts.get('[data-plan-tasks]')!.children).toHaveLength(2);
     expect(parts.get('[data-plan-tasks]')!.children[0]!.children).toHaveLength(4); // line + brief + acceptance + assignee
     expect(parts.get('[data-plan-tasks]')!.children[1]!.children).toHaveLength(2); // line + assignee

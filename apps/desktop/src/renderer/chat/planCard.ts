@@ -16,6 +16,7 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
   const planEl = root.querySelector<HTMLElement>('[data-plan]')!;
   const planTitle = root.querySelector<HTMLElement>('[data-plan-title]')!;
   const planStatus = root.querySelector<HTMLElement>('[data-plan-status]')!;
+  const progress = root.querySelector<HTMLElement>('[data-plan-progress]')!;
   const planHint = root.querySelector<HTMLElement>('[data-plan-hint]')!;
   const planTasks = root.querySelector<HTMLOListElement>('[data-plan-tasks]')!;
   const planErr = root.querySelector<HTMLElement>('[data-plan-error]')!;
@@ -69,6 +70,11 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
     planEl.dataset['status'] = plan.status;
     planTitle.textContent = t('plan.title');
     planStatus.textContent = t(`plan.status.${plan.status}`);
+    progress.hidden = plan.tasks.length === 0;
+    progress.textContent = t('plan.progress', {
+      done: plan.tasks.filter((task) => task.status === 'done').length,
+      total: plan.tasks.length,
+    });
     const waiting = planCanApprove(plan);
     const running = plan.status === 'approved';
     planHint.hidden = !waiting && !running;
