@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0]
+
+### Added
+
+- Inspect the selected worker from its terminal to see its status, assigned tasks, token usage, and tracked files (#186).
+- Start a chat message with `@worker name` to send it to one worker. The chat shows the recipient (#187).
+
+### Changed
+
+- The plan shows how many tasks are complete. After a restart, the latest outcome stays visible when there is no active plan (#188).
+
 ## [0.7.0] - 2026-12-20
 
 ### Added
