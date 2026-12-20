@@ -22,8 +22,12 @@ class FakeEl {
   setAttribute(k: string, v: string): void {
     this.attrs[k] = v;
   }
-  append(...nodes: FakeEl[]): void {
-    this.children.push(...nodes);
+  append(...nodes: (FakeEl | string)[]): void {
+    this.children.push(
+      ...nodes.map((node) =>
+        typeof node === 'string' ? Object.assign(new FakeEl('#text'), { textContent: node }) : node,
+      ),
+    );
   }
   replaceChildren(...nodes: FakeEl[]): void {
     this.children = [...nodes];
@@ -92,6 +96,7 @@ describe('panels/history', () => {
     expect(rows).toHaveLength(2);
     const text = all(rows[0]!).map((n) => n.textContent ?? '');
     expect(text).toContain('Ada');
+    expect(text).toContain('Claude');
     expect(text).toContain('/work/Ada');
     expect(text.some((s) => s.startsWith('Last active:'))).toBe(true);
     expect(all(rows[0]!).filter((n) => 'historyResume' in n.dataset)).toHaveLength(1);
