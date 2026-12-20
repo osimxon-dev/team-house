@@ -17,6 +17,7 @@ case "$*" in
     exit 0
     ;;
   *)
+    if [ -f "$HOME/.teamhouse-test-idle-claude" ]; then exec cat; fi
     echo "fake claude (e2e): refusing to start a session: $*" >&2
     exit 64
     ;;

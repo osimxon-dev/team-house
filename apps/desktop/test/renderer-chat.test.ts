@@ -128,3 +128,21 @@ describe('demo bridge: chat and plan commands', () => {
     if (!r.ok) expect(r.error.code).toBe('not_found');
   });
 });
+
+it('routes a leading mention by the longest full worker name and refuses ambiguous names', () => {
+  const workers = [
+    { id: 'short', name: 'Ada' },
+    { id: 'long', name: 'Ada Test' },
+  ];
+  expect(sendPayload('@ADA TEST Run checks', 'chat', workers)).toEqual({
+    text: 'Run checks',
+    mode: 'chat',
+    to: 'long',
+  });
+  expect(sendPayload('@Adaline hi', 'chat', workers)).toEqual({ error: 'chat.mentionUnknown' });
+  expect(sendPayload('@Ada Test', 'chat', workers)).toEqual({ error: 'chat.mentionEmpty' });
+  expect(sendPayload('@Ada hi', 'chat', [...workers, { id: 'other', name: 'Ada' }])).toEqual({
+    error: 'chat.mentionAmbiguous',
+  });
+  expect(sendPayload('@Ada Test hi', 'command', workers)).toEqual({ text: '@Ada Test hi', mode: 'command', to: 'all' });
+});

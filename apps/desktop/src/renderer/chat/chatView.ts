@@ -1,6 +1,6 @@
 // Chat pane: the team's messages (saved history + live), a composer, and the plan card with the approve button.
 // The backend saves every message and plan; this view only shows them and sends the user's answers back.
-import type { AgentEvent } from '@teamhouse/shared';
+import type { AgentEvent, AgentSession } from '@teamhouse/shared';
 import type { Bridge } from '../ipc/bridge';
 import { errorText } from '../ipc/errors';
 import type { Who } from '../agents/avatar';
@@ -25,6 +25,7 @@ export function mountChat(
   bridge: Bridge,
   whoOf: (id: string) => Who,
   announce: (msg: string) => void,
+  workers: () => readonly AgentSession[],
 ): ChatView {
   const list = mountMessageList(root.querySelector<HTMLOListElement>('[data-messages]')!, whoOf);
   const emptyEl = root.querySelector<HTMLElement>('[data-messages-empty]')!;
@@ -71,8 +72,18 @@ export function mountChat(
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const payload = sendPayload(textarea.value, modeValue());
-    if (!payload.text || sending) return;
+    if (sending) return;
+    const payload = sendPayload(
+      textarea.value,
+      modeValue(),
+      workers().filter((w) => w.status !== 'error' && w.status !== 'exited'),
+    );
+    if ('error' in payload && payload.error) {
+      composerErr.textContent = t(payload.error);
+      composerErr.hidden = false;
+      return;
+    }
+    if (!payload.text) return;
     sending = true;
     sendBtn.disabled = true;
     composerErr.hidden = true;
