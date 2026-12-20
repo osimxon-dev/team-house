@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-20
+
+### Added
+
+- Save and load a worker setup or ready-made team for a project folder (#190).
+- Request a code review of tracked changes from another Claude reviewer in the same project (#191).
+- Export finished plans as text with task results and files tracked during the session (#192).
+
 ## [0.8.0] - 2026-12-20
 
 ### Added
