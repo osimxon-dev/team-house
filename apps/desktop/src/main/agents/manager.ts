@@ -17,6 +17,7 @@ import {
   type WorkerPermissionMode,
 } from '@teamhouse/shared';
 import { cleanEnv } from './env.js';
+import { allowsGeminiTeamTools, configureTeamLaunch } from './teamLaunch.js';
 import { PROVIDERS, providerOf } from './providers.js';
 import {
   DEFAULT_PERMISSION_WAIT_MS,
@@ -105,6 +106,9 @@ export interface ManagerOptions {
   cols?: number;
   rows?: number;
 }
+
+const hasTeamTools = (session: AgentSession): boolean =>
+  PROVIDERS[providerOf(session.provider)].integrated || session.teamTools === true;
 
 interface Live {
   session: AgentSession;
@@ -262,7 +266,7 @@ export class AgentManager {
         workers: () =>
           [...this.live.values()]
             .map(({ session }) => session)
-            .filter((a) => PROVIDERS[providerOf(a.provider)].integrated)
+            .filter((a) => hasTeamTools(a))
             .map((a) => ({ id: a.id, name: a.name, isCoordinator: a.isCoordinator })),
         emitPlan: (plan) => {
           this.opts.emit(this.build('plan.updated', plan));
@@ -297,11 +301,11 @@ export class AgentManager {
         {
           // A worker of an earlier run is not in the list any more, but its old messages keep its name.
           nameOf: (id) => this.list().find((a) => a.id === id)?.name ?? this.opts.store?.getSession(id)?.name ?? id,
-          knows: (id) => this.list().some((a) => a.id === id && PROVIDERS[providerOf(a.provider)].integrated),
+          knows: (id) => this.list().some((a) => a.id === id && hasTeamTools(a)),
           isCoordinator: (id) => this.list().some((a) => a.id === id && a.isCoordinator),
           liveWorkers: () =>
             this.list()
-              .filter((a) => this.live.has(a.id) && PROVIDERS[providerOf(a.provider)].integrated)
+              .filter((a) => this.live.has(a.id) && hasTeamTools(a))
               .map((a) => ({ id: a.id, isCoordinator: a.isCoordinator })),
           nudge: (ids) => this.notifyTeam(ids),
           caughtUp: (id) => {
@@ -411,7 +415,7 @@ export class AgentManager {
       const target = this.list().find((a) => a.id === to);
       if (!target) throw new AgentError('not_found', `no such agent ${to}`, 'agent_gone');
       const spec = PROVIDERS[providerOf(target.provider)];
-      if (!spec.integrated)
+      if (!hasTeamTools(target))
         throw new AgentError(
           'conflict',
           `${spec.label} does not receive team chat. Use its Terminal tab or run teamhouse attach ${to}.`,
@@ -429,7 +433,7 @@ export class AgentManager {
       reviewerId === authorId ||
       reviewer.projectPath !== author.projectPath ||
       reviewer.role !== 'reviewer' ||
-      !PROVIDERS[providerOf(reviewer.provider)].integrated
+      !hasTeamTools(reviewer)
     )
       throw new AgentError('validation', 'Select a different active Claude reviewer in the same project.');
     const paths = (this.opts.store?.changesOf(authorId) ?? [])
@@ -752,7 +756,9 @@ export class AgentManager {
     const mode = this.opts.store?.getSettings().permissionMode ?? this.opts.permissionMode ?? 'default';
     // Only Claude gets our flags. Other tools start with their own defaults: TeamHouse cannot pass them permission
     // or team settings it does not know.
-    const spec = PROVIDERS[providerOf(session.provider)];
+    const provider = providerOf(session.provider);
+    const spec = PROVIDERS[provider];
+    const env = cleanEnv(this.opts.env ?? process.env);
     const args = spec.integrated ? [...sessionArgs, '--permission-mode', mode, '--settings', settingsPath] : [];
     const settings = this.opts.store?.getSettings();
     let model = session.isCoordinator ? settings?.coordinatorModel : settings?.workerModel;
@@ -794,13 +800,31 @@ export class AgentManager {
     }
     let pty: PtyProc;
     try {
+      if (
+        this.team &&
+        this.opts.teamMcpPath &&
+        (provider === 'codex' || (provider === 'gemini' && (await allowsGeminiTeamTools(env))))
+      ) {
+        args.push(
+          ...(await configureTeamLaunch(
+            provider,
+            dir,
+            this.opts.mcpCommand ?? process.execPath,
+            this.opts.teamMcpPath,
+            { url: `http://127.0.0.1:${this.team.port}/${id}`, token: this.team.register(id) },
+            env,
+          )),
+        );
+        session.teamTools = true;
+      }
       pty = this.opts.spawnPty(spec.integrated ? (this.opts.claudeBin ?? 'claude') : spec.bin, args, {
         cwd: session.worktreePath ?? projectPath,
-        env: cleanEnv(this.opts.env ?? process.env),
+        env,
         cols: this.opts.cols ?? 120,
         rows: this.opts.rows ?? 30,
       });
     } catch (e) {
+      this.team?.unregister(id);
       await removeSessionDir(dir);
       const why = e instanceof Error ? e.message : String(e);
       if (!spec.integrated)
