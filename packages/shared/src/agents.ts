@@ -391,6 +391,7 @@ export const agentCommands = {
     output: none,
   },
   /** Saves the user's message and emits `chat.message` (with seq). `mode: 'command'` goes to the coordinator (`to` must be it or omitted) and starts a plan; refused when there is no coordinator or a plan is active. */
+  'review.request': { input: z.strictObject({ authorId: sessionId, reviewerId: sessionId }), output: chatMessage },
   'chat.send': {
     input: z.strictObject({
       text: z.string().min(1).max(20_000),
@@ -406,6 +407,7 @@ export const agentCommands = {
   },
   'chat.export': { input: none, output: z.object({ saved: z.boolean() }) },
   /** The user approves a `proposed` plan; only then can workers claim tasks. */
+  'plan.export': { input: z.strictObject({ planId: evId }), output: z.object({ saved: z.boolean() }) },
   'plan.cancel': { input: z.strictObject({ planId: evId }), output: none },
   'plan.approve': { input: z.strictObject({ planId: evId }), output: none },
   /** The Stop button: freezes the team (no posts, no claims), cancels open tasks and interrupts busy workers. `kill: true` also ends their processes. New user message clears the freeze. */

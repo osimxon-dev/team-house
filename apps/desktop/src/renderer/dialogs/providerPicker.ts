@@ -4,12 +4,13 @@ import type { AgentProvider } from '@teamhouse/shared';
 import { providerName } from '../agents/providerBadge';
 import { t } from '../i18n';
 
-const PROVIDERS: AgentProvider[] = ['claude', 'codex', 'gemini', 'agy'];
+export const PROVIDERS: AgentProvider[] = ['claude', 'codex', 'gemini', 'agy'];
 
 /** Put above the role field. `relabel` runs after the role options are (re)built. */
 export function createProviderPicker(role: HTMLSelectElement): {
   field: HTMLElement;
   value(): AgentProvider;
+  set(provider: AgentProvider): void;
   relabel(): void;
 } {
   const field = document.createElement('label');
@@ -32,6 +33,10 @@ export function createProviderPicker(role: HTMLSelectElement): {
   return {
     field,
     value,
+    set(provider) {
+      select.value = provider;
+      sync();
+    },
     relabel() {
       title.textContent = t('add.provider');
       hint.textContent = t('add.providerHint');

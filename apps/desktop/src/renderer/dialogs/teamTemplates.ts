@@ -43,6 +43,7 @@ export function createTeamPicker(
   value(): TeamTemplate | undefined;
   relabel(): void;
   reset(): void;
+  set(template: TeamTemplate | undefined): void;
 } {
   const field = document.createElement('div');
   field.className = 'field';
@@ -70,6 +71,7 @@ export function createTeamPicker(
   }
   return {
     value: () => chosen,
+    set: choose,
     relabel() {
       title.textContent = t('add.team');
       for (const { key, b } of buttons)

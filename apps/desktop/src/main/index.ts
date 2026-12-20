@@ -222,11 +222,11 @@ void app.whenReady().then(async () => {
       const err = await shell.openPath(dirname(file));
       if (err) throw new Error(err);
     },
-    saveChat: async (transcript) => {
+    saveText: async (transcript, kind) => {
       const parent = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
       const options = {
-        title: 'Export TeamHouse chat',
-        defaultPath: 'teamhouse-chat.txt',
+        title: kind === 'chat' ? 'Export TeamHouse chat' : 'Export session summary',
+        defaultPath: kind === 'chat' ? 'teamhouse-chat.txt' : 'teamhouse-session-summary.txt',
         filters: [{ name: 'Text files', extensions: ['txt'] }],
       };
       const result = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options);
@@ -235,7 +235,10 @@ void app.whenReady().then(async () => {
         await writeFile(result.filePath, transcript, { flag: 'wx' });
       } catch (e) {
         if ((e as NodeJS.ErrnoException).code === 'EEXIST')
-          throw new Error('Choose a new filename for the chat export.', { cause: e });
+          throw new Error(
+            kind === 'chat' ? 'Choose a new filename for the chat export.' : 'Choose a new filename for the summary.',
+            { cause: e },
+          );
         throw e;
       }
       return true;

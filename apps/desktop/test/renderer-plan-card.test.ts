@@ -83,6 +83,7 @@ describe('chat/planCard', () => {
       ['[data-plan-tasks]', new FakeEl('ol')],
       ['[data-plan-error]', new FakeEl('p')],
       ['[data-plan-approve]', new FakeEl('button')],
+      ['[data-plan-export]', new FakeEl('button')],
       ['[data-plan-stop]', new FakeEl('button')],
     ]);
     const root = {

@@ -81,6 +81,7 @@
             <p data-plan-error class="form-error" role="alert" hidden></p>
             <button type="button" class="primary" data-plan-approve hidden></button>
             <button type="button" data-plan-stop hidden></button>
+            <button type="button" data-plan-export hidden></button>
           </section>
           <p data-messages-empty class="muted" hidden></p>
           <ol data-messages class="messages"></ol>
@@ -161,6 +162,11 @@
     <label><span data-t="role"></span><select name="role"></select></label>
     <label><span data-t="name"></span><input name="name" type="text" autocomplete="off" maxlength="40"></label>
     <div class="field"><span data-t="sprite" class="field-label"></span><div data-sprites class="sprites"></div></div>
+    <div class="dialog-actions" data-project-preset>
+      <button type="button" data-preset-load></button>
+      <button type="button" data-preset-save></button>
+    </div>
+    <p data-preset-status class="muted" role="status"></p>
     <p data-error class="form-error" role="alert" hidden></p>
     <div class="dialog-actions">
       <button type="button" data-cancel></button>

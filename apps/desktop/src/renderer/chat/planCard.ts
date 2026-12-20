@@ -22,6 +22,7 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
   const planErr = root.querySelector<HTMLElement>('[data-plan-error]')!;
   const approveBtn = root.querySelector<HTMLButtonElement>('[data-plan-approve]')!;
 
+  const exportBtn = root.querySelector<HTMLButtonElement>('[data-plan-export]')!;
   const stopBtn = root.querySelector<HTMLButtonElement>('[data-plan-stop]')!;
 
   let plan: PlanInfo | undefined;
@@ -87,6 +88,9 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
     approveBtn.hidden = !waiting;
     approveBtn.textContent = t('plan.approve');
     approveBtn.disabled = busy;
+    exportBtn.hidden = bridge.demo || !['done', 'stopped', 'cancelled'].includes(plan.status);
+    exportBtn.textContent = t('plan.export');
+    exportBtn.disabled = busy;
   }
 
   function act(action: 'approve' | 'stop'): void {
@@ -113,6 +117,23 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
     });
   }
 
+  exportBtn.addEventListener('click', () => {
+    if (!plan || busy) return;
+    busy = true;
+    planErr.hidden = true;
+    renderPlan();
+    void bridge.invoke('plan.export', { planId: plan.id }).then((r) => {
+      busy = false;
+      if (r.ok) {
+        if (r.data.saved) announce(t('plan.exported'));
+      } else {
+        planErr.textContent = t('plan.exportError', { message: r.error.message });
+        planErr.hidden = false;
+        announce(planErr.textContent);
+      }
+      renderPlan();
+    });
+  });
   approveBtn.addEventListener('click', () => act('approve'));
   stopBtn.addEventListener('click', () => act('stop'));
 
