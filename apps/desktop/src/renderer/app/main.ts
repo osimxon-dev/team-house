@@ -111,6 +111,9 @@ function paint(): void {
 function labels(): void { applyLabels(bridge.demo, { chat, addDialog, panels, welcome, term }, paint); soundControl.relabel(); }
 
 // Header
+$('[data-term-inspect]').addEventListener('click', () => {
+  if (selectedId && store.get(selectedId)) panels.openInspector(selectedId);
+});
 $('#btn-add').addEventListener('click', () => addDialog.open());
 $('#btn-stop').addEventListener('click', () => {
   const id = selectedId;

@@ -12,6 +12,7 @@ import { createDoctorView } from './doctor';
 import { createHistoryView } from './history';
 import { createUsageView } from './usage';
 import { renderAbout } from './about';
+import { createInspectorView } from './inspector';
 import { renderGuest } from './guest';
 
 export type { PanelKind } from './context';
@@ -20,6 +21,7 @@ export interface Panels {
   open(kind: PanelKind): void;
   /** Info about one terminal session (guest). Read-only. */
   openGuest(id: string): void;
+  openInspector(id: string): void;
   close(): void;
   /** Called by main.ts after every store change so an open view stays current. */
   refresh(): void;
@@ -47,6 +49,7 @@ export function createPanels(
   const doctor = createDoctorView(ctx);
   const history = createHistoryView(ctx);
   const usage = createUsageView(ctx);
+  const inspector = createInspectorView(ctx, () => api.close());
 
   closeBtn.addEventListener('click', () => api.close());
   dlg.addEventListener('close', () => {
@@ -65,6 +68,7 @@ export function createPanels(
     else if (kind === 'history') history.render();
     else if (kind === 'usage') usage.render();
     else if (kind === 'about') renderAbout(ctx);
+    else if (kind === 'inspector') inspector.render();
     else if (kind === 'guest') renderGuest(ctx, guestId);
   }
 
@@ -83,6 +87,10 @@ export function createPanels(
       guestId = id;
       api.open('guest');
     },
+    openInspector(id) {
+      inspector.select(id);
+      api.open('inspector');
+    },
     close() {
       if (dlg.open) dlg.close();
       kind = null;
@@ -90,6 +98,7 @@ export function createPanels(
     refresh() {
       if (kind === 'permissions' || kind === 'guest' || kind === 'usage') render();
       if (kind === 'changes') changes.refresh();
+      if (kind === 'inspector') inspector.refresh();
     },
     handleEvent(e) {
       timeline.handleEvent(e);
