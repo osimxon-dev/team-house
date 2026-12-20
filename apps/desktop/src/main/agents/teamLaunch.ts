@@ -1,22 +1,35 @@
-import { stat, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-const GEMINI_DEFAULTS_ENV = 'GEMINI_CLI_SYSTEM_DEFAULTS_PATH';
+const GEMINI_MCP_PATH = 'TEAMHOUSE_GEMINI_MCP_PATH';
+const GEMINI_CREDENTIAL_PATH = 'TEAMHOUSE_GEMINI_CREDENTIAL_PATH';
 
-export async function allowsGeminiTeamTools(env: NodeJS.ProcessEnv): Promise<boolean> {
-  // Preserve locally or centrally configured Gemini defaults. System overrides stay in force either way.
-  if (env[GEMINI_DEFAULTS_ENV]) return false;
-  const file =
-    process.platform === 'win32'
-      ? join(env['ProgramData'] ?? 'C:\\ProgramData', 'gemini-cli', 'system-defaults.json')
-      : process.platform === 'darwin'
-        ? '/Library/Application Support/GeminiCli/system-defaults.json'
-        : '/etc/gemini-cli/system-defaults.json';
+export function geminiTeamSetup() {
+  return {
+    mcpServers: {
+      teamhouse: {
+        command: 'node',
+        args: ['${' + GEMINI_MCP_PATH + '}', '${' + GEMINI_CREDENTIAL_PATH + '}'],
+      },
+    },
+  };
+}
+
+export async function allowsGeminiTeamTools(
+  env: NodeJS.ProcessEnv,
+  expected: ReturnType<typeof geminiTeamSetup>,
+): Promise<boolean> {
+  // Read only the supported user settings location. Gemini still enforces project trust and system policies.
+  const file = join(env['GEMINI_CLI_HOME'] || homedir(), '.gemini', 'settings.json');
   try {
-    await stat(file);
+    // shortcut: detect standard JSON, add JSONC support if commented settings are needed.
+    const config = JSON.parse(await readFile(file, 'utf8')) as Partial<typeof expected> | null;
+    const actual = config?.mcpServers?.teamhouse;
+    const server = expected.mcpServers.teamhouse;
+    return actual?.command === server.command && JSON.stringify(actual.args) === JSON.stringify(server.args);
+  } catch {
     return false;
-  } catch (e) {
-    return (e as NodeJS.ErrnoException).code === 'ENOENT';
   }
 }
 
@@ -30,19 +43,17 @@ export async function configureTeamLaunch(
 ): Promise<string[]> {
   const credentialPath = join(dir, 'team-credentials.json');
   await writeFile(credentialPath, JSON.stringify(credentials), { mode: 0o600 });
-  const server = { command, args: [script, credentialPath], env: { ELECTRON_RUN_AS_NODE: '1' } };
-  if (provider === 'codex') {
-    return [
-      '-c',
-      `mcp_servers.teamhouse.command=${JSON.stringify(server.command)}`,
-      '-c',
-      `mcp_servers.teamhouse.args=${JSON.stringify(server.args)}`,
-      '-c',
-      'mcp_servers.teamhouse.env.ELECTRON_RUN_AS_NODE="1"',
-    ];
+  if (provider === 'gemini') {
+    env[GEMINI_MCP_PATH] = script;
+    env[GEMINI_CREDENTIAL_PATH] = credentialPath;
+    return [];
   }
-  const settings = join(dir, 'gemini-defaults.json');
-  await writeFile(settings, JSON.stringify({ mcpServers: { teamhouse: server } }), { mode: 0o600 });
-  env[GEMINI_DEFAULTS_ENV] = settings;
-  return [];
+  return [
+    '-c',
+    `mcp_servers.teamhouse.command=${JSON.stringify(command)}`,
+    '-c',
+    `mcp_servers.teamhouse.args=${JSON.stringify([script, credentialPath])}`,
+    '-c',
+    'mcp_servers.teamhouse.env.ELECTRON_RUN_AS_NODE="1"',
+  ];
 }

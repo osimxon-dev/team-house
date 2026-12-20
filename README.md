@@ -15,7 +15,7 @@ It comes in two parts:
 - **The app:** office, chat, terminals, permissions and changes panels, limit gauges, token usage, voice input (beta).
 - **The `teamhouse` command:** control the same workers from your terminal. It works like `claude`; no app window opens.
 
-Claude Code coordinates plans and reports permissions and limits. Codex CLI and Gemini CLI workers can read team chat, claim approved tasks, and post results through TeamHouse MCP. In their terminal, choose **Copy team prompt**, paste it into your AI tool, and submit it when you want the worker to check for work. Antigravity remains a plain terminal. TeamHouse leaves configured Gemini system defaults in place and runs those Gemini sessions without team tools.
+Claude Code coordinates plans and reports permissions and limits. Codex CLI and Gemini CLI workers can read team chat, claim approved tasks, and post results through TeamHouse MCP. In their terminal, choose **Copy team prompt**, paste it into your AI tool, and submit it when you want the worker to check for work. Antigravity remains a plain terminal. For Gemini, choose **Copy Gemini setup** on an unconfigured worker, merge the copied MCP entry into your Gemini user `settings.json` (usually `~/.gemini/settings.json`), preserving your existing entries. Save as JSON and restart the worker in a folder you trust. TeamHouse does not edit user settings or change Gemini policies.
 
 > **Status:** alpha. Builds exist for Linux (AppImage), Windows (installer) and macOS on Apple Silicon (DMG). The Windows and macOS builds are unsigned and have not been tested on real machines.
 

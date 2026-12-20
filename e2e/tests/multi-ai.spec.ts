@@ -26,3 +26,30 @@ test('a Codex worker accepts team chat and offers its manual team prompt', async
     await page.screenshot({ path: info.outputPath(`multi-${width}.png`) });
   }
 });
+
+test('an unconfigured Gemini worker copies a setup without credentials', async ({ launch, profile }, info) => {
+  const { app, page } = await launch();
+  await dismissWelcome(page);
+  await page.locator('#btn-add').click();
+  const add = page.locator('#add-dialog');
+  await add.locator('[name=provider]').selectOption('gemini');
+  await add.locator('[name=name]').fill('Maya');
+  await add.locator('[name=folder]').fill(profile.root);
+  await add.locator('button[type=submit]').click();
+
+  await page.getByRole('button', { name: 'Copy Gemini setup' }).click();
+  await expect.poll(() => app.evaluate(({ clipboard }) => clipboard.readText())).toContain('mcpServers');
+  const setup = JSON.parse(await app.evaluate(({ clipboard }) => clipboard.readText()));
+  expect(setup).toEqual({
+    mcpServers: {
+      teamhouse: {
+        command: 'node',
+        args: ['${TEAMHOUSE_GEMINI_MCP_PATH}', '${TEAMHOUSE_GEMINI_CREDENTIAL_PATH}'],
+      },
+    },
+  });
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({ path: info.outputPath(`gemini-${width}.png`) });
+  }
+});

@@ -17,7 +17,7 @@ import {
   type WorkerPermissionMode,
 } from '@teamhouse/shared';
 import { cleanEnv } from './env.js';
-import { allowsGeminiTeamTools, configureTeamLaunch } from './teamLaunch.js';
+import { allowsGeminiTeamTools, configureTeamLaunch, geminiTeamSetup } from './teamLaunch.js';
 import { PROVIDERS, providerOf } from './providers.js';
 import {
   DEFAULT_PERMISSION_WAIT_MS,
@@ -800,22 +800,25 @@ export class AgentManager {
     }
     let pty: PtyProc;
     try {
-      if (
-        this.team &&
-        this.opts.teamMcpPath &&
-        (provider === 'codex' || (provider === 'gemini' && (await allowsGeminiTeamTools(env))))
-      ) {
-        args.push(
-          ...(await configureTeamLaunch(
-            provider,
-            dir,
-            this.opts.mcpCommand ?? process.execPath,
-            this.opts.teamMcpPath,
-            { url: `http://127.0.0.1:${this.team.port}/${id}`, token: this.team.register(id) },
-            env,
-          )),
-        );
-        session.teamTools = true;
+      if (this.team && this.opts.teamMcpPath && (provider === 'codex' || provider === 'gemini')) {
+        const command = this.opts.mcpCommand ?? process.execPath;
+        const script = this.opts.teamMcpPath;
+        const gemini = provider === 'gemini' ? geminiTeamSetup() : undefined;
+        if (gemini && !(await allowsGeminiTeamTools(env, gemini))) {
+          session.teamSetup = JSON.stringify(gemini, null, 2);
+        } else {
+          args.push(
+            ...(await configureTeamLaunch(
+              provider,
+              dir,
+              command,
+              script,
+              { url: `http://127.0.0.1:${this.team.port}/${id}`, token: this.team.register(id) },
+              env,
+            )),
+          );
+          session.teamTools = true;
+        }
       }
       pty = this.opts.spawnPty(spec.integrated ? (this.opts.claudeBin ?? 'claude') : spec.bin, args, {
         cwd: session.worktreePath ?? projectPath,

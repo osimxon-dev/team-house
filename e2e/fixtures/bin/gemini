@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake Gemini terminal for Electron tests.
+echo "fake gemini (e2e) ready"
+exec cat
