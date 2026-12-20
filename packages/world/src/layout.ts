@@ -97,7 +97,20 @@ function fits(lw: number, lh: number, n: number): { cols: number; rows: number }
   return WALL_H + rows * CELL_H <= lh ? { cols, rows } : null;
 }
 
-export function computeLayout(width: number, height: number, slotCount: number, dpr = 1): Layout {
+export interface OfficeArrangement {
+  desks: 'staggered' | 'aligned';
+  rooms: 'balanced' | 'kitchen' | 'lounge';
+  coffee: 'left' | 'center';
+}
+export const DEFAULT_ARRANGEMENT: OfficeArrangement = { desks: 'staggered', rooms: 'balanced', coffee: 'left' };
+
+export function computeLayout(
+  width: number,
+  height: number,
+  slotCount: number,
+  dpr = 1,
+  arrangement = DEFAULT_ARRANGEMENT,
+): Layout {
   const devW = Math.max(1, Math.round(width * dpr));
   const devH = Math.max(1, Math.round(height * dpr));
   const n = Math.max(1, slotCount);
@@ -125,7 +138,7 @@ export function computeLayout(width: number, height: number, slotCount: number, 
     const y = WALL_H + 2 + row * cellH;
     // Odd rows sit to the right of their cell, so neighbouring rows do not line up.
     const slack = Math.max(0, cellW - DESK_W);
-    const ox = x + (row % 2 === 1 ? slack : Math.floor(slack / 4));
+    const ox = x + (arrangement.desks === 'staggered' && row % 2 === 1 ? slack : Math.floor(slack / 4));
     const oy = y + 2;
     slots.push({
       index: i,
@@ -162,7 +175,7 @@ export function computeLayout(width: number, height: number, slotCount: number, 
     zone,
     lane: zx + 6,
     door: { x: zx + 6, y: lh - 3 },
-    ...rooms(zx, zone, lw, lh),
+    ...rooms(zx, zone, lw, lh, arrangement),
   };
 }
 
@@ -175,9 +188,11 @@ function rooms(
   z: Zone,
   lw: number,
   lh: number,
+  arrangement: OfficeArrangement,
 ): Pick<Layout, 'rooms' | 'walls' | 'doors' | 'spots' | 'props'> {
   const wx = zx + 11; // vertical wall, WALL_T wide, ends 0..2 px before the zone
-  const split = z.y + Math.max(30, Math.round(z.h * 0.46));
+  const share = arrangement.rooms === 'kitchen' ? 0.54 : arrangement.rooms === 'lounge' ? 0.4 : 0.46;
+  const split = z.y + Math.max(30, Math.round(z.h * (z.h < 90 ? 0.46 : share)));
   const kitchen = { x: z.x, y: z.y, w: Math.max(0, z.w), h: Math.max(0, split - z.y) };
   const ly = split + PARTITION_H;
   const lounge = { x: z.x, y: ly, w: Math.max(0, z.w), h: Math.max(0, lh - ly) };
@@ -193,7 +208,12 @@ function rooms(
     kw = kitchen.w;
   const right = kx + kw;
   // Kitchen: counter along the back wall (coffee machine on it, fridge at the end), a small round table in the middle.
-  const coffee = { x: kx + 3, y: kitchen.y - 8, w: 14, h: 22 };
+  const coffee = {
+    x: kx + (arrangement.coffee === 'center' ? Math.max(3, Math.floor((kw - 18) / 2)) : 3),
+    y: kitchen.y - 8,
+    w: 14,
+    h: 22,
+  };
   const tableX = kx + Math.round(kw * 0.5);
   const tableY = kitchen.y + Math.round(kitchen.h * 0.6);
   const lx = lounge.x,

@@ -101,3 +101,13 @@ describe('routeTo, routeLength, and walkAlong', () => {
     expect(walkAlong(path, 31)).toEqual({ x: 0, y: 10, dir: 'W', done: true });
   });
 });
+
+it('can align the desks, enlarge the kitchen, and move the coffee machine with its break spot', () => {
+  const original = computeLayout(1440, 900, 3);
+  const edited = computeLayout(1440, 900, 3, 1, { desks: 'aligned', rooms: 'kitchen', coffee: 'center' });
+  expect(new Set(edited.slots.map((slot) => slot.ox - slot.x)).size).toBe(1);
+  expect(edited.rooms.kitchen.h).toBeGreaterThan(original.rooms.kitchen.h);
+  expect(edited.rooms.lounge.h).toBeLessThan(original.rooms.lounge.h);
+  expect(edited.props.coffee.x).toBeGreaterThan(original.props.coffee.x);
+  expect(edited.spots[0]?.x).toBe(edited.props.coffee.x + 7);
+});

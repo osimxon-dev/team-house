@@ -1,3 +1,4 @@
+import type { OfficeArrangement } from './layout.js';
 // Draws the whole office on a small logical canvas, then scales it up by an integer with no smoothing.
 import type { AgentSession } from '@teamhouse/shared';
 import { behaviorFor, monitorOn, type Bubble } from './behavior.js';
@@ -61,8 +62,14 @@ export function propAt(L: Layout, x: number, y: number): PropName | null {
   return null;
 }
 
-export function layoutFor(scene: Scene, width: number, height: number, dpr = 1): Layout {
-  return computeLayout(width, height, scene.maxSlot() + 1, dpr);
+export function layoutFor(
+  scene: Scene,
+  width: number,
+  height: number,
+  dpr = 1,
+  arrangement?: OfficeArrangement,
+): Layout {
+  return computeLayout(width, height, scene.maxSlot() + 1, dpr, arrangement);
 }
 
 function drawBubble(c: Ctx, kind: Bubble, x: number, y: number, frame: number): void {

@@ -60,3 +60,13 @@ describe('Scene lifecycle and queries', () => {
     expect(sc.maxSlot()).toBe(2);
   });
 });
+
+it('swaps occupied desks and keeps the edited positions when the worker list refreshes', () => {
+  const scene = new Scene();
+  const [ada, bo] = [agent(1), agent(2)];
+  scene.setAgents([ada, bo], 0, true);
+  expect(scene.moveSeat(ada.id, 1)).toBe(true);
+  scene.setAgents([ada, bo], 100);
+  expect(scene.list().map((entry) => entry.agent.id)).toEqual([bo.id, ada.id]);
+  expect(scene.moveSeat(bo.id, -1)).toBe(false);
+});
