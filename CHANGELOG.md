@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-20
+
+### Added
+
+- The welcome steps let you start with any of the AI tools (#180).
+- History shows each worker's AI tool and whether it can be reopened (#181).
+- The current chat can be exported as a text file (#182).
+- The plan shows who each task is for, what it waits on and its result (#183).
+- A plan that is no longer wanted can be cancelled (#176).
+
+### Changed
+
+- Team messages say who receives them (#175).
+- README and project status are up to date (#184).
+
+### Fixed
+
+- Tasks go only to active workers that have team tools (#174).
+- A direct message to a terminal-only worker is refused instead of going nowhere (#175).
+- Workers being started count against the worker limit, so it cannot be passed (#177).
+- When a separate worktree cannot be made, the app asks before using the original folder (#178).
+- A pull request pushes only the commit that was reviewed (#179).
+
 ## [0.6.6] - 2026-12-19
 
 ### Changed
