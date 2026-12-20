@@ -8,10 +8,15 @@
 // Env: TEAMHOUSE_TEAM_URL (http://127.0.0.1:<port>/<session id>), TEAMHOUSE_TEAM_TOKEN (this session's own), TEAMHOUSE_TEAM_ROLE.
 'use strict';
 const readline = require('node:readline');
+const { readFileSync } = require('node:fs');
 
-const URL_BASE = process.env.TEAMHOUSE_TEAM_URL || process.env.OLAM_TEAM_URL || '';
-const TOKEN = process.env.TEAMHOUSE_TEAM_TOKEN || process.env.OLAM_TEAM_TOKEN || '';
-const COORDINATOR = (process.env.TEAMHOUSE_TEAM_ROLE || process.env.OLAM_TEAM_ROLE) === 'coordinator';
+// Codex/Gemini start the worker server with a private file, so the token stays out of arguments and the CLI environment.
+const credentials = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : {};
+
+const URL_BASE = credentials.url || process.env.TEAMHOUSE_TEAM_URL || process.env.OLAM_TEAM_URL || '';
+const TOKEN = credentials.token || process.env.TEAMHOUSE_TEAM_TOKEN || process.env.OLAM_TEAM_TOKEN || '';
+const COORDINATOR =
+  !process.argv[2] && (process.env.TEAMHOUSE_TEAM_ROLE || process.env.OLAM_TEAM_ROLE) === 'coordinator';
 
 const TOOLS = [
   {

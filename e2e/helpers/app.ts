@@ -65,6 +65,7 @@ export function isolatedEnv(p: Profile): Record<string, string> {
     ...env,
     PATH: `${FAKE_BIN}${delimiter}${process.env['PATH'] ?? ''}`,
     HOME: p.home,
+    GEMINI_CLI_HOME: p.home,
     XDG_CONFIG_HOME: join(p.home, '.config'),
     XDG_DATA_HOME: join(p.home, '.local/share'),
     XDG_CACHE_HOME: join(p.home, '.cache'),

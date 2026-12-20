@@ -47,6 +47,8 @@ export const agentSession = z.object({
   projectPath: z.string().min(1),
   spriteKey: z.string().min(1),
   provider: agentProvider.optional(),
+  teamTools: z.boolean().optional(),
+  teamSetup: z.string().optional(),
   status: agentStatus,
   activity: agentActivity.optional(),
   /** 0..100, from the transcript when available. */
