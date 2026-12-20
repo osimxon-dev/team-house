@@ -63,7 +63,7 @@ export function mountChat(
       if (r.ok) {
         if (r.data.saved) announce(t('chat.exported'));
       } else {
-        composerErr.textContent = t('chat.error', { msg: errorText(r.error) });
+        composerErr.textContent = t('chat.exportError', { msg: r.error.message });
         composerErr.hidden = false;
       }
     });

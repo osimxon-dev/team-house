@@ -35,6 +35,7 @@
   "office.label": "Office. The worker list is also available as text on the left.",
   "chat.empty": "No messages yet. Write to the team.",
   "chat.export": "Export chat",
+  "chat.exportError": "Could not export chat. {msg}",
   "chat.exported": "Chat saved.",
   "chat.title": "Team chat",
   "chat.today": "Today",

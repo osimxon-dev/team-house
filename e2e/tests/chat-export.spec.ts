@@ -36,7 +36,9 @@ test('Export chat saves the current conversation without keeping it across resta
   await expect(save).toBeEnabled();
   expect(readFileSync(file, 'utf8')).toContain(`You → Everyone\n${message}`);
   await save.click();
-  await expect(page.getByRole('alert').filter({ hasText: 'Choose a new filename' })).toBeVisible();
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Could not export chat. Choose a new filename' }),
+  ).toBeVisible();
   expect(readFileSync(file, 'utf8')).toContain(message);
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 900 });
