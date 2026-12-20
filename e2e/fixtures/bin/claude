@@ -6,6 +6,7 @@
 if [ -n "$TEAMHOUSE_E2E_CLAUDE_LOG" ]; then
   printf '%s\n' "$*" >> "$TEAMHOUSE_E2E_CLAUDE_LOG"
 fi
+if [ -f "$HOME/.teamhouse-test-no-claude" ]; then exit 127; fi
 case "$*" in
   "--version")
     echo "0.0.0-e2e (Claude Code)"

@@ -21,9 +21,7 @@ test('opens the real app window with the right title and an error-free console',
       node: typeof (globalThis as { require?: unknown }).require,
     })),
   ).toEqual({ bridge: 'function', node: 'undefined' });
-  // The first-open check has run (through the fake claude) once the welcome dialog enables "Add worker".
-  await expect(page.locator('#welcome [data-welcome-add]')).toBeEnabled();
-  expect(claudeCalls(profile)).toContain('--version');
+  await expect.poll(() => claudeCalls(profile)).toContain('--version');
 
   expect(pageErrors).toEqual([]);
   const { missingArt, other } = splitMissingArt(consoleErrors);

@@ -10,33 +10,30 @@ const checks = (fail: Id[]) =>
   );
 
 describe('welcome steps', () => {
-  it('before the check runs, everything waits and adding is off', () => {
-    expect(welcomeSteps(null)).toEqual({ installed: 'wait', loggedIn: 'wait', ready: false, otherProblems: false });
+  it('Claude checks show waiting before they run', () => {
+    expect(welcomeSteps(null)).toEqual({ installed: 'wait', loggedIn: 'wait', otherProblems: false });
   });
   it('Claude missing: step 1 fails, step 2 waits (it cannot be logged in)', () => {
     expect(welcomeSteps(checks(['claude_installed', 'claude_logged_in']))).toMatchObject({
       installed: 'fail',
       loggedIn: 'wait',
-      ready: false,
     });
   });
   it('installed but not signed in: step 2 fails', () => {
     expect(welcomeSteps(checks(['claude_logged_in']))).toMatchObject({
       installed: 'ok',
       loggedIn: 'fail',
-      ready: false,
     });
   });
-  it('both ok: ready; global hooks and pnpm do not block or warn here', () => {
+  it('global hooks and pnpm do not produce a warning here', () => {
     expect(welcomeSteps(checks(['global_hooks', 'pnpm_installed']))).toEqual({
       installed: 'ok',
       loggedIn: 'ok',
-      ready: true,
       otherProblems: false,
     });
   });
-  it('hooks or pty broken: still ready, but points at the Check panel', () => {
-    expect(welcomeSteps(checks(['node_pty']))).toMatchObject({ ready: true, otherProblems: true });
+  it('hook or PTY failures point at the Check panel', () => {
+    expect(welcomeSteps(checks(['node_pty']))).toMatchObject({ otherProblems: true });
     expect(welcomeSteps(checks(['hooks_work']))).toMatchObject({ otherProblems: true });
   });
 });
