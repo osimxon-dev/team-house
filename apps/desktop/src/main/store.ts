@@ -32,6 +32,7 @@ export interface StoredPlan {
   id: string;
   status: PlanStatus;
   createdAt: string;
+  endedAt?: string;
 }
 export interface StoredTask {
   id: string;
@@ -174,6 +175,11 @@ export class SqliteStore {
     }
     try {
       this.db.exec('ALTER TABLE messages ADD COLUMN i18n_params TEXT');
+    } catch {
+      /* column already there */
+    }
+    try {
+      this.db.exec('ALTER TABLE plans ADD COLUMN ended_at TEXT');
     } catch {
       /* column already there */
     }
@@ -388,9 +394,9 @@ export class SqliteStore {
   savePlan(p: StoredPlan): void {
     this.db
       .prepare(
-        'INSERT INTO plans (id, status, created_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET status = excluded.status',
+        'INSERT INTO plans (id, status, created_at, ended_at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET status = excluded.status, ended_at = excluded.ended_at',
       )
-      .run(p.id, p.status, p.createdAt);
+      .run(p.id, p.status, p.createdAt, p.endedAt ?? null);
   }
 
   /** The plan that is not finished yet (draft, proposed or approved), newest first. */
@@ -398,9 +404,7 @@ export class SqliteStore {
     const r = this.db
       .prepare("SELECT * FROM plans WHERE status IN ('draft','proposed','approved') ORDER BY rowid DESC LIMIT 1")
       .get() as Row | undefined;
-    return r
-      ? { id: str(r['id']), status: str(r['status']) as PlanStatus, createdAt: str(r['created_at']) }
-      : undefined;
+    return r ? toPlan(r) : undefined;
   }
 
   saveTask(t: StoredTask): void {
@@ -428,16 +432,12 @@ export class SqliteStore {
 
   getPlan(id: string): StoredPlan | undefined {
     const r = this.db.prepare('SELECT * FROM plans WHERE id = ?').get(id) as Row | undefined;
-    return r
-      ? { id: str(r['id']), status: str(r['status']) as PlanStatus, createdAt: str(r['created_at']) }
-      : undefined;
+    return r ? toPlan(r) : undefined;
   }
 
   latestPlan(): StoredPlan | undefined {
     const r = this.db.prepare('SELECT * FROM plans ORDER BY rowid DESC LIMIT 1').get() as Row | undefined;
-    return r
-      ? { id: str(r['id']), status: str(r['status']) as PlanStatus, createdAt: str(r['created_at']) }
-      : undefined;
+    return r ? toPlan(r) : undefined;
   }
 
   getTask(id: string): StoredTask | undefined {
@@ -687,6 +687,16 @@ function toChange(r: Row): StoredChange {
     lastAt: str(r['last_at']),
     ...(typeof snap === 'string' ? { snapshot: snap } : {}),
     ...(typeof h === 'string' ? { afterHash: h } : {}),
+  };
+}
+
+function toPlan(r: Row): StoredPlan {
+  const endedAt = r['ended_at'];
+  return {
+    id: str(r['id']),
+    status: str(r['status']) as PlanStatus,
+    createdAt: str(r['created_at']),
+    ...(typeof endedAt === 'string' ? { endedAt } : {}),
   };
 }
 

@@ -156,7 +156,7 @@ export class TaskBoard {
     if (!plan) return;
     for (const t of this.store.tasksOf(plan.id))
       if (!TERMINAL.has(t.status)) this.store.saveTask({ ...t, status: 'cancelled' });
-    this.store.savePlan({ ...plan, status: 'stopped' });
+    this.store.savePlan({ ...plan, status: 'stopped', endedAt: this.deps.now() });
     this.publish(plan.id);
   }
 
@@ -361,7 +361,7 @@ export class TaskBoard {
     }
     const tasks = this.store.tasksOf(planId);
     const finished = plan.status === 'approved' && tasks.every((t) => TERMINAL.has(t.status));
-    if (finished) this.store.savePlan({ ...plan, status: 'done' });
+    if (finished) this.store.savePlan({ ...plan, status: 'done', endedAt: this.deps.now() });
     else if (becoming) this.store.savePlan({ ...plan, status: becoming });
     const info = this.publish(planId, changed);
     const coordinator = this.deps.workers().find((w) => w.isCoordinator)?.id;
