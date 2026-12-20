@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0]
+
+### Added
+
+- Codex CLI and Gemini CLI can use TeamHouse chat and approved tasks alongside Claude Code. Use **Copy team prompt** to check for work from their terminals. Gemini requires a one-time user MCP setup (#194).
+- Edit desk rows, room sizes, and the coffee machine position. Active workers can be moved between desks, and the room layout is saved locally (#195).
+
 ## [0.9.0] - 2026-12-20
 
 ### Added
