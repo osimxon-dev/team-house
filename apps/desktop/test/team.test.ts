@@ -560,11 +560,11 @@ describe('mixed teams', () => {
   it('only assigns tasks to running workers that have team tools', async () => {
     const t = await setup();
     const cora = await t.manager.spawn({ projectPath: t.proj, name: 'Cora', role: 'coordinator' });
-    const codex = await t.manager.spawn({ projectPath: t.proj, name: 'Codex', provider: 'codex' });
+    const terminal = await t.manager.spawn({ projectPath: t.proj, name: 'Antigravity', provider: 'agy' });
     const cm = await t.mcp(t.sp.ptys[0]!);
     const task = { key: 'a', title: 'Check build', brief: 'Check build', acceptance: 'Build passes' };
 
-    expect((await cm.tool('team_task_create', { tasks: [{ ...task, assignee: codex.name }] })).isError).toBe(true);
+    expect((await cm.tool('team_task_create', { tasks: [{ ...task, assignee: terminal.name }] })).isError).toBe(true);
     expect((await cm.tool('team_task_create', { tasks: [task] })).isError).toBe(false);
     const plan = t.manager.currentPlan()!;
     expect((await t.call('plan.approve', { planId: plan.id })).ok).toBe(true);

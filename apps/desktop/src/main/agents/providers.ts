@@ -2,8 +2,7 @@ import type { AgentProvider } from '@teamhouse/shared';
 
 /**
  * The terminal AI tools a worker can run. Only Claude Code has the full TeamHouse integration (permission hooks, the
- * status line for limits, the team tools and the startup prompt). The others run as a plain terminal: they show up in
- * the office and the terminal tab and can be talked to, but their permissions and limits are not reported to the app.
+ * status line for limits, the startup prompt). Codex and Gemini can separately join the team over MCP.
  */
 export interface ProviderSpec {
   label: string;

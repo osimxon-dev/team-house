@@ -27,6 +27,7 @@ export async function setup(
     maxWorkers?: number;
     permissionWaitMs?: number;
     gitCheck?: (cwd: string) => Promise<boolean>;
+    env?: NodeJS.ProcessEnv;
   } = {},
 ) {
   const root = await mkdtemp(join(tmpdir(), 'teamhouse-chat-'));
@@ -40,7 +41,7 @@ export async function setup(
     spawnPty: sp.spawn,
     store,
     emit: (e) => events.push(e),
-    env: { PATH: '/bin' },
+    env: { PATH: '/bin', ...extra.env },
     transcriptExists: async () => true,
     teamMcpPath: MCP,
     mcpCommand: process.execPath,

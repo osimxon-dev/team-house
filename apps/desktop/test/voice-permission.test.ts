@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { enginePathFor } from '../src/main/voice/engine';
 import {
-  installMicPermission,
+  installAppPermissions,
   isAppMicRequest,
   ownPageFor,
   type MicAsk,
@@ -76,7 +76,7 @@ describe('isAppMicRequest', () => {
   });
 });
 
-describe('installMicPermission', () => {
+describe('installAppPermissions', () => {
   const fake = (): {
     session: SessionLike;
     request: NonNullable<unknown>;
@@ -89,7 +89,7 @@ describe('installMicPermission', () => {
       setPermissionRequestHandler: (h) => (req = h),
       setPermissionCheckHandler: (h) => (chk = h),
     };
-    installMicPermission(session, () => 7, own);
+    installAppPermissions(session, () => 7, own);
     return {
       session,
       request: {},
@@ -107,7 +107,13 @@ describe('installMicPermission', () => {
     const page = 'file:///opt/app/out/renderer/index.html';
     expect(f.ask('media', { mediaTypes: ['audio'], isMainFrame: true, requestingUrl: page })).toBe(true);
     expect(f.check('media', { mediaType: 'audio', isMainFrame: true, requestingUrl: page })).toBe(true);
-    // everything else, including what the app refused before this feature, stays refused
+    const clipboard = 'clipboard-sanitized-write';
+    const appFrame = { isMainFrame: true, requestingUrl: page };
+    expect(f.ask(clipboard, appFrame)).toBe(true);
+    expect(f.check(clipboard, appFrame)).toBe(true);
+    expect(f.ask(clipboard, { ...appFrame, isMainFrame: false })).toBe(false);
+    expect(f.check(clipboard, { ...appFrame, requestingUrl: 'https://example.com/' })).toBe(false);
+    expect(f.check(clipboard, appFrame, 99)).toBe(false);
     for (const permission of [
       'notifications',
       'geolocation',

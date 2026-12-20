@@ -55,6 +55,16 @@ export class Scene {
     }
   }
 
+  moveSeat(id: string, slot: number): boolean {
+    const worker = this.entries.get(id);
+    if (!worker || worker.leavingAt !== undefined || !Number.isSafeInteger(slot) || slot < 0) return false;
+    const present = [...this.entries.values()].find((other) => other.slot === slot);
+    if (present?.leavingAt !== undefined) return false;
+    if (present) present.slot = worker.slot;
+    worker.slot = slot;
+    return true;
+  }
+
   /** Drops characters whose walk-out finished. Returns how many were dropped. */
   prune(now: number): number {
     let n = 0;

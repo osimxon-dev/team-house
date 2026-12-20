@@ -56,6 +56,10 @@ export function isAppMicRequest(ask: MicAsk, own: OwnPage): boolean {
   if (ask.mediaTypes !== undefined) {
     if (ask.mediaTypes.length !== 1 || ask.mediaTypes[0] !== 'audio') return false;
   } else if (ask.mediaType !== 'audio') return false;
+  return isOwnFrame(ask, own);
+}
+
+function isOwnFrame(ask: MicAsk, own: OwnPage): boolean {
   if (ask.isMainFrame !== true) return false;
   if (ask.webContentsId === undefined || ask.webContentsId !== ask.mainWebContentsId) return false;
   return isOwnPage(ask.requestingUrl, own);
@@ -81,37 +85,33 @@ export interface SessionLike {
   ): void;
 }
 
-export function installMicPermission(
+export function installAppPermissions(
   session: SessionLike,
   mainWebContentsId: () => number | undefined,
   own: OwnPage,
 ): void {
+  const allows = (ask: MicAsk): boolean =>
+    ask.permission === 'clipboard-sanitized-write' ? isOwnFrame(ask, own) : isAppMicRequest(ask, own);
   session.setPermissionRequestHandler((wc, permission, callback, details) =>
     callback(
-      isAppMicRequest(
-        {
-          permission,
-          ...(details.mediaTypes ? { mediaTypes: details.mediaTypes } : {}),
-          ...(details.isMainFrame !== undefined ? { isMainFrame: details.isMainFrame } : {}),
-          ...(details.requestingUrl ? { requestingUrl: details.requestingUrl } : {}),
-          webContentsId: wc.id,
-          ...(mainWebContentsId() !== undefined ? { mainWebContentsId: mainWebContentsId() as number } : {}),
-        },
-        own,
-      ),
+      allows({
+        permission,
+        ...(details.mediaTypes ? { mediaTypes: details.mediaTypes } : {}),
+        ...(details.isMainFrame !== undefined ? { isMainFrame: details.isMainFrame } : {}),
+        ...(details.requestingUrl ? { requestingUrl: details.requestingUrl } : {}),
+        webContentsId: wc.id,
+        ...(mainWebContentsId() !== undefined ? { mainWebContentsId: mainWebContentsId() as number } : {}),
+      }),
     ),
   );
   session.setPermissionCheckHandler((wc, permission, _origin, details) =>
-    isAppMicRequest(
-      {
-        permission,
-        ...(details.mediaType ? { mediaType: details.mediaType } : {}),
-        ...(details.isMainFrame !== undefined ? { isMainFrame: details.isMainFrame } : {}),
-        ...(details.requestingUrl ? { requestingUrl: details.requestingUrl } : {}),
-        ...(wc ? { webContentsId: wc.id } : {}),
-        ...(mainWebContentsId() !== undefined ? { mainWebContentsId: mainWebContentsId() as number } : {}),
-      },
-      own,
-    ),
+    allows({
+      permission,
+      ...(details.mediaType ? { mediaType: details.mediaType } : {}),
+      ...(details.isMainFrame !== undefined ? { isMainFrame: details.isMainFrame } : {}),
+      ...(details.requestingUrl ? { requestingUrl: details.requestingUrl } : {}),
+      ...(wc ? { webContentsId: wc.id } : {}),
+      ...(mainWebContentsId() !== undefined ? { mainWebContentsId: mainWebContentsId() as number } : {}),
+    }),
   );
 }

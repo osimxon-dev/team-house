@@ -14,7 +14,7 @@ import { recordSmokeEvent, recordSmokeHook, runChatSmoke, runReopenSmoke, runTea
 import { nodePtySpawn } from './agents/pty.js';
 import { applyLegacyEnv, migrateProfile } from './legacy.js';
 import { enginePathFor } from './voice/engine.js';
-import { installMicPermission, ownPageFor } from './voice/permission.js';
+import { installAppPermissions, ownPageFor } from './voice/permission.js';
 import { VoiceService } from './voice/service.js';
 import { createUtilityStt } from './voice/sttProcess.js';
 import {
@@ -124,9 +124,8 @@ function createWindow(): BrowserWindow {
 
 void app.whenReady().then(async () => {
   if (!gotLock) return;
-  // The only permission the app grants is the microphone (push-to-talk), and only to its own window and page, audio only.
-  // Camera, screen capture, location, notifications and everything else stay refused (voice/permission.ts, tested).
-  installMicPermission(
+  // Limit push-to-talk and sanitized clipboard writes to the app's main page.
+  installAppPermissions(
     session.defaultSession,
     () => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed())?.webContents.id,
     ownPageFor(join(__dirname, '../renderer/index.html'), process.env['ELECTRON_RENDERER_URL'], app.isPackaged),
@@ -161,8 +160,10 @@ void app.whenReady().then(async () => {
     store,
     log: logger,
     notify: (ev) => notifier.notify(ev),
-    // out/main/index.js -> apps/desktop/resources (packaging must unpack this file; not done yet)
-    teamMcpPath: join(__dirname, '../../resources/team-mcp.cjs'),
+    // Gemini runs standard Node, which needs the unpacked file.
+    teamMcpPath: app.isPackaged
+      ? join(process.resourcesPath, 'app.asar.unpacked/resources/team-mcp.cjs')
+      : join(__dirname, '../../resources/team-mcp.cjs'),
     onHookRaw: reopenSmoke ? recordSmokeHook : undefined,
     emit: (event) => {
       if (reopenSmoke) {

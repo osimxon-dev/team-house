@@ -15,7 +15,7 @@ It comes in two parts:
 - **The app:** office, chat, terminals, permissions and changes panels, limit gauges, token usage, voice input (beta).
 - **The `teamhouse` command:** control the same workers from your terminal. It works like `claude`; no app window opens.
 
-Every tool shows up in the office and can be written to. Full integration (permissions, limits, team tools) is Claude Code only; the others run as plain terminals.
+Claude Code coordinates plans and reports permissions and limits. Codex CLI and Gemini CLI workers can read team chat, claim approved tasks, and post results through TeamHouse MCP. In their terminal, choose **Copy team prompt**, paste it into your AI tool, and submit it when you want the worker to check for work. Antigravity remains a plain terminal. For Gemini, choose **Copy Gemini setup** on an unconfigured worker, merge the copied MCP entry into your Gemini user `settings.json` (usually `~/.gemini/settings.json`), preserving your existing entries. Save as JSON and restart the worker in a folder you trust. TeamHouse does not edit user settings or change Gemini policies.
 
 > **Status:** alpha. Builds exist for Linux (AppImage), Windows (installer) and macOS on Apple Silicon (DMG). The Windows and macOS builds are unsigned and have not been tested on real machines.
 
@@ -140,7 +140,7 @@ teamhouse open                    # open the app window
 
 - **Office:** workers sit at their desks and show what they are doing.
 - **Terminal:** the selected worker's terminal.
-- **Chat:** send messages to Claude workers. The coordinator drafts a plan for your approval. Use **Cancel plan** for a draft or proposal and **Stop team** for an approved plan. If your build offers **Export chat**, save important messages before quitting. The microphone button (beta) asks before downloading a language model.
+- **Chat:** send messages to workers with team tools. The coordinator drafts a plan for your approval. Use **Cancel plan** for a draft or proposal and **Stop team** for an approved plan. If your build offers **Export chat**, save important messages before quitting. The microphone button (beta) asks before downloading a language model.
 - **Permissions and changes:** answer requests, see what changed, revert it if needed.
 - **Usage and limits:** tokens per worker and task, and your 5-hour and weekly limit.
 - **Settings** (menu ⋯): notifications, models per role, and limit saving options (off by default). The interface is in English. Voice input has its own language selector.
