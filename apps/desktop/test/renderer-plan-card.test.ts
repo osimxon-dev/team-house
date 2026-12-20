@@ -111,8 +111,8 @@ describe('chat/planCard', () => {
     expect(parts.get('[data-plan]')!.dataset['status']).toBe('proposed');
     expect(parts.get('[data-plan-approve]')!.hidden).toBe(false);
     expect(parts.get('[data-plan-tasks]')!.children).toHaveLength(2);
-    expect(parts.get('[data-plan-tasks]')!.children[0]!.children).toHaveLength(3); // line + brief + acceptance
-    expect(parts.get('[data-plan-tasks]')!.children[1]!.children).toHaveLength(1); // line only
+    expect(parts.get('[data-plan-tasks]')!.children[0]!.children).toHaveLength(4); // line + brief + acceptance + assignee
+    expect(parts.get('[data-plan-tasks]')!.children[1]!.children).toHaveLength(2); // line + assignee
 
     // Clicking approve disables button and ignores duplicate clicks while in flight.
     const approveBtn = parts.get('[data-plan-approve]')!;

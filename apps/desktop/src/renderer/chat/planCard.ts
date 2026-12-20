@@ -26,7 +26,7 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
   let plan: PlanInfo | undefined;
   let busy = false;
 
-  function taskRow(task: PlanInfo['tasks'][number]): HTMLLIElement {
+  function taskRow(task: PlanInfo['tasks'][number], titles: ReadonlyMap<string, string>): HTMLLIElement {
     const li = document.createElement('li');
     const line = document.createElement('div');
     line.className = 'task-line';
@@ -49,6 +49,17 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
       acc.textContent = t('plan.acceptance', { text: task.acceptance });
       li.append(acc);
     }
+    const assignee = task.assigneeName ?? task.assigneeId?.slice(0, 8) ?? t('plan.unassigned');
+    const dependencies = task.dependsOn.map((key) => titles.get(key) ?? key);
+    const details = [t('plan.assignee', { name: assignee })];
+    if (dependencies.length) details.push(t('plan.dependencies', { tasks: dependencies.join(', ') }));
+    if (task.result) details.push(t('plan.result', { text: task.result }));
+    for (const text of details) {
+      const detail = document.createElement('p');
+      detail.className = 'task-detail';
+      detail.textContent = text;
+      li.append(detail);
+    }
     return li;
   }
 
@@ -65,7 +76,8 @@ export function mountPlanCard(root: HTMLElement, bridge: Bridge, announce: (msg:
     stopBtn.hidden = !waiting && !running && plan.status !== 'draft';
     stopBtn.textContent = t(running ? 'plan.stopTeam' : 'plan.cancel');
     stopBtn.disabled = busy;
-    planTasks.replaceChildren(...plan.tasks.map(taskRow));
+    const titles = new Map(plan.tasks.map((task) => [task.key, task.title]));
+    planTasks.replaceChildren(...plan.tasks.map((task) => taskRow(task, titles)));
     approveBtn.hidden = !waiting;
     approveBtn.textContent = t('plan.approve');
     approveBtn.disabled = busy;

@@ -35,6 +35,8 @@
   padding: 0;
   display: grid;
   gap: var(--space-2);
+  max-block-size: 30vh;
+  overflow: auto;
 }
 .plan-tasks > li {
   display: grid;
@@ -51,11 +53,15 @@
   white-space: nowrap;
 }
 .task-brief,
-.task-acceptance {
+.task-acceptance,
+.task-detail {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
+}
+.task-detail {
+  white-space: pre-wrap;
 }
 .plan-card > button {
   justify-self: start;

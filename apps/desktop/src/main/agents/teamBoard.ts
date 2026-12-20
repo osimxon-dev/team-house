@@ -72,7 +72,7 @@ export class TaskBoard {
         acceptance: t.acceptance,
         dependsOn: t.dependsOn,
         status: t.status,
-        ...(t.assignee ? { assigneeId: t.assignee } : {}),
+        ...(t.assignee ? { assigneeId: t.assignee, assigneeName: this.store.getSession(t.assignee)?.name } : {}),
         ...(t.result ? { result: t.result } : {}),
       })),
     };
