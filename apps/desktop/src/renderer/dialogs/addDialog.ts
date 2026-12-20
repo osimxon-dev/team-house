@@ -8,6 +8,7 @@ import { spawnWorker } from './spawnWorker';
 import { createCharacterPicker } from './characterPicker';
 import { characterQueue } from './sprites';
 import { createTeamPicker, spawnTeam } from './teamTemplates';
+import { connectProjectPreset } from './projectPreset';
 import { teamOf } from '@teamhouse/world';
 
 export const ROLES = ['coordinator', 'developer', 'frontend', 'backend', 'tests', 'reviewer', 'docs'] as const;
@@ -53,6 +54,15 @@ export function createAddDialog(
   const sync = (): void => picker.update(provider.value(), workers(), team.value() !== undefined);
   const team = createTeamPicker([provider.field, role.parentElement!, name.parentElement!], sync);
   provider.field.addEventListener('change', sync);
+  const preset = connectProjectPreset(dialog, folder, {
+    read: () => ({ provider: provider.value(), role: role.value, name: name.value, team: team.value() }),
+    apply: (saved) => {
+      role.value = ROLES.find((r) => r === saved.role) ?? 'developer';
+      provider.set(saved.provider);
+      name.value = saved.name;
+      team.set(saved.team);
+    },
+  });
   const relabel = (): void => {
     $('[data-t=title]').textContent = t('add.title');
     $('[data-t=folder]').textContent = t('add.folder');
@@ -65,6 +75,7 @@ export function createAddDialog(
     submit.textContent = t('add.submit');
     cancel.textContent = t('add.cancel');
     team.relabel();
+    preset.relabel();
     const cur = role.value;
     role.replaceChildren(...ROLES.map((r) => new Option(t(`role.${r}`), r)));
     if (cur) role.value = cur;
@@ -157,6 +168,7 @@ export function createAddDialog(
     open() {
       error.hidden = true;
       team.reset();
+      preset.clear();
       let last = '';
       try {
         last = localStorage.getItem(LAST_FOLDER) ?? '';
