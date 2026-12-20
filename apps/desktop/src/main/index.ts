@@ -281,8 +281,8 @@ void app.whenReady().then(async () => {
   window.webContents.on('did-finish-load', () => {
     const send = broadcast(window.webContents);
     send(m.snapshot());
-    const plan = m.currentPlan();
-    if (plan) send(m.planEvent(plan));
+    const plan = m.planSnapshotEvent();
+    if (plan) send(plan);
     for (const e of m.pendingPermissionEvents()) send(e); // requests still waiting for an answer (page reload)
     for (const e of m.subagentEvents()) send(e); // sub-agents still running (page reload)
     for (const e of m.usageEvents()) send(e); // usage and limits are sent only when they change: a reloaded page would stay "unknown"

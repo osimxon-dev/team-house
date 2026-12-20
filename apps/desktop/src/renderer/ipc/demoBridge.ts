@@ -127,7 +127,7 @@ export function createDemoBridge(): Bridge {
           return { ok: false, error: { code: 'conflict', message: 'a plan is already active' } };
         }
         msgSeq++;
-        const m: ChatMsg = { id: `demo-msg-${msgSeq}`, from: 'user', to: 'all', text: i.text, at: ts(), ...(isCommand ? { kind: 'command' as const } : {}) };
+        const m: ChatMsg = { id: `demo-msg-${msgSeq}`, from: 'user', to: i.to ?? 'all', text: i.text, at: ts(), ...(isCommand ? { kind: 'command' as const } : {}) };
         messages = [...messages, m];
         emit({ v: 1, seq: ++seq, ts: ts(), type: 'chat.message', payload: m } as AgentEvent);
         if (isCommand) {

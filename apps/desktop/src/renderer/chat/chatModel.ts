@@ -1,5 +1,5 @@
 // Chat and plan card rules, kept free of DOM so they are unit tested.
-import type { AgentEvent, PlanInfo } from '@teamhouse/shared';
+import type { AgentEvent, AgentSession, PlanInfo } from '@teamhouse/shared';
 
 export type ChatMsg = Extract<AgentEvent, { type: 'chat.message' }>['payload'];
 
@@ -18,13 +18,24 @@ export function mergeMessages(shown: readonly ChatMsg[], incoming: readonly Chat
 /** Only a `proposed` plan waits for the user's approval; tasks run only after `plan.approve`. */
 export const planCanApprove = (p: PlanInfo): boolean => p.status === 'proposed';
 
-/** Chat mode sends to everyone; command mode asks the coordinator for a plan. */
 export type ChatMode = 'chat' | 'command';
-export const sendPayload = (text: string, mode: ChatMode): { text: string; mode: ChatMode; to: 'all' } => ({
-  text: text.trim(),
-  mode,
-  to: 'all',
-});
+export function sendPayload(raw: string, mode: ChatMode, workers: readonly Pick<AgentSession, 'id' | 'name'>[] = []) {
+  const text = raw.trim();
+  if (mode === 'command' || !text.startsWith('@')) return { text, mode, to: 'all' } as const;
+  const matches = workers.filter(({ name }) => {
+    const end = name.length + 1;
+    return (
+      text.slice(1, end).toLowerCase() === name.toLowerCase() && (end === text.length || /\s/.test(text[end] ?? ''))
+    );
+  });
+  const length = Math.max(0, ...matches.map(({ name }) => name.length));
+  const recipients = matches.filter(({ name }) => name.length === length);
+  if (recipients.length > 1) return { error: 'chat.mentionAmbiguous' } as const;
+  const target = recipients[0];
+  if (!target) return { error: 'chat.mentionUnknown' } as const;
+  const body = text.slice(length + 1).trim();
+  return body ? ({ text: body, mode, to: target.id } as const) : ({ error: 'chat.mentionEmpty' } as const);
+}
 
 /** Formats a chat message body: translates keyed system messages using `translate`, falling back to `text` when absent or unknown. */
 export function formatChatMessageText(
@@ -49,6 +60,6 @@ export const dayOf = (at: string | Date): string => {
 
 /** The same sender goes on within five minutes of the same day: no new heading. Notices and plan requests always get one. */
 export function sameTurn(prev: ChatMsg | undefined, m: ChatMsg): boolean {
-  if (!prev || prev.from !== m.from || m.from === 'system' || m.kind || prev.kind) return false;
+  if (!prev || prev.from !== m.from || prev.to !== m.to || m.from === 'system' || m.kind || prev.kind) return false;
   return dayOf(prev.at) === dayOf(m.at) && Date.parse(m.at) - Date.parse(prev.at) < 5 * 60_000;
 }

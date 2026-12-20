@@ -428,9 +428,13 @@ export class AgentManager {
     return this.chat?.board.current();
   }
 
-  /** Event for a plan the renderer may have missed (page reload). */
-  planEvent(plan: NonNullable<ReturnType<TaskBoard['current']>>): AgentEvent {
-    return this.build('plan.updated', plan);
+  /** Restore the active plan, or the most recent outcome if work already ended. */
+  planSnapshotEvent(): AgentEvent | undefined {
+    const board = this.chat?.board;
+    if (!board) return undefined;
+    const latest = this.opts.store?.latestPlan();
+    const plan = board.current() ?? (latest && board.info(latest));
+    return plan ? this.build('plan.updated', plan) : undefined;
   }
 
   /** Terminal sessions for the office (`guests.updated`). Never part of `list()`: the team tools and chat must not see them. */

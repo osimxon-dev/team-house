@@ -2,7 +2,8 @@
 import type { Bridge } from '../ipc/bridge';
 import type { AgentStore } from '../state/store';
 
-export type PanelKind = 'permissions' | 'changes' | 'timeline' | 'usage' | 'doctor' | 'about' | 'guest' | 'history';
+export type PanelKind =
+  'permissions' | 'changes' | 'timeline' | 'usage' | 'doctor' | 'about' | 'guest' | 'history' | 'inspector';
 
 export interface PanelContext {
   title: HTMLElement;

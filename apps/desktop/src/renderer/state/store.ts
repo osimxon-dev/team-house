@@ -1,5 +1,5 @@
 // Agent list kept in step with main's events. Pure: no DOM, so it is unit tested.
-import type { AgentEvent, AgentSession, GuestSession, LimitWindow } from '@teamhouse/shared';
+import type { AgentEvent, AgentSession, AgentTask, GuestSession, LimitWindow } from '@teamhouse/shared';
 import { UsageTracker, type TaskUsage, type WorkerUsage } from './usageTracker';
 
 export interface PendingPermission {
@@ -28,7 +28,7 @@ export class AgentStore {
   private map = new Map<string, AgentSession>();
   /** Terminal sessions (not started here): shown, never controlled. Kept apart so no worker action can reach them. */
   private guestMap = new Map<string, GuestSession>();
-  private taskMap = new Map<string, { id: string; title: string; status: string }>();
+  private taskMap = new Map<string, AgentTask>();
   private permMap = new Map<string, PendingPermission>();
   private usageBySession = new Map<string, UsageState>();
   private usageTracker = new UsageTracker();
@@ -51,7 +51,7 @@ export class AgentStore {
   guest(id: string): GuestSession | undefined {
     return this.guestMap.get(id);
   }
-  tasks(): { id: string; title: string; status: string }[] {
+  tasks(): AgentTask[] {
     return [...this.taskMap.values()];
   }
   /** Open permission requests, oldest first. */
@@ -176,9 +176,10 @@ export class AgentStore {
         this.guestMap = new Map(e.payload.guests.filter((g) => !this.map.has(g.id)).map((g) => [g.id, g]));
         break;
       case 'task.updated':
-        this.taskMap.set(e.payload.id, { id: e.payload.id, title: e.payload.title, status: e.payload.status });
+        this.taskMap.set(e.payload.id, e.payload);
         break;
       case 'plan.updated':
+        this.taskMap = new Map(e.payload.tasks.map((task) => [task.id, task]));
         break;
       default:
         return;
