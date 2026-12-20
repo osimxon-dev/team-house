@@ -60,6 +60,8 @@ export function mountMessageList(
     when.dateTime = m.at;
     head.append(el('span', 'chat-who', name), when);
     if (m.kind === 'command') head.append(el('span', 'chat-kind', t('chat.kind.command')));
+    if (m.to !== 'all' && m.kind !== 'command')
+      head.append(el('span', 'chat-kind', t('chat.recipient', { name: whoOf(m.to).name })));
     const body = el('p', 'chat-text');
     body.append(...richText(formatChatMessageText(m, t)));
     if (who && !continued) li.append(avatar(who));
