@@ -1,6 +1,6 @@
 # Holat (STATUS)
 
-Yagona holat fayli. Sana: 2026-12-15, asos: `main` @ `1059da4` (#111 gacha). Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
+Asos — `main` @ `296af96`, #179 gacha. Sinov hisobotlari PR holati bilan alohida ko‘rsatilgan. Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
 Bosqich kodlari (T, C3, C4, D2, C7, R, B, E1, K, F, E2, E3) egasining rejasidan olingan. Har birining ma'nosi pastdagi "Qolgan bosqichlar" jadvalida.
 
 ## Bosqichlar (PR #1–#36)
@@ -77,6 +77,27 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 
 **PR #102–#111 birlashtirilgan:** `teamhouse` papkada `claude` kabi ishchi terminaliga ulanadi (`Ctrl+]` chiqadi; ulangan ishchida ruxsat so'rovi ilovada ushlab turilmaydi, xavfsizlik qarori, `cli-attach.md`); `teamhouse office`, `teamhouse claude|agy|codex|gemini [papka]`, TeamHouse banneri, Claude kirish oynasi "TeamHouse Code" (`apps/cli/src/rewrite.ts`), README uch bo'limga bo'lindi (#109). Soxta `claude` bilan sinalgan, haqiqiy `claude` bilan yo'q.
 
+## PR #112–#179
+
+| Yo‘nalish | `main` holati |
+| --- | --- |
+| CLI va platformalar | macOS arm64 DMG, Linux AppImage va Windows x64 o‘rnatuvchisi. Linux CLI orqali o‘rnatish va yangilash bor (#114, #147, #149, #162). |
+| Ishchilar va ish joylari | Rollar uchun model tanlash, tejash rejimi, tayyor jamoalar, alohida Git worktree va PR ochish (#120–#124, #134, #136, #145). |
+| Provayderlar va ofis | Add worker Claude Code, Codex CLI, Gemini CLI va Antigravity’ni taklif qiladi. Har provayderning sakkizta personaji bor. Jamoaviy vositalar Claude’da (#151, #153, #169, #171–#172). |
+| Chat va til | Inglizcha interfeys. Ovozni kiritish tili alohida. Ilova ishga tushganda oldingi chat o‘chiriladi (#155, #166–#167, #170). |
+| Barqarorlik | Vazifa taqsimoti va chat imkoniyatlari tekshiriladi. Qoralama bekor qilinadi. Parallel ishchi limiti saqlanadi. Worktree ishlamasa rozilik so‘raladi. Open PR tasdiqlangan commitni yuboradi (#174–#179). |
+
+Tayyor reliz — **0.6.6** (#173). #174–#179 `main`ga qo‘shilgan keyingi tuzatishlar. Yangi reliz tegi bu holat hisobotiga kirmaydi.
+
+## Keyingi takomillashtirishlar
+
+| PR | O‘zgarish |
+| --- | --- |
+| [#180](https://github.com/osimxon-dev/team-house/pull/180) | Welcome orqali istalgan provayder bilan boshlash |
+| [#181](https://github.com/osimxon-dev/team-house/pull/181) | History’da ishchi provayderi va Reopen imkoniyati |
+| [#182](https://github.com/osimxon-dev/team-house/pull/182) | Joriy chatni matn fayliga eksport qilish |
+| [#183](https://github.com/osimxon-dev/team-house/pull/183) | Reja kartasida ijrochi, bog‘liqlik va natija |
+
 ## Qolgan bosqichlar (egasining rejasi bo'yicha, tartib bilan)
 | Kod | Mazmuni | Kim | Holat |
 |---|---|---|---|
@@ -89,7 +110,7 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 | E1 | Teg, npm va release | Egasi, Release tekshiradi | `v0.4.0` tegi (`main` @ `a2aea0c`) qo'yilgan; npm'da `teamhouse@0.4.0` chiqqan; GitHub release `v0.4.0` publish qilingan (2026-12-15). B sinovi o'tkazilmagan |
 | F | Yuk sinovi: 3 ishchi, RSS, tsikl va 40 xabar limiti | Runtime, egasi ruxsati bilan | Boshlanmagan |
 | E2 | Litsenziyali art to'plami | UI, egasi to'plamni tanlaydi | Egasi qarori kutilmoqda |
-| E3 | Windows va macOS build (imzosiz) | Release | Windows o'rnatuvchisi CI'da yig'iladi (#97), haqiqiy kompyuterda sinalmagan. macOS ilova paketi boshlanmagan; CLI binarlari uch platformada (#84) |
+| E3 | Windows va macOS build (imzosiz) | Release | Windows o‘rnatuvchisi va macOS arm64 DMG yig‘iladi (#97, #114). Haqiqiy qurilmada sinov ochiq. CLI binarlari uch platformada (#84) |
 | G | Keyinroq: CLI (`npx teamhouse`), ofis muharriri kodi, ovoz V1–V4 | — | CLI tayyor (#76, #84, #98–#102, #111), ovoz PTT tayyor (#83); ofis muharriri boshlanmagan |
 
 **Hisobotlardagi ochiq texnik bandlar:**
@@ -100,10 +121,10 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 - "Personaj" tanlovi ishlaganidan keyin, eski standart (`worker-1`) bilan saqlangan ishchilar Tarixdan qayta ochilganda bir xil ko'rinadi (`sprite-choice.md`).
 - Ochiq (yorug') tema #91 polishida ko'zdan kechirilmagan (`unslop-polish.md`).
 - Windows: ConPTY terminal chiqishini o'zgartiradi, ishchining tayyorligini va "ishonasizmi" savolini aniqlash boshqacha ishlashi mumkin; Git Bash yo'q kompyuterda status line (limit); `codex`, `gemini`, `agy`; ovoz (libvosk faqat Linux) (`windows-build.md`).
-- Rasmiy release AppImage'ida `libvosk` yo'q (ovoz tugmasi "dvigatel yo'q" deydi): release CI'si uni yuklamaydi.
+- Linux AppImage ichiga `libvosk` qo‘shildi (#138).
 - `TEAMHOUSE_USER_DATA` bo'sh papkaga berilsa ham, ilova eski `@agentlounge` profilini nusxalaydi (`legacy.ts`): sinov profillarida foydalanuvchi ma'lumoti paydo bo'ladi (`cli-shell.md`).
 
-## Tekshiruv (2026-12-15, `main` @ `d99872e`)
+## Tarixiy tekshiruv (2026-12-15, `main` @ `d99872e`)
 `pnpm -r --workspace-concurrency=1 run test` → exit 0:
 - `apps/desktop`: 785 o'tdi, 2 o'tkazib yuborilgan (`test/real.test.ts`, `TEAMHOUSE_REAL=1` talab qiladi)
 - `apps/worker`: 125

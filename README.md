@@ -93,7 +93,7 @@ Without Node: take `teamhouse-linux-x64`, `teamhouse-win32-x64.exe` or `teamhous
 
 TeamHouse does **not** update itself. To see whether there is a new version, check [Releases](https://github.com/osimxon-dev/team-house/releases) or the download page. Stop your workers and quit the app first.
 
-Your settings, worker list and chat are stored outside the program, so they stay after an update.
+Your settings and saved workers stay after an update. Team chat starts empty each time the app opens.
 
 | What                  | How to update                                                                                                                                                                |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,7 +110,7 @@ The command and the app are versioned and published separately, so their numbers
 ### First run
 
 1. **From a terminal:** type `teamhouse` in your project folder. The app starts in the background, a worker opens for that folder and its terminal appears in the same window. **Or from the app:** open it (or `teamhouse open`), press **Add worker** and pick a specific project folder, not your whole home folder. You can also start a ready-made team.
-2. On first launch a **doctor** screen checks that the tool is installed and signed in and that the terminal module works. Follow the advice on any red row.
+2. The first-launch **doctor** checks Claude Code installation and sign-in, along with the terminal module. Other AI tools use their own sign-in in the terminal.
 3. The first time a tool enters a folder it asks whether you trust it. Choose the answer yourself in the worker's terminal (Claude defaults to "No, exit", so do not press Enter blindly).
 4. Write to any worker in its terminal. Team chat delivers messages to Claude Code workers.
 
@@ -140,10 +140,10 @@ teamhouse open                    # open the app window
 
 - **Office:** workers sit at their desks and show what they are doing.
 - **Terminal:** the selected worker's terminal.
-- **Chat:** you and the workers in one chat. The coordinator drafts a plan, you approve it, the workers take the tasks. The microphone button (beta) asks before downloading a language model.
+- **Chat:** send messages to Claude workers. The coordinator drafts a plan for your approval. Use **Cancel plan** for a draft or proposal and **Stop team** for an approved plan. If your build offers **Export chat**, save important messages before quitting. The microphone button (beta) asks before downloading a language model.
 - **Permissions and changes:** answer requests, see what changed, revert it if needed.
 - **Usage and limits:** tokens per worker and task, and your 5-hour and weekly limit.
-- **Settings** (menu ⋯): language, notifications, models per role, and limit saving options (off by default).
+- **Settings** (menu ⋯): notifications, models per role, and limit saving options (off by default). The interface is in English. Voice input has its own language selector.
 
 ### Be careful
 
@@ -156,7 +156,7 @@ teamhouse open                    # open the app window
 - TeamHouse itself sends nothing to any server: no telemetry, no statistics, no automatic updates. The app only talks to itself on this computer (`127.0.0.1`); spell checking is off because on Linux it downloads a dictionary.
 - Workers run through the official tools. Your prompts, chat messages and the files they read go to that tool's company (Anthropic for Claude), exactly as when you use it yourself. Their terms and privacy policy apply.
 - TeamHouse does not read Claude's credentials and does not change your global settings (`~/.claude/settings.json`).
-- The worker list, chat and log stay on this computer. Where: [docs/install.md](docs/install.md#data-location), or menu (⋯) → "About".
+- The worker list, current chat and log are stored locally. The app clears its prior chat on startup. Where: [docs/install.md](docs/install.md#data-location), or menu (⋯) → "About".
 
 ## Troubleshooting
 
