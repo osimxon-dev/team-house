@@ -222,6 +222,24 @@ void app.whenReady().then(async () => {
       const err = await shell.openPath(dirname(file));
       if (err) throw new Error(err);
     },
+    saveChat: async (transcript) => {
+      const parent = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+      const options = {
+        title: 'Export TeamHouse chat',
+        defaultPath: 'teamhouse-chat.txt',
+        filters: [{ name: 'Text files', extensions: ['txt'] }],
+      };
+      const result = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options);
+      if (result.canceled || !result.filePath) return false;
+      try {
+        await writeFile(result.filePath, transcript, { flag: 'wx' });
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code === 'EEXIST')
+          throw new Error('Choose a new filename for the chat export.', { cause: e });
+        throw e;
+      }
+      return true;
+    },
     pickFolder: async () => {
       const parent = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
       const opts = { properties: ['openDirectory' as const], title: 'Choose a project folder' };

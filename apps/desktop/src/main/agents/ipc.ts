@@ -53,6 +53,8 @@ export interface IpcOptions {
   store?: SqliteStore;
   /** Opens the system folder dialog; resolves to the chosen path or null when cancelled. */
   pickFolder?: () => Promise<string | null>;
+  /** Saves chat to a path explicitly chosen by the user. */
+  saveChat?: (transcript: string) => Promise<boolean>;
   /** Runs the doctor checks (first-run and doctor.run). */
   doctor?: () => Promise<{ id: string; ok: boolean; detail: string }[]>;
   /** Shows the error log file in the system file manager (`logs.open`). */
@@ -125,6 +127,24 @@ export function registerAgentIpc(ipc: IpcLike, manager: AgentManager, opts: IpcO
       return { checks: await opts.doctor() };
     },
     'chat.history': (i: { limit?: number }) => manager.chatHistory(i.limit),
+    'chat.export': async () => {
+      if (!opts.saveChat) throw new AgentError('internal', 'saving chat is unavailable');
+      const db = needStore();
+      const messages = db.recentMessages(-1); // SQLite LIMIT -1 returns every message from this run.
+      if (!messages.length) return { saved: false };
+      const names = new Map([
+        ['user', 'You'],
+        ['system', 'TeamHouse'],
+        ['all', 'Everyone'],
+      ]);
+      const name = (id: string): string => {
+        const label = names.get(id) ?? db.getSession(id)?.name ?? id;
+        names.set(id, label);
+        return label.replace(/[\r\n]+/g, ' ');
+      };
+      const transcript = messages.map((m) => `[${m.at}] ${name(m.from)} → ${name(m.to)}\n${m.text}`).join('\n\n');
+      return { saved: await opts.saveChat(`TeamHouse chat\n\n${transcript}\n`) };
+    },
     'projects.list': () => needStore().listProjects(),
     'projects.add': async (i: { path: string }) => {
       const real = await resolveFolder(i.path);
