@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A comma or colon after an `@name` mention in the chat no longer makes the worker unknown.
+- The usage of Codex, Gemini and Antigravity workers shows as unknown instead of 0 tokens.
+- When new team work waits for a Codex or Gemini worker, the chat says so: nothing is typed into their terminals.
+
 ## [1.0.1] - 2026-12-21
 
 ### Fixed
