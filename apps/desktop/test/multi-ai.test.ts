@@ -50,6 +50,9 @@ it('lets Claude coordinate Codex and Gemini on one approved plan through real MC
   ).toBe(false);
   const plan = t.manager.currentPlan()!;
   expect((await t.call('plan.approve', { planId: plan.id })).ok).toBe(true);
+  // Nothing is typed into them, so the chat tells the user to pass the work on.
+  const notices = t.manager.chatHistory().filter((m) => m.key === 'chat.system.copyPrompt');
+  expect(notices.map((m) => m.params?.['name']).sort()).toEqual(['Codex', 'Gemini']);
   for (const [mcp, key] of [
     [codexMcp, 'a'],
     [geminiMcp, 'b'],

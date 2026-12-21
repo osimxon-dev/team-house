@@ -25,7 +25,7 @@ export function sendPayload(raw: string, mode: ChatMode, workers: readonly Pick<
   const matches = workers.filter(({ name }) => {
     const end = name.length + 1;
     return (
-      text.slice(1, end).toLowerCase() === name.toLowerCase() && (end === text.length || /\s/.test(text[end] ?? ''))
+      text.slice(1, end).toLowerCase() === name.toLowerCase() && (end === text.length || /[\s,:]/.test(text[end] ?? ''))
     );
   });
   const length = Math.max(0, ...matches.map(({ name }) => name.length));
@@ -33,7 +33,11 @@ export function sendPayload(raw: string, mode: ChatMode, workers: readonly Pick<
   if (recipients.length > 1) return { error: 'chat.mentionAmbiguous' } as const;
   const target = recipients[0];
   if (!target) return { error: 'chat.mentionUnknown' } as const;
-  const body = text.slice(length + 1).trim();
+  // "@Ada, run the tests": the comma or colon after the name is not part of the message.
+  const body = text
+    .slice(length + 1)
+    .replace(/^[,:]/, '')
+    .trim();
   return body ? ({ text: body, mode, to: target.id } as const) : ({ error: 'chat.mentionEmpty' } as const);
 }
 

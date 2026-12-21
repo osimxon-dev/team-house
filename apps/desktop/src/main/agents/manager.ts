@@ -559,6 +559,18 @@ export class AgentManager {
     for (const id of ids) {
       const e = this.live.get(id);
       if (!e || this.chat?.guard.frozen) continue;
+      // Nothing is typed into Codex or Gemini (no hook says when it is safe), so the user has to pass the work on.
+      if (!PROVIDERS[providerOf(e.session.provider)].integrated) {
+        const { name } = e.session;
+        this.chat?.system(
+          `${name} has new team work. Open its terminal and paste the prompt from "Copy team prompt".`,
+          {
+            key: 'chat.system.copyPrompt',
+            params: { name },
+          },
+        );
+        continue;
+      }
       e.nudgeDue += 1;
       e.teamNudge = true;
       this.tryDeliver(e);

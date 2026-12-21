@@ -139,6 +139,9 @@ it('routes a leading mention by the longest full worker name and refuses ambiguo
     mode: 'chat',
     to: 'long',
   });
+  for (const text of ['@Ada Test, run checks', '@ada test: run checks'])
+    expect(sendPayload(text, 'chat', workers)).toMatchObject({ text: 'run checks' });
+  expect(sendPayload('@Ada Test,', 'chat', workers)).toEqual({ error: 'chat.mentionEmpty' });
   expect(sendPayload('@Adaline hi', 'chat', workers)).toEqual({ error: 'chat.mentionUnknown' });
   expect(sendPayload('@Ada Test', 'chat', workers)).toEqual({ error: 'chat.mentionEmpty' });
   expect(sendPayload('@Ada hi', 'chat', [...workers, { id: 'other', name: 'Ada' }])).toEqual({
