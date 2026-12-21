@@ -76,7 +76,9 @@ function appCandidates(e: Env): string[] {
   if (e.platform === 'linux') {
     out.push('/opt/TeamHouse/teamhouse');
     const dir = join(e.home, 'Applications');
-    for (const f of e.listDir(dir)) if (/^TeamHouse.*\.AppImage$/i.test(f)) out.push(join(dir, f));
+    // Newest version first: an older download may still lie next to it (numeric, so 1.10.0 is after 1.9.0).
+    const found = e.listDir(dir).filter((f) => /^TeamHouse.*\.AppImage$/i.test(f));
+    for (const f of found.sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))) out.push(join(dir, f));
   } else if (e.platform === 'darwin') {
     out.push('/Applications/TeamHouse.app', join(e.home, 'Applications', 'TeamHouse.app'));
   } else if (e.platform === 'win32') {

@@ -283,6 +283,14 @@ describe('open', () => {
     expect(await run('open')).toBe(0);
     expect(rig.launched[0]?.command).toBe(appImage);
   });
+  it('starts the newest AppImage when older ones are left in ~/Applications', async () => {
+    rig.env.platform = 'linux';
+    const files = ['0.8.0', '1.9.0', '1.10.0'].map((v) => `TeamHouse-${v}-x86_64.AppImage`);
+    rig.env.listDir = () => files;
+    rig.env.exists = (p) => p.endsWith('.AppImage');
+    expect(await run('open')).toBe(0);
+    expect(rig.launched[0]?.command).toBe(join(rig.env.home, 'Applications', 'TeamHouse-1.10.0-x86_64.AppImage'));
+  });
   it('uses `open -a` for a macOS bundle', async () => {
     rig.env.platform = 'darwin';
     rig.env.exists = (p) => p === '/Applications/TeamHouse.app';
