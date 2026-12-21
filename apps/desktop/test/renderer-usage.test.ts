@@ -1,6 +1,7 @@
 import type { AgentEvent, AgentSession } from '@teamhouse/shared';
 import { describe, expect, it } from 'vitest';
 import { AgentStore } from '../src/renderer/state/store';
+import { UsageTracker } from '../src/renderer/state/usageTracker';
 
 const makeAgent = (id: string, name: string, role = 'frontend'): AgentSession => ({
   id,
@@ -153,4 +154,32 @@ describe('UsageTracker via AgentStore', () => {
     expect(store.workerUsages()[0]?.inputTokens).toBe(80604);
     expect(store.taskUsages()[0]?.inputTokens).toBe(80604);
   });
+});
+
+it('shows the usage of a tool that does not report it as unknown, not as 0', () => {
+  const tracker = new UsageTracker();
+  const agent = (id: string, provider?: 'codex') => ({
+    id,
+    name: id,
+    role: 'developer',
+    projectPath: '/p',
+    spriteKey: 'mia',
+    status: 'idle' as const,
+    isCoordinator: false,
+    startedAt: '2026-12-21T00:00:00.000Z',
+    ...(provider ? { provider } : {}),
+  });
+  tracker.apply({
+    v: 1,
+    seq: 1,
+    ts: '2026-12-21T00:00:00.000Z',
+    type: 'agents.snapshot',
+    payload: { agents: [agent('claude-one'), agent('codex-one', 'codex')] },
+  });
+  expect(tracker.workerUsages().map((w) => [w.sessionId, !!w.usageUnknown])).toEqual(
+    expect.arrayContaining([
+      ['claude-one', false],
+      ['codex-one', true],
+    ]),
+  );
 });

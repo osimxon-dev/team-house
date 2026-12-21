@@ -37,10 +37,10 @@ export class UsageTracker {
     switch (e.type) {
       case 'agents.snapshot':
         for (const w of this.workers.values()) w.active = false;
-        for (const a of e.payload.agents) this.upsertWorker(a.id, a.name, a.role, true);
+        for (const a of e.payload.agents) this.upsertWorker(a.id, a.name, a.role, true, a.provider);
         break;
       case 'agent.added':
-        this.upsertWorker(e.payload.id, e.payload.name, e.payload.role, true);
+        this.upsertWorker(e.payload.id, e.payload.name, e.payload.role, true, e.payload.provider);
         break;
       case 'agent.updated': {
         const w = this.workers.get(e.payload.id);
@@ -143,7 +143,7 @@ export class UsageTracker {
     return this.taskOrder.map((id) => this.tasks.get(id)!).filter(Boolean);
   }
 
-  private upsertWorker(sessionId: string, name: string, role: string, active: boolean): void {
+  private upsertWorker(sessionId: string, name: string, role: string, active: boolean, provider?: string): void {
     const cur = this.workers.get(sessionId);
     if (cur) {
       cur.name = name;
@@ -159,6 +159,8 @@ export class UsageTracker {
         rawInputTokens: 0,
         cacheCreationTokens: 0,
         cacheReadTokens: 0,
+        // Only Claude reports its usage: for the other tools "0" would be a made-up number.
+        ...(provider && provider !== 'claude' ? { usageUnknown: true } : {}),
         active,
       });
     }
