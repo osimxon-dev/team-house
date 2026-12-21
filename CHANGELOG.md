@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-21
+
 ### Fixed
 
-- `teamhouse open` starts the newest downloaded app when an older one is still in `~/Applications`.
+- `teamhouse open` starts the newest downloaded app when an older one is still in `~/Applications` (#197).
 
 ## [1.0.0] - 2026-12-20
 
