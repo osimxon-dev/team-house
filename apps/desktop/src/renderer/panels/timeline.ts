@@ -1,6 +1,7 @@
 // Timeline view: chronological feed of tasks, file changes, chat messages, and permission requests.
 import type { AgentEvent } from '@teamhouse/shared';
-import { getLocale, t } from '../i18n';
+import { clockText } from '../agents/guests';
+import { t } from '../i18n';
 import { el } from '../utils/dom';
 import type { PanelContext } from './context';
 import {
@@ -19,14 +20,6 @@ export interface TimelineView {
 
 const TIMELINE_EVENTS = new Set<string>(['task.updated', 'file.changed', 'chat.message', 'permission.requested']);
 const KINDS: readonly TimelineKind[] = ['task', 'file', 'chat', 'permission'];
-
-const fmtTime = (at: string): string => {
-  if (!at) return '';
-  const d = new Date(at);
-  return Number.isNaN(d.getTime())
-    ? ''
-    : d.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-};
 
 export function createTimelineView(ctx: PanelContext): TimelineView {
   const { title, body, bridge, store, nameOf } = ctx;
@@ -70,7 +63,7 @@ export function createTimelineView(ctx: PanelContext): TimelineView {
   function renderRow(row: TimelineRow): HTMLLIElement {
     const li = el('li', 'timeline-row');
     const head = el('div', 'row-head');
-    const time = el('time', 'timeline-time muted', fmtTime(row.at));
+    const time = el('time', 'timeline-time muted', clockText(row.at));
     if (row.at) time.dateTime = row.at;
     head.append(
       time,

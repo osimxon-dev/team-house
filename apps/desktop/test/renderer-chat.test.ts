@@ -149,3 +149,9 @@ it('routes a leading mention by the longest full worker name and refuses ambiguo
   });
   expect(sendPayload('@Ada Test hi', 'command', workers)).toEqual({ text: '@Ada Test hi', mode: 'command', to: 'all' });
 });
+
+it('writes the time of day one way everywhere: 24 hours, no AM or PM', async () => {
+  const { clockText } = await import('../src/renderer/agents/guests');
+  expect(clockText(new Date(2026, 0, 2, 14, 5).toISOString())).toBe('14:05');
+  expect(clockText('')).toBe('');
+});
