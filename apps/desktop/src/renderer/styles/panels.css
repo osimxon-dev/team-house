@@ -165,11 +165,6 @@ details > summary {
     margin: 0;
   }
 }
-@media (min-width: 901px) {
-  #perm-bubble {
-    display: none;
-  }
-}
 /* Timeline: flat filter bar and single-line kind tag in the accent colour (--color-accent). */
 .timeline-filters {
   display: flex;
