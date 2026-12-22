@@ -26,6 +26,8 @@ export interface Slot {
   /** Where it would start if the user had not moved the desk. */
   homeX: number;
   homeY: number;
+  /** Put away by the user: not drawn, and its floor is free. */
+  away: boolean;
   /** Seated feet position and the row corridor used to walk in, in logical pixels. */
   seatX: number;
   seatY: number;
@@ -112,6 +114,8 @@ export interface OfficeArrangement {
   coffee: 'left' | 'center';
   /** Pieces the user has dragged. */
   moved?: Moves;
+  /** Empty desks the user has put away. One comes back while a worker needs it. */
+  away?: readonly number[];
   /** The desk in the user's hand: it follows the pointer and may cover others until it is let go. */
   held?: { slot: number; x: number; y: number };
 }
@@ -163,7 +167,8 @@ export function computeLayout(
   // Down to the reading corner (or the window's edge), but never above the last row.
   const bottom = Math.max(top + (grid.rows - 1) * cellH, (band ? band.y : lh) - 50);
   const deskArea = { x: MARGIN, y: top, w: Math.max(0, zx - MARGIN - DESK_W - MARGIN), h: bottom - top };
-  const placed = placeDesks(homes, deskArea, arrangement.moved ?? {});
+  const away = new Set(arrangement.away);
+  const placed = placeDesks(homes, deskArea, arrangement.moved ?? {}, away);
   const held = arrangement.held;
   if (held && placed[held.slot]) placed[held.slot] = clampTo(deskArea, held.x, held.y);
   const slots = placed.map(({ x: ox, y: oy }, i): Slot => {
@@ -184,6 +189,7 @@ export function computeLayout(
       oy,
       homeX: home.x,
       homeY: home.y,
+      away: away.has(i),
       seatX: ox + 9,
       seatY: oy + 37,
       corridorY: oy + 41,
@@ -271,8 +277,15 @@ function rooms(
   };
 }
 
-/** Keeps every agent in the slot it already has; new agents take the lowest free one. */
-export function assignSlots(previous: ReadonlyMap<string, number>, ids: readonly string[]): Map<string, number> {
+/** The desk a new worker should get, or undefined to take the lowest free one. */
+export type PickSlot = (used: ReadonlySet<number>) => number | undefined;
+
+/** Keeps every agent in the slot it already has; new agents take the preferred or else the lowest free one. */
+export function assignSlots(
+  previous: ReadonlyMap<string, number>,
+  ids: readonly string[],
+  prefer?: PickSlot,
+): Map<string, number> {
   const next = new Map<string, number>();
   const used = new Set<number>();
   for (const id of ids) {
@@ -282,9 +295,9 @@ export function assignSlots(previous: ReadonlyMap<string, number>, ids: readonly
       used.add(slot);
     }
   }
-  let free = 0;
   for (const id of ids) {
     if (next.has(id)) continue;
+    let free = prefer?.(used) ?? 0;
     while (used.has(free)) free++;
     next.set(id, free);
     used.add(free);

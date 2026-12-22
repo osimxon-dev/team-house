@@ -43,6 +43,13 @@ test('desks are dragged in the office, workers swap, and the layout survives a r
   await expect(page.locator('#app')).toHaveAttribute('data-tab', 'office');
   const moved = await box(page, 'Move empty desk 5');
 
+  // Empty desks can be put away and brought back.
+  await page.getByRole('button', { name: 'Put away empty desk 3' }).click();
+  await page.getByRole('button', { name: 'Put away empty desk 4' }).click();
+  await expect(page.getByRole('button', { name: 'Move empty desk 4' })).toHaveCount(0);
+  await tray.getByRole('button', { name: 'Add desk (2)' }).click();
+  await expect(page.getByRole('button', { name: 'Move empty desk 4' })).toBeVisible();
+
   await tray.getByRole('radio', { name: 'Aligned' }).check({ force: true });
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -57,6 +64,8 @@ test('desks are dragged in the office, workers swap, and the layout survives a r
   await expect(next.getByRole('radio', { name: 'Aligned' })).toBeChecked();
   const saved = await next.evaluate(() => localStorage.getItem('teamhouse.officeArrangement'));
   expect(Object.keys(JSON.parse(saved!).moved)).toEqual(['desk4']);
+  expect(JSON.parse(saved!).away).toEqual([2]);
+  await expect(next.getByRole('button', { name: 'Move empty desk 3' })).toHaveCount(0);
   expect(moved.width).toBeGreaterThan(0);
 
   // Escape puts everything back.

@@ -69,7 +69,10 @@ export function layoutFor(
   dpr = 1,
   arrangement?: OfficeArrangement,
 ): Layout {
-  return computeLayout(width, height, scene.maxSlot() + 1, dpr, arrangement);
+  // A desk somebody sits at is never away.
+  const taken = new Set(scene.list().map((p) => p.slot));
+  const shown = arrangement?.away && { ...arrangement, away: arrangement.away.filter((i) => !taken.has(i)) };
+  return computeLayout(width, height, scene.maxSlot() + 1, dpr, shown ?? arrangement);
 }
 
 function drawBubble(c: Ctx, kind: Bubble, x: number, y: number, frame: number): void {
@@ -348,7 +351,9 @@ export class OfficeRenderer {
 
     // Back to front: a desk the user moved down stands before the ones above it, and the desk in hand before all.
     const held = L.held;
-    const desks = [...L.slots].sort((a, b) => Number(a.index === held) - Number(b.index === held) || a.oy - b.oy);
+    const desks = L.slots
+      .filter((s) => !s.away)
+      .sort((a, b) => Number(a.index === held) - Number(b.index === held) || a.oy - b.oy);
     for (const s of desks) {
       const p = byslot.get(s.index);
       const t = p ? scene.progress(p, now) : 0;
