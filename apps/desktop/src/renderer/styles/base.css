@@ -45,6 +45,9 @@ button.danger {
   color: var(--color-danger);
   border-color: var(--color-danger);
 }
+button.danger[data-asked] {
+  background: var(--color-danger-soft);
+}
 button:disabled {
   opacity: 0.5;
   cursor: default;
