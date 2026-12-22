@@ -1,20 +1,18 @@
 // One tab bar at every width: Office | Terminal | Chat. The chosen pane fills the window; the others stay in the page.
-// The Terminal tab needs a selected worker.
 export type Tab = 'chat' | 'office' | 'terminal';
 
 export interface Tabs {
   setTab(tab: Tab): void;
-  /** Marks the current tab and turns the Terminal tab off while no worker is selected. */
+  /** Marks the current tab. */
   syncTabs(): void;
 }
 
 /** Wires the tab buttons. Nothing is drawn until `syncTabs` or `setTab` is called. */
-export function setupTabs(app: HTMLElement, selectedId: () => string | null): Tabs {
+export function setupTabs(app: HTMLElement): Tabs {
   for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tab-btn]'))) {
     b.addEventListener('click', () => {
-      const tab = b.dataset['tabBtn'] as Tab;
-      // The terminal of the selected worker stays open behind the Office tab; showing it again refits it (ResizeObserver).
-      if (tab !== 'terminal' || selectedId()) setTab(tab);
+      // The terminal of the selected worker stays open behind the other tabs; showing it again refits it (ResizeObserver).
+      setTab(b.dataset['tabBtn'] as Tab);
     });
   }
   function setTab(tab: Tab): void {
@@ -22,10 +20,8 @@ export function setupTabs(app: HTMLElement, selectedId: () => string | null): Ta
     syncTabs();
   }
   function syncTabs(): void {
-    if (app.dataset['tab'] === 'terminal' && !selectedId()) app.dataset['tab'] = 'office';
     for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tab-btn]'))) {
       b.setAttribute('aria-selected', String(b.dataset['tabBtn'] === app.dataset['tab']));
-      if (b.dataset['tabBtn'] === 'terminal') b.disabled = !selectedId();
     }
   }
   return { setTab, syncTabs };
