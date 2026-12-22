@@ -14,7 +14,14 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+.term-head > [data-term-title] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .term-actions {
+  flex: none;
   display: flex;
   gap: var(--space-1);
 }
@@ -38,8 +45,14 @@
 .term-host {
   flex: 1 1 0;
   min-height: 0;
-  padding: 0 var(--space-3) var(--space-2);
   overflow: hidden;
+}
+/* On xterm itself, not on its box: the fit addon takes only this padding off before it counts columns and rows. */
+.term-host .xterm {
+  padding: 0 var(--space-3) var(--space-2);
+}
+.term-host .xterm .xterm-viewport {
+  background: transparent; /* xterm's black would show around the padding */
 }
 /* The workers over the terminal: one row, swiped when it is too long. */
 .worker-strip {
