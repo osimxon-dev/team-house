@@ -1,7 +1,7 @@
 // Scene state: who is in the office, where, and whether they are walking in or out. Pure; no canvas.
 import type { AgentSession } from '@teamhouse/shared';
 import { isGone } from './behavior.js';
-import { assignSlots } from './layout.js';
+import { assignSlots, type PickSlot } from './layout.js';
 
 export const ENTER_MS = 1800;
 export const LEAVE_MS = 1400;
@@ -16,6 +16,8 @@ export interface Presence {
 
 export class Scene {
   private entries = new Map<string, Presence>();
+  /** Which desk a newcomer should get (the office editor keeps them off desks that were put away). */
+  pickSlot?: PickSlot;
 
   /** Reconciles with the authoritative list. `now` is a millisecond clock. */
   /** `instant`: agents that are already there (first snapshot) sit at their desks instead of walking in. */
@@ -29,7 +31,7 @@ export class Scene {
         ...[...this.entries].filter(([, e]) => e.leavingAt !== undefined).map(([id]) => id),
       ]),
     ];
-    const slots = assignSlots(prevSlots, ids);
+    const slots = assignSlots(prevSlots, ids, this.pickSlot);
 
     for (const a of present) {
       const existing = this.entries.get(a.id);

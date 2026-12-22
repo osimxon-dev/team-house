@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_ARRANGEMENT, DESK_W, computeLayout, routeTo, type Layout } from '../src/layout.js';
 import { deskKey, dropDesk, type Moves } from '../src/place.js';
 import { Scene } from '../src/scene.js';
-import { hitTest } from '../src/draw.js';
+import { hitTest, layoutFor } from '../src/draw.js';
 
 const SIZES = [
   [1440, 794],
@@ -54,6 +54,35 @@ describe('moved desks', () => {
     expect(L.slots[0]!.ox).toBe(t.ox - 4);
     expect(L.slots[1]!.ox).toBe(t.ox);
     expect(L.held).toBe(0);
+  });
+});
+
+describe('desks put away', () => {
+  const person = (id: string) => ({ id, name: id, status: 'typing' }) as never;
+
+  it('free their floor for other desks', () => {
+    const moved: Moves = { desk0: [49, 0] };
+    const blocked = computeLayout(1440, 794, 1, 1, { ...DEFAULT_ARRANGEMENT, moved });
+    const free = computeLayout(1440, 794, 1, 1, { ...DEFAULT_ARRANGEMENT, moved, away: [1] });
+    expect(blocked.slots[0]!.ox).toBe(blocked.slots[0]!.homeX);
+    expect(free.slots[0]!.ox).toBe(free.slots[1]!.homeX);
+    expect(free.slots.map((s) => s.away)).toEqual([false, true, false, false, false, false, false, false]);
+    expect(dropDesk(free.slots, free.deskArea, 2, free.slots[1]!.homeX, free.slots[1]!.homeY)).toEqual({ swap: 0 });
+  });
+
+  it('come back while somebody sits there, and newcomers take a desk on the floor', () => {
+    const scene = new Scene();
+    const arrangement = { ...DEFAULT_ARRANGEMENT, away: [0, 1] };
+    scene.pickSlot = (used) => [2, 3].find((i) => !used.has(i));
+    scene.setAgents([person('a'), person('b')], 0, true);
+    expect(scene.list().map((p) => p.slot)).toEqual([2, 3]);
+    scene.setAgents([person('a'), person('b'), person('c')], 0, true); // no desk left: one comes back
+    expect(scene.get('c')!.slot).toBe(0);
+    expect(
+      layoutFor(scene, 1440, 794, 1, arrangement)
+        .slots.map((s) => s.away)
+        .slice(0, 3),
+    ).toEqual([false, true, false]);
   });
 });
 

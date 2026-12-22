@@ -21,8 +21,13 @@ export function clampTo(area: Zone, x: number, y: number): Pt {
   };
 }
 
-/** The corner of every desk after the saved moves. A move that no longer fits (a smaller window) is ignored. */
-export function placeDesks(homes: readonly Pt[], area: Zone, moves: Moves): Pt[] {
+/** The corner of every desk after the saved moves. Desks put away take no floor. A move that no longer fits (a smaller window) is ignored. */
+export function placeDesks(
+  homes: readonly Pt[],
+  area: Zone,
+  moves: Moves,
+  away: ReadonlySet<number> = new Set(),
+): Pt[] {
   const out = homes.map((h, i) => {
     const m = moves[deskKey(i)];
     return m ? clampTo(area, h.x + m[0], h.y + m[1]) : h;
@@ -31,7 +36,7 @@ export function placeDesks(homes: readonly Pt[], area: Zone, moves: Moves): Pt[]
   for (let again = true; again;) {
     again = false;
     out.forEach((p, i) => {
-      if (p === homes[i] || !out.some((q, j) => j !== i && overlap(p, q))) return;
+      if (p === homes[i] || away.has(i) || !out.some((q, j) => j !== i && !away.has(j) && overlap(p, q))) return;
       out[i] = homes[i]!;
       again = true;
     });
@@ -46,7 +51,7 @@ export type Drop = { at: Pt } | { swap: number };
  * change places, otherwise it stands at the nearest free position, or null when there is none close by.
  */
 export function dropDesk(slots: readonly Slot[], area: Zone, slot: number, x: number, y: number): Drop | null {
-  const others = slots.filter((s) => s.index !== slot);
+  const others = slots.filter((s) => s.index !== slot && !s.away);
   const on = others.find((s) => Math.abs(s.ox - x) < W / 2 && Math.abs(s.oy - y) < H / 2);
   if (on) return { swap: on.index };
   const want = clampTo(area, x, y);

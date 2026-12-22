@@ -30,6 +30,17 @@
   transform: none;
   cursor: grabbing;
 }
+/* The x of an empty desk, in its top right corner. */
+.desk-away {
+  position: absolute;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  line-height: 1;
+}
+#pane-office {
+  position: relative;
+}
 #office-editor {
   position: absolute;
   top: var(--space-2);
@@ -47,9 +58,6 @@
 #office-editor p {
   margin: 0;
   font-size: var(--text-sm);
-}
-#office-editor [role='status']:empty {
-  display: none;
 }
 .edit-head {
   display: flex;
@@ -99,20 +107,41 @@
   border-radius: 4px;
   image-rendering: pixelated;
 }
-/* Phones: the wall is too low for the tray, so it sits at the bottom, over the reading corner. */
-@media (max-width: 600px) {
+/* A small window has no wall to spare: the tray gets its own room above the office, which keeps its size and scrolls. */
+@media (max-width: 980px), (max-height: 720px) {
   #office-editor {
-    top: auto;
-    bottom: var(--space-2);
+    position: static;
+    max-width: none;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    order: -1;
   }
-  #office-editor .muted {
-    display: none;
+  .office-wrap[data-editing] {
+    overflow: hidden auto;
+    scrollbar-width: none; /* a bar would change the width of the office */
+  }
+  .office-wrap[data-editing] > #office,
+  .office-wrap[data-editing] > .desk-layer {
+    height: calc(100% + var(--tray));
   }
   .edit-choices {
-    gap: var(--space-2);
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    padding: 4px; /* room for the focus ring */
+    overflow-x: auto;
   }
+  .edit-cards {
+    flex: none;
+  }
+}
+@media (max-width: 600px) {
   .edit-head h2 {
-    flex: 1;
+    display: none;
+  }
+  #office-editor .muted {
+    flex-basis: 100%;
+    min-height: 2.8em; /* two lines, so a short message does not move the office */
+    font-size: var(--text-xs);
   }
   .edit-cards canvas {
     height: 48px;

@@ -17,6 +17,9 @@ function movesFrom(value: unknown): NonNullable<OfficeArrangement['moved']> {
   return Object.fromEntries(ok) as NonNullable<OfficeArrangement['moved']>;
 }
 
+const awayFrom = (value: unknown): number[] =>
+  Array.isArray(value) ? [...new Set(value.filter((n) => Number.isSafeInteger(n) && n >= 0 && n < 100))] : [];
+
 export function arrangementFrom(value: unknown): OfficeArrangement {
   const v = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
   return {
@@ -24,6 +27,7 @@ export function arrangementFrom(value: unknown): OfficeArrangement {
     rooms: CHOICES.rooms.find((c) => c === v['rooms']) ?? DEFAULT_ARRANGEMENT.rooms,
     coffee: CHOICES.coffee.find((c) => c === v['coffee']) ?? DEFAULT_ARRANGEMENT.coffee,
     moved: movesFrom(v['moved']),
+    away: awayFrom(v['away']),
   };
 }
 

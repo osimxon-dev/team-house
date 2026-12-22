@@ -20,7 +20,12 @@ export interface EditableDesk {
 export interface OfficeEditing {
   arrangement(): OfficeArrangement;
   setArrangement(value: OfficeArrangement): void;
+  /** The desks on the floor. */
   desks(): EditableDesk[];
+  /** Puts an empty desk away; `bringBack` returns the last one. */
+  putAway(slot: number): void;
+  bringBack(): void;
+  awayCount(): number;
   /** The desk follows the pointer: its corner at (x, y) in CSS pixels. */
   holdDesk(slot: number, x: number, y: number): void;
   /** Lets the desk go there. Returns the desk it changed places with, 'moved', or null when it went back. */
@@ -42,6 +47,13 @@ export function createOfficeEditing(
   const toLogical = (v: number): number => (v * layout().dpr) / layout().k;
   const toCss = (v: number): number => (v * layout().k) / layout().dpr;
   const sitting = (slot: number): string | undefined => scene.list().find((p) => p.slot === slot)?.agent.id;
+  const awayNow = (): number[] =>
+    layout()
+      .slots.filter((s) => s.away)
+      .map((s) => s.index);
+  // Newcomers sit at a desk that is on the floor while there is one.
+  scene.pickSlot = (used) =>
+    layout().slots.find((s) => !arrangement.away?.includes(s.index) && !used.has(s.index))?.index;
   return {
     arrangement: () => (held ? { ...arrangement, held } : arrangement),
     setArrangement: (value) => {
@@ -54,11 +66,21 @@ export function createOfficeEditing(
           .filter((p) => p.leavingAt === undefined)
           .map((p) => [p.slot, p.agent.name]),
       );
-      return layout().slots.map((s) => {
-        const worker = names.get(s.index);
-        const box = { x: toCss(s.ox), y: toCss(s.oy), w: toCss(40), h: toCss(41) };
-        return { slot: s.index, ...(worker === undefined ? {} : { worker }), ...box };
-      });
+      return layout()
+        .slots.filter((s) => !s.away)
+        .map((s) => {
+          const worker = names.get(s.index);
+          const box = { x: toCss(s.ox), y: toCss(s.oy), w: toCss(40), h: toCss(41) };
+          return { slot: s.index, ...(worker === undefined ? {} : { worker }), ...box };
+        });
+    },
+    awayCount: () => awayNow().length,
+    putAway: (slot) => {
+      if (!sitting(slot)) arrangement = { ...arrangement, away: [...(arrangement.away ?? []), slot] };
+    },
+    bringBack: () => {
+      const last = arrangement.away?.filter((s) => awayNow().includes(s)).at(-1);
+      arrangement = { ...arrangement, away: (arrangement.away ?? []).filter((s) => s !== last) };
     },
     holdDesk: (slot, x, y) => {
       held = { slot, x: toLogical(x), y: toLogical(y) };

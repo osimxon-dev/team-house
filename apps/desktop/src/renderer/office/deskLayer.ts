@@ -18,17 +18,23 @@ export interface DeskLayer {
   release(): boolean;
 }
 
-export function createDeskLayer(office: OfficeView, layer: HTMLElement, say: (text: string) => void): DeskLayer {
+export function createDeskLayer(
+  office: OfficeView,
+  layer: HTMLElement,
+  say: (text: string) => void,
+  onSync: () => void,
+): DeskLayer {
   let raf = 0;
+  const handles = new Map<number, { move: HTMLButtonElement; away: HTMLButtonElement }>();
   let drag: { slot: number; x: number; y: number; box: EditableDesk; moved: boolean } | null = null;
-  const deskAt = (slot: number): EditableDesk | undefined => office.desks()[slot];
+  const deskAt = (slot: number): EditableDesk | undefined => office.desks().find((d) => d.slot === slot);
   const nameOf = (d?: EditableDesk): string => d?.worker ?? t('officeEditor.emptyDesk', { n: (d?.slot ?? 0) + 1 });
 
   const drop = (slot: number, x: number, y: number): number | 'moved' | null => {
-    const names = office.desks().map(nameOf); // read before the drop: afterwards the workers have changed places
-    const who = names[slot]!;
+    const names = new Map(office.desks().map((d) => [d.slot, nameOf(d)])); // read before the drop: afterwards the workers have changed places
+    const who = names.get(slot)!;
     const result = office.dropDesk(slot, x, y);
-    if (typeof result === 'number') say(t('officeEditor.swapped', { a: who, b: names[result]! }));
+    if (typeof result === 'number') say(t('officeEditor.swapped', { a: who, b: names.get(result)! }));
     else say(t(result ? 'officeEditor.moved' : 'officeEditor.noRoom', { name: who }));
     return result;
   };
@@ -53,7 +59,7 @@ export function createDeskLayer(office: OfficeView, layer: HTMLElement, say: (te
       .filter((o) => ahead(o) > d.w / 2 && aside(o) < d.w)
       .sort((a, b) => ahead(a) - ahead(b))[0];
     const landed = next ? drop(slot, next.x, next.y) : null;
-    if (typeof landed === 'number') (layer.children[landed] as HTMLElement | undefined)?.focus();
+    if (typeof landed === 'number') handles.get(landed)?.move.focus();
     else if (!next) say(t('officeEditor.noRoom', { name: nameOf(d) }));
   };
 
@@ -90,17 +96,46 @@ export function createDeskLayer(office: OfficeView, layer: HTMLElement, say: (te
     return b;
   };
 
+  /** The x on an empty desk: puts it away. */
+  const putAway = (slot: number): HTMLButtonElement => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'desk-away';
+    b.textContent = '×';
+    b.addEventListener('click', () => {
+      const name = nameOf(deskAt(slot));
+      office.putAway(slot);
+      say(t('officeEditor.putAwayDone', { name }));
+      handles.get(office.desks()[0]!.slot)?.move.focus();
+    });
+    return b;
+  };
+
+  const place = (el: HTMLElement, label: string, box: Record<string, number>): void => {
+    if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
+    for (const [k, v] of Object.entries(box)) el.style.setProperty(k, `${v}px`);
+  };
   const sync = (): void => {
     const desks = office.desks();
-    while (layer.children.length > desks.length) layer.lastElementChild!.remove();
-    while (layer.children.length < desks.length) layer.append(handle(layer.children.length));
-    for (const d of desks) {
-      const b = layer.children[d.slot] as HTMLButtonElement;
-      const label = t('officeEditor.handle', { name: nameOf(d) });
-      if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
-      b.dataset['held'] = String(drag?.slot === d.slot && drag.moved);
-      Object.assign(b.style, { left: `${d.x}px`, top: `${d.y}px`, width: `${d.w}px`, height: `${d.h}px` });
+    for (const [slot, h] of handles) {
+      if (desks.some((d) => d.slot === slot)) continue;
+      h.move.remove();
+      h.away.remove();
+      handles.delete(slot);
     }
+    for (const d of desks) {
+      let h = handles.get(d.slot);
+      if (!h) {
+        h = { move: handle(d.slot), away: putAway(d.slot) };
+        handles.set(d.slot, h);
+        layer.append(h.move, h.away);
+      }
+      place(h.move, t('officeEditor.handle', { name: nameOf(d) }), { left: d.x, top: d.y, width: d.w, height: d.h });
+      h.move.dataset['held'] = String(drag?.slot === d.slot && drag.moved);
+      h.away.hidden = d.worker !== undefined || desks.length < 2 || drag?.moved === true;
+      place(h.away, t('officeEditor.putAway', { name: nameOf(d) }), { left: d.x + d.w - 30, top: d.y + 2 });
+    }
+    onSync();
     raf = requestAnimationFrame(sync);
   };
   return {
@@ -113,6 +148,7 @@ export function createDeskLayer(office: OfficeView, layer: HTMLElement, say: (te
       release();
       layer.hidden = true;
       layer.replaceChildren();
+      handles.clear();
     },
     release,
   };
