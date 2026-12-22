@@ -7,8 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Edit the office in place: drag desks with the mouse or move them with the arrow keys, and drop one desk on another to swap the workers (#200).
+- Empty desks can be put away, and the coffee machine, fridge, kitchen table, sofa, TV, radio, plant and bookcase can be moved (#202, #203).
+- The Terminal tab always opens and has a row of workers to switch between (#213).
+- Pictures and arrow keys in the ⋯ menu (#214).
+
+### Changed
+
+- The office editor shows pictures of each choice instead of words (#201).
+- **Stop worker** asks once before it ends a session (#207).
+- Every time of day is written in 24 hours (#209).
+
 ### Fixed
 
+- The office shows "waiting for permission" in windows wider than 900px too (#204).
+- The buttons of the Add worker dialog stay in view (#205).
+- The message box stays in view in small windows with a plan (#206).
+- Menu items and their windows have the same names, and the privacy text covers Codex, Gemini and Antigravity (#208).
+- Terminal text no longer runs under the scroll bar (#210).
+- Small looks in Settings, Changes, System check and Usage (#212).
 - A comma or colon after an `@name` mention in the chat no longer makes the worker unknown.
 - The usage of Codex, Gemini and Antigravity workers shows as unknown instead of 0 tokens.
 - When new team work waits for a Codex or Gemini worker, the chat says so: nothing is typed into their terminals.
