@@ -59,7 +59,7 @@ const pick = (id: string | null): void => { if (id && store.guest(id)) panels.op
 const office = mountOffice($<HTMLCanvasElement>('#office'), pick, { onChat: () => tabs.setTab('chat') });
 setupOfficeEditor(office, $<HTMLButtonElement>('#edit-office'));
 const list = mountAgentList($('#team'), (id) => select(id), (id) => panels.openGuest(id));
-const strip = createWorkerStrip($('#worker-strip'), $('#terminal-empty'), (id) => select(id));
+const strip = createWorkerStrip($('#worker-strip'), (id) => select(id));
 const term = createTerminalPanel($('#terminal'), bridge, () => { /* canvas follows its container via ResizeObserver */ });
 // A new worker opens in the Terminal tab: Claude may ask about trusting the folder there before it starts.
 const addDialog = createAddDialog($<HTMLDialogElement>('#add-dialog'), bridge, (a: AgentSession) => { store.upsert(a); select(a.id); }, () => store.list());

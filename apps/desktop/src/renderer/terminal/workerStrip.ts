@@ -11,8 +11,11 @@ export interface WorkerStrip {
   render(agents: readonly AgentSession[], selectedId: string | null): void;
 }
 
-export function createWorkerStrip(strip: HTMLElement, empty: HTMLElement, open: (id: string) => void): WorkerStrip {
+export function createWorkerStrip(strip: HTMLElement, open: (id: string) => void): WorkerStrip {
   const rows = new Map<string, { button: HTMLButtonElement; shown: string }>();
+  const empty = el('p');
+  empty.id = 'terminal-empty';
+  strip.after(empty);
   let emptyText = '';
   return {
     render(agents, selectedId) {
