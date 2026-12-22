@@ -24,6 +24,7 @@ test('a project preset restores worker choices after restarting', async ({ launc
   await expect(reopened.locator('[name=name]')).toHaveValue('Ada');
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 900 });
+    await expect(reopened.getByRole('button', { name: 'Add', exact: true })).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath(`presets-${width}.png`) });
   }
 });
