@@ -43,6 +43,12 @@ test('desks are dragged in the office, workers swap, and the layout survives a r
   await expect(page.locator('#app')).toHaveAttribute('data-tab', 'office');
   const moved = await box(page, 'Move empty desk 5');
 
+  // Furniture moves too, but not into another piece.
+  await drag(page, 'Move sofa', 0, -30);
+  await expect(tray.getByRole('status')).toHaveText('Moved: sofa.');
+  await page.getByRole('button', { name: 'Move coffee machine' }).press('ArrowRight');
+  await expect(tray.getByRole('status')).toHaveText('Moved: coffee machine.');
+
   // Empty desks can be put away and brought back.
   await page.getByRole('button', { name: 'Put away empty desk 3' }).click();
   await page.getByRole('button', { name: 'Put away empty desk 4' }).click();
@@ -63,7 +69,7 @@ test('desks are dragged in the office, workers swap, and the layout survives a r
   await next.getByRole('button', { name: 'Edit office' }).click();
   await expect(next.getByRole('radio', { name: 'Aligned' })).toBeChecked();
   const saved = await next.evaluate(() => localStorage.getItem('teamhouse.officeArrangement'));
-  expect(Object.keys(JSON.parse(saved!).moved)).toEqual(['desk4']);
+  expect(Object.keys(JSON.parse(saved!).moved)).toEqual(['desk4', 'sofa', 'coffee']);
   expect(JSON.parse(saved!).away).toEqual([2]);
   await expect(next.getByRole('button', { name: 'Move empty desk 3' })).toHaveCount(0);
   expect(moved.width).toBeGreaterThan(0);

@@ -12,7 +12,11 @@ export type Choice = keyof typeof CHOICES;
 function movesFrom(value: unknown): NonNullable<OfficeArrangement['moved']> {
   if (typeof value !== 'object' || value === null) return {};
   const ok = Object.entries(value).filter(
-    ([key, at]) => /^desk\d{1,2}$/.test(key) && Array.isArray(at) && at.length === 2 && at.every(Number.isSafeInteger),
+    ([key, at]) =>
+      /^(desk\d{1,2}|coffee|fridge|table|tv|radio|sofa|plant|shelf)$/.test(key) &&
+      Array.isArray(at) &&
+      at.length === 2 &&
+      at.every(Number.isSafeInteger),
   );
   return Object.fromEntries(ok) as NonNullable<OfficeArrangement['moved']>;
 }

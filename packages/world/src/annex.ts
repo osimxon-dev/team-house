@@ -101,7 +101,8 @@ function kitchen(c: Ctx, L: Layout, fx: RoomFx): void {
   fill(c, PAL.woodDk, k.x, k.y + 13, k.w, 1);
   for (let x = k.x + 20; x < right - 12; x += 14) fill(c, PAL.woodDk, x, k.y + 6, 1, 7);
   coffeeMachine(c, L, fx);
-  fridge(c, right - 11, k.y - 8);
+  const f = L.pieces.fridge!.box;
+  fridge(c, f.x, f.y);
   // round table with two stools
   const a = L.spots[1],
     b = L.spots[2];
@@ -220,9 +221,9 @@ function lounge(c: Ctx, L: Layout, fx: RoomFx): void {
     fill(c, ROOM.sofaHi, cx - 15, y - 9, 3, 1); // arms
     fill(c, ROOM.sofaHi, cx + 12, y - 9, 3, 1);
   }
-  const bottom = r.y + r.h;
-  plant(c, floor.x + 3, bottom - 16);
-  if (r.w >= 40) bookcase(c, Math.min(r.x + r.w - 16, floor.x + 16), Math.max(r.y + 40, bottom - 26));
+  const { plant: p, shelf } = L.pieces;
+  if (p) plant(c, p.box.x, p.box.y);
+  if (shelf) bookcase(c, shelf.box.x, shelf.box.y);
 }
 
 /** Everything that is behind the people. */
