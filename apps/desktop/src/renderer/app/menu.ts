@@ -1,6 +1,7 @@
 // The ⋯ menu in the header (the views) and the settings dialog it opens (the switches).
 import type { Panels } from '../panels/panels';
 import { $ } from '../utils/dom';
+import { drawMenuIcons, nextItem } from './menuItems';
 
 /** Wires the menu and the settings dialog. */
 export function setupMenu(
@@ -54,7 +55,16 @@ export function setupMenu(
     menu.hidden = !open;
     menuBtn.setAttribute('aria-expanded', String(open));
   };
+  drawMenuIcons(menu);
   menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+  // Arrow keys walk through the open menu, from the button too.
+  menu.parentElement!.addEventListener('keydown', (e) => {
+    const items = Array.from(menu.querySelectorAll('button'));
+    const to = menu.hidden ? undefined : nextItem(e.key, items.indexOf(e.target as HTMLButtonElement), items.length);
+    if (to === undefined) return;
+    e.preventDefault();
+    items[to]!.focus();
+  });
   $<HTMLInputElement>('#menu-notifications').addEventListener('change', (e) => {
     toggleNotifications?.((e.currentTarget as HTMLInputElement).checked);
   });
