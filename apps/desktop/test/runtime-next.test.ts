@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { agentEvent, type AgentEvent } from '@teamhouse/shared';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runDoctor, type DoctorDeps } from '../src/main/doctor.js';
 import type { FakePty } from './fakes.js';
 import { idle, runCleanups, setup, wait } from './harness.js';
@@ -198,22 +198,22 @@ describe('A3 / B5: permissions center', () => {
   it('answered in the terminal: the open request closes with by "terminal"; Stop denies an open one', async () => {
     const { t, w, pty } = await one();
     const held = t.hook(pty, w.id, 'PermissionRequest', { tool_name: 'Edit' });
-    await wait(50);
-    expect(t.manager.pendingPermissionEvents()).toHaveLength(1); // a reloaded page gets this again
+    await vi.waitFor(() => expect(t.manager.pendingPermissionEvents()).toHaveLength(1)); // a reloaded page gets this again
     await t.hook(pty, w.id, 'PostToolUse', { tool_name: 'Edit' });
     expect(await held).toEqual({});
     expect(of(t, 'permission.resolved').at(-1)!.payload).toMatchObject({ allowed: true, by: 'terminal' });
     expect(t.manager.pendingPermissionEvents()).toHaveLength(0);
     await t.call('chat.send', { text: 'x', mode: 'chat' });
     const held2 = t.hook(pty, w.id, 'PermissionRequest', { tool_name: 'Bash' });
-    await wait(50);
+    // Not a fixed wait: on a busy machine Stop could run before the request arrived, and nobody would answer it.
+    await vi.waitFor(() => expect(t.manager.pendingPermissionEvents()).toHaveLength(1));
     await t.call('team.stop', {});
     expect(await held2).toMatchObject({ hookSpecificOutput: { decision: { behavior: 'deny' } } });
   });
   it('a worker that ends with a request open releases it', async () => {
     const { t, w, pty } = await one();
     const held = t.hook(pty, w.id, 'PermissionRequest', { tool_name: 'Bash' });
-    await wait(50);
+    await vi.waitFor(() => expect(t.manager.pendingPermissionEvents()).toHaveLength(1));
     pty.close(137);
     expect(await held).toEqual({});
     expect(t.manager.pendingPermissionEvents()).toHaveLength(0);
