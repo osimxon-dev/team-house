@@ -43,6 +43,7 @@ import { setupMenu } from './menu';
 import { setupOfficeEditor } from '../office/editor';
 import { createSoundPlayer } from './sound';
 import { createSoundControl } from './soundControl';
+import { setupStopButton } from './stopButton';
 import { setupTabs } from './tabs';
 import { maybeWelcome, setWelcomed } from './firstOpen';
 
@@ -126,13 +127,9 @@ $('[data-term-inspect]').addEventListener('click', () => {
   if (selectedId && store.get(selectedId)) panels.openInspector(selectedId);
 });
 $('#btn-add').addEventListener('click', () => addDialog.open());
-$('#btn-stop').addEventListener('click', () => {
-  const id = selectedId;
-  if (!id) return;
-  void bridge.invoke('agent.kill', { id }).then((r) => {
-    if (!r.ok) announce(errorText(r.error));
-  });
-});
+setupStopButton($<HTMLButtonElement>('#btn-stop'), () => (selectedId ? store.get(selectedId) : undefined), (id) => {
+  void bridge.invoke('agent.kill', { id }).then((r) => { if (!r.ok) announce(errorText(r.error)); });
+}, announce);
 $('#perm-bubble').addEventListener('click', () => panels.open('permissions'));
 $('#perm-bubble-list').addEventListener('click', () => panels.open('permissions'));
 const sound = createSoundPlayer();

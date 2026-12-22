@@ -4,6 +4,7 @@
   "bar.add": "Add worker",
   "bar.saving": "Saving",
   "bar.stop": "Stop worker",
+  "bar.stopSure": "Stop {name}? Press again",
   "bar.menu": "Menu",
   "bar.language": "Language",
   "tab.chat": "Chat",
