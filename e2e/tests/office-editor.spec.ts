@@ -1,36 +1,67 @@
+import type { Page } from '@playwright/test';
 import { dismissWelcome } from '../helpers/app';
 import { expect, test } from '../helpers/test';
 
-test('office settings survive restart and live workers can swap desks', async ({ launch, close, profile }, info) => {
+const box = async (page: Page, name: string) => (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+const drag = async (page: Page, name: string, dx: number, dy: number): Promise<void> => {
+  const b = await box(page, name);
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 5 });
+  await page.mouse.up();
+};
+
+test('desks are dragged in the office, workers swap, and the layout survives a restart', async ({
+  launch,
+  close,
+  profile,
+}, info) => {
   const first = await launch();
-  await dismissWelcome(first.page);
-  await first.page.evaluate(async (projectPath) => {
+  const { page } = first;
+  await dismissWelcome(page);
+  await page.evaluate(async (projectPath) => {
     for (const name of ['Ada', 'Bo']) {
       const result = await window.teamhouse!.agents.invoke('agent.spawn', { projectPath, provider: 'codex', name });
       if (!result.ok) throw new Error(result.error.message);
     }
   }, profile.root);
-  await first.page.locator('#view-office').click();
-  await first.page.getByRole('button', { name: 'Edit office' }).click();
-  const dialog = first.page.getByRole('dialog', { name: 'Office layout' });
-  await expect(dialog.getByLabel('Worker to move').locator('option').first()).toHaveText('Ada · Desk 1');
-  await dialog.getByLabel('Destination desk').selectOption('1');
-  await dialog.getByRole('button', { name: 'Move worker' }).click();
-  await expect(dialog.getByLabel('Worker to move').locator('option').first()).toHaveText('Bo · Desk 1');
-  await dialog.getByLabel('Desk rows').selectOption('aligned');
-  await dialog.getByLabel('Room sizes').selectOption('kitchen');
-  await dialog.getByLabel('Coffee machine').selectOption('center');
-  for (const width of [1440, 375]) {
-    await first.page.setViewportSize({ width, height: 900 });
-    await first.page.screenshot({ path: info.outputPath(`office-edit-${width}.png`) });
+  await page.locator('#view-office').click();
+  await page.getByRole('button', { name: 'Edit office' }).click();
+  const tray = page.getByRole('region', { name: 'Office layout' });
+  await expect(tray).toBeVisible();
+
+  // Ada's desk dropped on Bo's: they change places.
+  const [ada, bo] = [await box(page, 'Move Ada'), await box(page, 'Move Bo')];
+  await drag(page, 'Move Ada', bo.x - ada.x, bo.y - ada.y);
+  await expect(tray.getByRole('status')).toHaveText('Swapped: Ada and Bo.');
+  await expect.poll(async () => (await box(page, 'Move Ada')).x).toBeCloseTo(bo.x, 0);
+
+  // A short drag down moves the desk itself; a drag never opens the worker's card or terminal.
+  await drag(page, 'Move empty desk 5', -200, 300);
+  await expect(tray.getByRole('status')).toHaveText('Moved: empty desk 5.');
+  await expect(page.locator('#app')).toHaveAttribute('data-tab', 'office');
+  const moved = await box(page, 'Move empty desk 5');
+
+  await tray.getByLabel('Desk rows').selectOption('aligned');
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({ path: info.outputPath(`office-edit-${width}.png`) });
   }
-  await dialog.getByRole('button', { name: 'Save layout' }).click();
+  await tray.getByRole('button', { name: 'Save' }).click();
+  await expect(tray).toBeHidden();
   await close(first);
 
-  const { page } = await launch();
-  await page.getByRole('button', { name: 'Edit office' }).click();
-  const next = page.getByRole('dialog', { name: 'Office layout' });
+  const next = (await launch()).page;
+  await next.getByRole('button', { name: 'Edit office' }).click();
   await expect(next.getByLabel('Desk rows')).toHaveValue('aligned');
-  await expect(next.getByLabel('Room sizes')).toHaveValue('kitchen');
-  await expect(next.getByLabel('Coffee machine')).toHaveValue('center');
+  const saved = await next.evaluate(() => localStorage.getItem('teamhouse.officeArrangement'));
+  expect(Object.keys(JSON.parse(saved!).moved)).toEqual(['desk4']);
+  expect(moved.width).toBeGreaterThan(0);
+
+  // Escape puts everything back.
+  await next.getByLabel('Desk rows').selectOption('staggered');
+  await next.keyboard.press('Escape');
+  await next.getByRole('button', { name: 'Edit office' }).click();
+  await expect(next.getByLabel('Desk rows')).toHaveValue('aligned');
 });

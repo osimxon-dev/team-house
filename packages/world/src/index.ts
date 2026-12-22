@@ -2,6 +2,7 @@
 export * from './behavior.js';
 export * from './layout.js';
 export * from './scene.js';
+export { deskKey, dropDesk, type Moves } from './place.js';
 export * from './draw.js';
 export { PAL } from './palette.js';
 export { drawHead, drawTorso, LOOKS, lookFor, roleMark } from './people.js';

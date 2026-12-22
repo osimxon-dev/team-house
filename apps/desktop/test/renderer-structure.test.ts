@@ -27,6 +27,7 @@ const STYLE_ORDER = [
   'welcome',
   'limit',
   'menu',
+  'editor',
   'polish',
   'motion',
 ];
