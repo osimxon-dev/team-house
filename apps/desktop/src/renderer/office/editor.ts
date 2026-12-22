@@ -3,8 +3,8 @@
 import { DEFAULT_ARRANGEMENT } from '@teamhouse/world';
 import { t } from '../i18n';
 import { arrangementFrom, CHOICES, loadArrangement, saveArrangement, type Choice } from './arrangement';
-import { createDeskLayer } from './deskLayer';
 import editorMarkup from './editor.html?raw';
+import { createMoveLayer } from './moveLayer';
 import type { OfficeView } from './office';
 import { pictureChoice } from './pictures';
 
@@ -28,7 +28,7 @@ export function setupOfficeEditor(office: OfficeView, opener: HTMLButtonElement)
     office.bringBack();
     say(t('officeEditor.hint'));
   });
-  const layer = createDeskLayer(office, desks, say, () => {
+  const layer = createMoveLayer(office, desks, say, () => {
     const n = office.awayCount();
     back.hidden = n === 0;
     back.textContent = t('officeEditor.bringBack', { n });

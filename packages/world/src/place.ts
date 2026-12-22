@@ -68,3 +68,43 @@ export function dropDesk(slots: readonly Slot[], area: Zone, slot: number, x: nu
     }
   return best && { at: best };
 }
+
+/** A piece of furniture in the kitchen or the lounge: its box now, its first place, and where its corner may be. */
+export interface Piece {
+  box: Zone;
+  home: Pt;
+  range: Zone;
+}
+export type PieceName = 'coffee' | 'fridge' | 'table' | 'tv' | 'radio' | 'sofa' | 'plant' | 'shelf';
+
+const boxesMeet = (a: Zone, b: Zone): boolean =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** Moves the furniture. A move that would push a piece into another one is ignored, unless they already met at home. */
+export function placePieces(
+  homes: Readonly<Partial<Record<PieceName, { box: Zone; range: Zone }>>>,
+  moves: Moves,
+): Partial<Record<PieceName, Piece>> {
+  const names = Object.keys(homes) as PieceName[];
+  const out: Partial<Record<PieceName, Piece>> = {};
+  for (const n of names) {
+    const { box, range: r } = homes[n]!;
+    // The first place is always allowed, also in a room too small for the piece.
+    const [x, y] = [Math.min(r.x, box.x), Math.min(r.y, box.y)];
+    const range = { x, y, w: Math.max(r.x + r.w, box.x) - x, h: Math.max(r.y + r.h, box.y) - y };
+    const m = moves[n];
+    out[n] = { box: m ? { ...box, ...clampTo(range, box.x + m[0], box.y + m[1]) } : box, home: box, range };
+  }
+  for (let again = true; again;) {
+    again = false;
+    for (const n of names) {
+      const p = out[n]!;
+      const home = homes[n]!.box;
+      if (p.box === home) continue;
+      if (!names.some((o) => o !== n && boxesMeet(p.box, out[o]!.box) && !boxesMeet(home, homes[o]!.box))) continue;
+      out[n] = { ...p, box: home };
+      again = true;
+    }
+  }
+  return out;
+}

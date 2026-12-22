@@ -50,7 +50,7 @@ describe('moved desks', () => {
   it('the desk in hand follows the pointer over the others', () => {
     const base = at(1440, 794);
     const t = base.slots[1]!;
-    const L = computeLayout(1440, 794, 7, 1, { ...DEFAULT_ARRANGEMENT, held: { slot: 0, x: t.ox - 4, y: t.oy } });
+    const L = computeLayout(1440, 794, 7, 1, { ...DEFAULT_ARRANGEMENT, held: { key: 'desk0', x: t.ox - 4, y: t.oy } });
     expect(L.slots[0]!.ox).toBe(t.ox - 4);
     expect(L.slots[1]!.ox).toBe(t.ox);
     expect(L.held).toBe(0);
@@ -103,5 +103,41 @@ describe('dropDesk', () => {
     const next = at(1440, 794, { [deskKey(0)]: [r.at.x - s.homeX, r.at.y - s.homeY] });
     expect([next.slots[0]!.ox, next.slots[0]!.oy]).toEqual([r.at.x, r.at.y]);
     expect(next.slots[0]!.ox).toBeGreaterThan(s.ox);
+  });
+});
+
+describe('moved furniture', () => {
+  it.each(SIZES)('stays in its room at %ix%i, and the workers use it where it stands', (w, h) => {
+    const names = ['coffee', 'fridge', 'table', 'tv', 'radio', 'sofa', 'plant', 'shelf'];
+    for (const [dx, dy] of [
+      [500, 500],
+      [-500, -500],
+      [9, -6],
+    ] as const) {
+      const L = at(w, h, Object.fromEntries(names.map((n) => [n, [dx, dy] as const])));
+      for (const [name, p] of Object.entries(L.pieces)) {
+        const room = ['coffee', 'fridge', 'table'].includes(name) ? L.rooms.kitchen : L.rooms.lounge;
+        if (p.box.x === p.home.x && p.box.y === p.home.y) continue;
+        expect(p.box.x, name).toBeGreaterThanOrEqual(Math.min(room.x, p.home.x));
+        expect(p.box.x + p.box.w, name).toBeLessThanOrEqual(Math.max(room.x + room.w, p.home.x + p.box.w));
+        expect(p.box.y, name).toBeGreaterThanOrEqual(Math.min(room.y, p.home.y));
+        expect(p.box.y + p.box.h, name).toBeLessThanOrEqual(Math.max(room.y + room.h, p.home.y + p.box.h));
+      }
+      expect(L.spots[0]!.x).toBe(L.props.coffee.x + 7);
+      expect(L.spots[3]!.x).toBe(L.pieces.sofa!.box.x + 13);
+    }
+  });
+
+  it('the piece in hand follows the pointer, also over another one', () => {
+    const { tv, radio } = at(1440, 794).props;
+    const L = computeLayout(1440, 794, 7, 1, { ...DEFAULT_ARRANGEMENT, held: { key: 'tv', x: radio.x - 9, y: 0 } });
+    expect(L.props.tv).toEqual({ ...tv, x: radio.x - 9 });
+  });
+
+  it('a piece pushed into another one stays where it was', () => {
+    const L = at(1440, 794);
+    const far = L.props.radio.x - L.props.tv.x;
+    expect(at(1440, 794, { tv: [far, 0] }).props.tv).toEqual(L.props.tv);
+    expect(at(1440, 794, { tv: [-6, 0] }).props.tv.x).toBe(L.props.tv.x - 6);
   });
 });

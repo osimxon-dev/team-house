@@ -1,7 +1,7 @@
 // One shared room, drawn on a small logical pixel grid and scaled by an integer. It is split into zones, not mirrored:
 // the desk area on the left (rows are staggered), the common zone on the right (meeting table, coffee, lounge), a corridor
 // between them that leads to the door. The floor always fills the canvas.
-import { clampTo, placeDesks, type Moves } from './place.js';
+import { clampTo, deskKey, placeDesks, placePieces, type Moves, type Piece, type PieceName } from './place.js';
 
 export const CELL_W = 46;
 export const CELL_H = 50;
@@ -77,6 +77,8 @@ export interface Layout {
   spots: Spot[];
   /** Furniture that reacts to a click, in logical pixels. */
   props: Record<PropName, Zone>;
+  /** Everything in the two rooms that the user can move. */
+  pieces: Partial<Record<PieceName, Piece>>;
 }
 
 export type RoomName = 'kitchen' | 'lounge';
@@ -116,8 +118,8 @@ export interface OfficeArrangement {
   moved?: Moves;
   /** Empty desks the user has put away. One comes back while a worker needs it. */
   away?: readonly number[];
-  /** The desk in the user's hand: it follows the pointer and may cover others until it is let go. */
-  held?: { slot: number; x: number; y: number };
+  /** What the user has in hand (`desk0`, `sofa`, ...): it follows the pointer and may cover others until it is let go. */
+  held?: { key: string; x: number; y: number };
 }
 export const DEFAULT_ARRANGEMENT: OfficeArrangement = { desks: 'staggered', rooms: 'balanced', coffee: 'left' };
 
@@ -170,7 +172,8 @@ export function computeLayout(
   const away = new Set(arrangement.away);
   const placed = placeDesks(homes, deskArea, arrangement.moved ?? {}, away);
   const held = arrangement.held;
-  if (held && placed[held.slot]) placed[held.slot] = clampTo(deskArea, held.x, held.y);
+  const heldDesk = placed.findIndex((_, i) => held?.key === deskKey(i));
+  if (held && heldDesk >= 0) placed[heldDesk] = clampTo(deskArea, held.x, held.y);
   const slots = placed.map(({ x: ox, y: oy }, i): Slot => {
     const home = homes[i]!;
     const row = Math.floor(i / grid.cols);
@@ -208,7 +211,7 @@ export function computeLayout(
     cols: grid.cols,
     rows: grid.rows,
     slots,
-    ...(held ? { held: held.slot } : {}),
+    ...(heldDesk >= 0 ? { held: heldDesk } : {}),
     deskArea,
     band,
     zone,
@@ -228,7 +231,7 @@ function rooms(
   lw: number,
   lh: number,
   arrangement: OfficeArrangement,
-): Pick<Layout, 'rooms' | 'walls' | 'doors' | 'spots' | 'props'> {
+): Pick<Layout, 'rooms' | 'walls' | 'doors' | 'spots' | 'props' | 'pieces'> {
   const wx = zx + 11; // vertical wall, WALL_T wide, ends 0..2 px before the zone
   const share = arrangement.rooms === 'kitchen' ? 0.54 : arrangement.rooms === 'lounge' ? 0.4 : 0.46;
   const split = z.y + Math.max(30, Math.round(z.h * (z.h < 90 ? 0.46 : share)));
@@ -247,26 +250,68 @@ function rooms(
     kw = kitchen.w;
   const right = kx + kw;
   // Kitchen: counter along the back wall (coffee machine on it, fridge at the end), a small round table in the middle.
-  const coffee = {
-    x: kx + (arrangement.coffee === 'center' ? Math.max(3, Math.floor((kw - 18) / 2)) : 3),
-    y: kitchen.y - 8,
-    w: 14,
-    h: 22,
-  };
-  const tableX = kx + Math.round(kw * 0.5);
-  const tableY = kitchen.y + Math.round(kitchen.h * 0.6);
+  // Lounge: TV and radio on the wall, the sofa before them, a plant and a bookcase at the bottom.
   const lx = lounge.x,
     lw2 = lounge.w;
-  const tv = { x: lx + Math.round(lw2 * 0.3), y: ly + 1, w: 20, h: 13 };
-  const radio = { x: Math.max(lx + lw2 - 13, tv.x + tv.w + 2), y: ly + 4, w: 10, h: 8 };
-  const sofaY = Math.min(lh - 8, tv.y + tv.h + 20);
+  const tvHome = { x: lx + Math.round(lw2 * 0.3), y: ly + 1, w: 20, h: 13 };
+  /** Along the wall: only sideways. */
+  const along = (box: Zone, x0: number, x1: number) => ({ box, range: { x: x0, y: box.y, w: x1 - x0 - box.w, h: 0 } });
+  /** Anywhere on the floor of a room, below `top`. */
+  const floor = (box: Zone, r: Zone, top: number) => ({
+    box,
+    range: { x: r.x, y: r.y + top, w: r.w - box.w, h: r.h - top - box.h },
+  });
+  const pieces = placePieces(
+    {
+      coffee: along(
+        {
+          x: kx + (arrangement.coffee === 'center' ? Math.max(3, Math.floor((kw - 18) / 2)) : 3),
+          y: kitchen.y - 8,
+          w: 14,
+          h: 22,
+        },
+        kx,
+        right,
+      ),
+      fridge: along({ x: right - 11, y: kitchen.y - 8, w: 10, h: 21 }, kx, right),
+      table: floor(
+        { x: kx + Math.round(kw * 0.5) - 12, y: kitchen.y + Math.round(kitchen.h * 0.6) - 2, w: 25, h: 11 },
+        kitchen,
+        18,
+      ),
+      tv: along(tvHome, lx, lx + lw2),
+      radio: along({ x: Math.max(lx + lw2 - 13, tvHome.x + tvHome.w + 2), y: ly + 4, w: 10, h: 8 }, lx, lx + lw2),
+      sofa: floor({ x: tvHome.x - 10, y: Math.min(lh - 8, tvHome.y + tvHome.h + 20) - 12, w: 40, h: 20 }, lounge, 14),
+      plant: floor({ x: wx + WALL_T + 3, y: lh - 16, w: 9, h: 14 }, lounge, 10),
+      ...(lw2 >= 40
+        ? {
+            shelf: floor(
+              { x: Math.min(lx + lw2 - 16, wx + WALL_T + 16), y: Math.max(ly + 40, lh - 26), w: 14, h: 22 },
+              lounge,
+              10,
+            ),
+          }
+        : {}),
+    },
+    arrangement.moved ?? {},
+  );
+  const { held } = arrangement;
+  const inHand = pieces[held?.key as PieceName];
+  if (held && inHand) inHand.box = { ...inHand.box, ...clampTo(inHand.range, held.x, held.y) };
+  const at = (name: PieceName): Zone => pieces[name]!.box;
+  const coffee = at('coffee'),
+    tv = at('tv'),
+    radio = at('radio'),
+    sofa = at('sofa');
+  const tableX = at('table').x + 12;
+  const tableY = at('table').y + 2;
   const spots: Spot[] = [
     { room: 'kitchen', x: coffee.x + 7, y: kitchen.y + 22, dir: 'N', sit: false },
     { room: 'kitchen', x: tableX - 9, y: tableY + 3, dir: 'E', sit: true },
     { room: 'kitchen', x: Math.min(right - 6, tableX + 10), y: tableY + 3, dir: 'W', sit: true },
-    { room: 'lounge', x: tv.x + 3, y: sofaY, dir: 'N', sit: true },
-    { room: 'lounge', x: tv.x + 16, y: sofaY, dir: 'N', sit: true },
-    { room: 'lounge', x: Math.min(lx + lw2 - 6, tv.x + 34), y: ld.y + 4, dir: 'E', sit: false },
+    { room: 'lounge', x: sofa.x + 13, y: sofa.y + 12, dir: 'N', sit: true },
+    { room: 'lounge', x: sofa.x + 26, y: sofa.y + 12, dir: 'N', sit: true },
+    { room: 'lounge', x: Math.min(lx + lw2 - 6, tvHome.x + 34), y: ld.y + 4, dir: 'E', sit: false },
   ];
   return {
     rooms: { kitchen, lounge },
@@ -274,6 +319,7 @@ function rooms(
     doors: { kitchen: kd, lounge: ld },
     spots,
     props: { coffee, tv, radio },
+    pieces,
   };
 }
 
