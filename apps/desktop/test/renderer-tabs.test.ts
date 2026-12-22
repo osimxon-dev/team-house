@@ -34,50 +34,23 @@ afterEach(() => {
 });
 
 describe('app/tabs', () => {
-  it('switches tabs on click, blocks terminal without selected worker, and syncs aria-selected', () => {
+  it('switches tabs on click and marks the current one; no tab is ever off', () => {
     const buttons = [makeTabBtn('office'), makeTabBtn('terminal'), makeTabBtn('chat')];
-    vi.stubGlobal('document', {
-      querySelectorAll: (sel: string) => (sel === '[data-tab-btn]' ? buttons : []),
-    });
-
-    let selected: string | null = null;
+    vi.stubGlobal('document', { querySelectorAll: (sel: string) => (sel === '[data-tab-btn]' ? buttons : []) });
     const app = { dataset: { tab: 'office' } } as unknown as HTMLElement;
-    const tabs = setupTabs(app, () => selected);
-
-    const [office, terminal, chat] = buttons as [FakeTabBtn, FakeTabBtn, FakeTabBtn];
+    const tabs = setupTabs(app);
+    const current = (): (string | undefined)[] => buttons.map((b) => b.attrs['aria-selected']);
 
     tabs.syncTabs();
-    expect(office.attrs['aria-selected']).toBe('true');
-    expect(terminal.disabled).toBe(true);
-
-    // Clicking terminal while no worker is selected does nothing.
-    terminal.click();
-    expect(app.dataset['tab']).toBe('office');
-
-    // Chat is a tab like the others: it works without a worker, and the other panes are not selected.
-    chat.click();
-    expect(app.dataset['tab']).toBe('chat');
-    expect(chat.attrs['aria-selected']).toBe('true');
-    expect(office.attrs['aria-selected']).toBe('false');
-
-    // Selecting a worker enables terminal and allows switching to it.
-    selected = 'worker-1';
-    tabs.syncTabs();
-    expect(terminal.disabled).toBe(false);
-    terminal.click();
+    expect(current()).toEqual(['true', 'false', 'false']);
+    // The Terminal tab opens without a chosen worker: it shows the workers to choose from.
+    buttons[1]!.click();
     expect(app.dataset['tab']).toBe('terminal');
-    expect(terminal.attrs['aria-selected']).toBe('true');
-
-    // Losing the selected worker falls back from terminal to office.
-    selected = null;
-    tabs.syncTabs();
-    expect(app.dataset['tab']).toBe('office');
-    expect(office.attrs['aria-selected']).toBe('true');
-    expect(terminal.disabled).toBe(true);
-
-    // Chat stays chat when the worker goes away.
-    chat.click();
-    tabs.syncTabs();
+    expect(current()).toEqual(['false', 'true', 'false']);
+    buttons[2]!.click();
     expect(app.dataset['tab']).toBe('chat');
+    tabs.setTab('office');
+    expect(current()).toEqual(['true', 'false', 'false']);
+    expect(buttons.some((b) => b.disabled)).toBe(false);
   });
 });
