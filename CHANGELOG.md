@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
 ### Added
 
 - Edit the office in place: drag desks with the mouse or move them with the arrow keys, and drop one desk on another to swap the workers (#200).
@@ -28,9 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Menu items and their windows have the same names, and the privacy text covers Codex, Gemini and Antigravity (#208).
 - Terminal text no longer runs under the scroll bar (#210).
 - Small looks in Settings, Changes, System check and Usage (#212).
-- A comma or colon after an `@name` mention in the chat no longer makes the worker unknown.
-- The usage of Codex, Gemini and Antigravity workers shows as unknown instead of 0 tokens.
-- When new team work waits for a Codex or Gemini worker, the chat says so: nothing is typed into their terminals.
+- A comma or colon after an `@name` mention in the chat no longer makes the worker unknown (#199).
+- The usage of Codex, Gemini and Antigravity workers shows as unknown instead of 0 tokens (#199).
+- When new team work waits for a Codex or Gemini worker, the chat says so: nothing is typed into their terminals (#199).
 
 ## [1.0.1] - 2026-12-21
 
