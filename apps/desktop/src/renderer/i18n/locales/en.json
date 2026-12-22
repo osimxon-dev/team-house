@@ -132,6 +132,7 @@
   "add.folder": "Folder",
   "add.folderHint": "Full path of the project folder",
   "add.folderPick": "Recent folders",
+  "add.recentNone": "Choose…",
   "add.team": "Team",
   "add.teamNone": "One worker",
   "add.errorTeam": "Workers added: {n}, the rest were not. {msg}",

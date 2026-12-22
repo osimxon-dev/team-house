@@ -156,7 +156,7 @@ export function createAddDialog(
   });
 
   async function loadRecent(): Promise<void> {
-    recent.replaceChildren(new Option('', ''));
+    recent.replaceChildren(new Option(t('add.recentNone'), ''));
     const r = await bridge.invoke('projects.list', {});
     recent.parentElement!.hidden = !(r.ok && r.data.length > 0);
     if (r.ok) for (const p of r.data) recent.append(new Option(p.name, p.path));
