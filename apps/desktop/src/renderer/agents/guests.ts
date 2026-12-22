@@ -13,7 +13,7 @@ export function agoText(iso: string, now: Date = new Date()): string {
   return t('guest.hoursAgo', { n: Math.floor(min / 60) });
 }
 
-/** Local clock time (24 h) of the last write: a guest is at most minutes old, so the date adds nothing. */
+/** Local clock time, 24 hours: the one way the app writes a time of day. Empty for a broken date. */
 export function clockText(iso: string): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return '';

@@ -1,15 +1,11 @@
 // The conversation: the user's messages on the right, workers on the left with their face, a line for each new day.
 // Messages one sender wrote in a row share one heading.
 import { avatar, type Who } from '../agents/avatar';
+import { clockText } from '../agents/guests';
 import { LOCALE_TAG } from '../agents/limits';
 import { getLocale, t } from '../i18n';
 import { el } from '../utils/dom';
 import { dayOf, formatChatMessageText, sameTurn, type ChatMsg } from './chatModel';
-
-const fmtTime = (at: string): string => {
-  const d = new Date(at);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
-};
 
 function dayLabel(at: string): string {
   const now = new Date();
@@ -56,7 +52,7 @@ export function mountMessageList(
     const who = from === 'agent' ? whoOf(m.from) : null;
     const head = el('div', 'chat-head');
     const name = who?.name ?? t(from === 'user' ? 'chat.from.user' : 'chat.from.system');
-    const when = el('time', 'chat-time muted', fmtTime(m.at));
+    const when = el('time', 'chat-time muted', clockText(m.at));
     when.dateTime = m.at;
     head.append(el('span', 'chat-who', name), when);
     if (m.kind === 'command') head.append(el('span', 'chat-kind', t('chat.kind.command')));
