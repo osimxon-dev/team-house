@@ -75,12 +75,14 @@ dialog::backdrop {
   background: var(--scrim);
 }
 dialog input:focus,
-dialog select:focus {
+dialog select:focus,
+dialog textarea:focus {
   outline: none;
   border-color: var(--color-accent);
 }
 dialog input,
-dialog select {
+dialog select,
+dialog textarea {
   border-radius: var(--radius);
 }
 .panel-head {
