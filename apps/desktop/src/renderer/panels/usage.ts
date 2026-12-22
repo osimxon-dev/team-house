@@ -73,17 +73,14 @@ export function createUsageView(ctx: PanelContext): UsageView {
         if (w.role) head.append(el('span', 'muted', `· ${w.role}`));
         if (!w.active) head.append(el('span', 'muted', `(${t('usage.ended')})`));
         head.append(el('span', 'usage-total', w.usageUnknown ? t('usage.unknown') : `${formatTokens(sum)} (${pct}%)`));
-        const meta = el(
-          'p',
-          'usage-meta muted',
-          w.usageUnknown ? t('usage.unknown') : formatInOut(w.inputTokens, w.outputTokens, w.cacheReadTokens),
-        );
+        li.append(head);
+        ul.append(li);
+        if (w.usageUnknown) continue; // the row says so once; there is no number to split or draw
         const bar = el('div', 'usage-bar');
         const fill = el('span', 'usage-fill');
-        fill.style.width = `${w.usageUnknown ? 0 : pct}%`;
+        fill.style.width = `${pct}%`;
         bar.append(fill);
-        li.append(head, meta, bar);
-        ul.append(li);
+        li.append(el('p', 'usage-meta muted', formatInOut(w.inputTokens, w.outputTokens, w.cacheReadTokens)), bar);
       }
       wGroup.append(ul);
     }
@@ -101,7 +98,7 @@ export function createUsageView(ctx: PanelContext): UsageView {
         const head = el('div', 'row-head');
         head.append(el('strong', undefined, task.title));
         const who = task.assigneeId ? ` · ${nameOf(task.assigneeId)}` : '';
-        head.append(el('span', 'muted', `${task.status}${who}`));
+        head.append(el('span', 'muted', `${t(`task.${task.status}`)}${who}`));
         head.append(el('span', 'usage-total', formatTokens(sum)));
         const meta = el(
           'p',

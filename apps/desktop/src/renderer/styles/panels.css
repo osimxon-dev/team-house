@@ -54,9 +54,15 @@
   gap: var(--space-2);
   flex-wrap: wrap;
 }
-.row-head > button,
-.row-head > h3 + button {
+.row-head > button {
   margin-left: auto;
+}
+/* Two buttons in one row stand together at the end. */
+.row-head > button ~ button {
+  margin-left: 0;
+}
+.check-row > button {
+  justify-self: start;
 }
 .history-row .path {
   overflow-wrap: anywhere;
