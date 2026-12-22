@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setupMenu } from '../src/renderer/app/menu';
+import { nextItem } from '../src/renderer/app/menuItems';
 import type { Panels } from '../src/renderer/panels/panels';
 
 interface FakeNode {
@@ -49,6 +50,16 @@ afterEach(() => {
 });
 
 describe('app/menu', () => {
+  it('the arrow keys go round, Home and End go to the ends, other keys do nothing', () => {
+    expect(nextItem('ArrowDown', -1, 3)).toBe(0);
+    expect(nextItem('ArrowDown', 2, 3)).toBe(0);
+    expect(nextItem('ArrowUp', 0, 3)).toBe(2);
+    expect(nextItem('ArrowUp', -1, 3)).toBe(2);
+    expect(nextItem('Home', 2, 3)).toBe(0);
+    expect(nextItem('End', 0, 3)).toBe(2);
+    expect(nextItem('Tab', 0, 3)).toBeUndefined();
+  });
+
   it('opens panels, toggles menu, forwards checkboxes, and closes on Escape or outside click', () => {
     const nodes = new Map<string, FakeNode>([
       ['#menu-changes', makeNode()],
@@ -61,7 +72,7 @@ describe('app/menu', () => {
       ['#menu-settings', makeNode()],
       ['#settings-close', makeNode()],
       ['#settings-dialog', Object.assign(makeNode(), { showModal: vi.fn(), close: vi.fn() })],
-      ['#menu', makeNode()],
+      ['#menu', Object.assign(makeNode(), { parentElement: makeNode(), querySelector: () => ({ prepend: () => {} }) })],
       ['#btn-menu', makeNode()],
       ['#menu-notifications', makeNode()],
       ['#menu-sounds', makeNode()],
@@ -71,6 +82,7 @@ describe('app/menu', () => {
 
     vi.stubGlobal('document', {
       querySelector: (sel: string) => nodes.get(sel) ?? null,
+      createElement: () => Object.assign(makeNode(), { style: {}, append: () => {} }),
       querySelectorAll: () => [],
       addEventListener(ev: string, fn: (e: unknown) => void) {
         const list = docListeners.get(ev) ?? [];

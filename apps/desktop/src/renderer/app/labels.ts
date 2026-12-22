@@ -27,14 +27,8 @@ export function applyLabels(
   $('#btn-saving').title = t('menu.savingHint');
   $('[data-term-inspect]').textContent = t('inspector.open');
   $('#btn-stop').textContent = t('bar.stop');
-  $('#menu-changes').textContent = t('menu.changes');
-  $('#menu-timeline').textContent = t('menu.timeline');
-  $('#menu-usage').textContent = t('menu.usage');
-  $('#menu-history').textContent = t('menu.history');
-  $('#menu-welcome').textContent = t('menu.welcome');
-  $('#menu-doctor').textContent = t('menu.doctor');
-  $('#menu-about').textContent = t('menu.about');
-  $('#menu-settings').textContent = t('menu.settings');
+  for (const k of ['changes', 'timeline', 'usage', 'history', 'welcome', 'doctor', 'settings', 'about'] as const)
+    $(`#menu-${k}-label`).textContent = t(`menu.${k}`);
   $('#settings-title').textContent = t('menu.settings');
   for (const k of ['general', 'workers', 'report'] as const) $(`#settings-${k}`).textContent = t(`settings.${k}`);
   $('#settings-permission-label').textContent = t('settings.permission');

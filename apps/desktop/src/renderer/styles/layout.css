@@ -47,6 +47,12 @@
   border-color: transparent;
   background: transparent;
   text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+#menu .px-art {
+  color: var(--color-accent);
 }
 #menu > button:hover:not(:disabled) {
   background: var(--color-surface-2);
