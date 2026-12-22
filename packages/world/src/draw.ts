@@ -346,7 +346,10 @@ export class OfficeRenderer {
     this.away = [];
     const marks: { x: number; y: number }[] = [];
 
-    for (const s of L.slots) {
+    // Back to front: a desk the user moved down stands before the ones above it, and the desk in hand before all.
+    const held = L.held;
+    const desks = [...L.slots].sort((a, b) => Number(a.index === held) - Number(b.index === held) || a.oy - b.oy);
+    for (const s of desks) {
       const p = byslot.get(s.index);
       const t = p ? scene.progress(p, now) : 0;
       const away = p && t >= 1 && p.leavingAt === undefined ? this.breaks.placement(p.agent.id, L, p.slot, now) : null;

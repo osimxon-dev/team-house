@@ -12,6 +12,7 @@ import '../styles/voice.css';
 import '../styles/welcome.css';
 import '../styles/limit.css';
 import '../styles/menu.css';
+import '../styles/editor.css';
 import '../styles/polish.css';
 import '../styles/motion.css';
 import { summarize } from '@teamhouse/world';

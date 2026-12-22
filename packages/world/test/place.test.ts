@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_ARRANGEMENT, DESK_W, computeLayout, routeTo, type Layout } from '../src/layout.js';
+import { deskKey, dropDesk, type Moves } from '../src/place.js';
+import { Scene } from '../src/scene.js';
+import { hitTest } from '../src/draw.js';
+
+const SIZES = [
+  [1440, 794],
+  [1920, 974],
+  [900, 600],
+  [375, 610],
+] as const;
+const at = (w: number, h: number, moved: Moves = {}, n = 7): Layout =>
+  computeLayout(w, h, n, 1, { ...DEFAULT_ARRANGEMENT, moved });
+const clash = (L: Layout): boolean =>
+  L.slots.some((a) =>
+    L.slots.some((b) => a.index < b.index && Math.abs(a.ox - b.ox) < 40 && Math.abs(a.oy - b.oy) < 42),
+  );
+
+describe('moved desks', () => {
+  it.each(SIZES)('stay inside the work area and never overlap at %ix%i', (w, h) => {
+    const wild: Moves = { desk0: [900, 900], desk1: [-900, 300], desk2: [3, -2], desk3: [-49, 0], desk5: [0, -54] };
+    const L = at(w, h, wild);
+    expect(clash(L)).toBe(false);
+    for (const s of L.slots) {
+      expect(s.ox).toBeGreaterThanOrEqual(0);
+      expect(s.ox + DESK_W).toBeLessThan(L.lane);
+      expect(s.oy + 40).toBeLessThanOrEqual(L.band ? L.band.y : Math.max(L.lh, s.homeY + 40));
+    }
+  });
+
+  it('take their seat, their route and their click area along', () => {
+    const base = at(1440, 794);
+    const L = at(1440, 794, { desk4: [-5, 6] });
+    const [a, b] = [base.slots[4]!, L.slots[4]!];
+    expect([b.ox - a.ox, b.oy - a.oy]).toEqual([-5, 6]);
+    expect([b.seatX - a.seatX, b.seatY - a.seatY, b.x - a.x, b.y - a.y]).toEqual([-5, 6, -5, 6]);
+    expect(routeTo(L, b).at(-1)).toEqual({ x: b.seatX, y: b.seatY });
+    const scene = new Scene();
+    const agent = { id: 'a', name: 'A', status: 'typing' } as never;
+    scene.setAgents([agent], 0, true);
+    scene.moveSeat('a', 4);
+    expect(hitTest(scene, L, b.cx, b.cy)).toBe('a');
+  });
+
+  it('a layout without moves is the old one', () => {
+    for (const s of at(1440, 794).slots) expect([s.ox, s.oy]).toEqual([s.homeX, s.homeY]);
+  });
+
+  it('the desk in hand follows the pointer over the others', () => {
+    const base = at(1440, 794);
+    const t = base.slots[1]!;
+    const L = computeLayout(1440, 794, 7, 1, { ...DEFAULT_ARRANGEMENT, held: { slot: 0, x: t.ox - 4, y: t.oy } });
+    expect(L.slots[0]!.ox).toBe(t.ox - 4);
+    expect(L.slots[1]!.ox).toBe(t.ox);
+    expect(L.held).toBe(0);
+  });
+});
+
+describe('dropDesk', () => {
+  const L = at(1440, 794);
+  const drop = (slot: number, x: number, y: number) => dropDesk(L.slots, L.deskArea, slot, x, y);
+
+  it('swaps on the middle of another desk', () => {
+    const t = L.slots[5]!;
+    expect(drop(0, t.ox + 4, t.oy - 3)).toEqual({ swap: 5 });
+  });
+
+  it('stands at the nearest free position, which the layout then accepts', () => {
+    const s = L.slots[0]!;
+    const r = drop(0, s.ox + 25, s.oy + 2)!;
+    expect('at' in r).toBe(true);
+    if (!('at' in r)) return;
+    const next = at(1440, 794, { [deskKey(0)]: [r.at.x - s.homeX, r.at.y - s.homeY] });
+    expect([next.slots[0]!.ox, next.slots[0]!.oy]).toEqual([r.at.x, r.at.y]);
+    expect(next.slots[0]!.ox).toBeGreaterThan(s.ox);
+  });
+});

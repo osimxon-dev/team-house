@@ -1,29 +1,14 @@
-<form method="dialog">
-  <h2 id="office-editor-title"></h2>
-  <label
-    ><span data-edit-label="desks"></span
-    ><select name="desks"></select
-  ></label>
-  <label
-    ><span data-edit-label="rooms"></span
-    ><select name="rooms"></select
-  ></label>
-  <label
-    ><span data-edit-label="coffee"></span
-    ><select name="coffee"></select
-  ></label>
-  <label
-    ><span data-edit-label="worker"></span
-    ><select name="worker"></select
-  ></label>
-  <label
-    ><span data-edit-label="desk"></span
-    ><select name="desk"></select
-  ></label>
-  <p role="status" data-edit-status></p>
-  <div class="dialog-actions">
-    <button type="button" data-edit-move></button>
-    <button type="button" data-edit-reset></button>
-    <button type="submit" class="primary" data-edit-save></button>
+<div class="desk-layer" data-edit-desks hidden></div>
+<section id="office-editor" aria-labelledby="office-editor-title" hidden>
+  <div class="edit-head">
+    <h2 id="office-editor-title"></h2>
+    <p class="muted" data-edit-hint></p>
   </div>
-</form>
+  <div class="edit-choices" data-edit-choices></div>
+  <p role="status" data-edit-status></p>
+  <div class="edit-actions">
+    <button type="button" data-edit-reset></button>
+    <button type="button" data-edit-cancel></button>
+    <button type="button" class="primary" data-edit-save></button>
+  </div>
+</section>

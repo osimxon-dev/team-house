@@ -1,6 +1,8 @@
 // One shared room, drawn on a small logical pixel grid and scaled by an integer. It is split into zones, not mirrored:
 // the desk area on the left (rows are staggered), the common zone on the right (meeting table, coffee, lounge), a corridor
 // between them that leads to the door. The floor always fills the canvas.
+import { clampTo, placeDesks, type Moves } from './place.js';
+
 export const CELL_W = 46;
 export const CELL_H = 50;
 export const WALL_H = 40;
@@ -21,6 +23,9 @@ export interface Slot {
   /** Where the 40x40 desk art starts. */
   ox: number;
   oy: number;
+  /** Where it would start if the user had not moved the desk. */
+  homeX: number;
+  homeY: number;
   /** Seated feet position and the row corridor used to walk in, in logical pixels. */
   seatX: number;
   seatY: number;
@@ -49,6 +54,10 @@ export interface Layout {
   cols: number;
   rows: number;
   slots: Slot[];
+  /** Where the top left corner of a desk may be. */
+  deskArea: Zone;
+  /** Index of the desk in the user's hand. */
+  held?: number;
   /** Right-hand common zone (meeting table, coffee, lounge), without the corridor. */
   zone: Zone;
   /** Strip under the desk rows (reading corner, lounge), or null when the rows use all the height. */
@@ -101,6 +110,10 @@ export interface OfficeArrangement {
   desks: 'staggered' | 'aligned';
   rooms: 'balanced' | 'kitchen' | 'lounge';
   coffee: 'left' | 'center';
+  /** Pieces the user has dragged. */
+  moved?: Moves;
+  /** The desk in the user's hand: it follows the pointer and may cover others until it is let go. */
+  held?: { slot: number; x: number; y: number };
 }
 export const DEFAULT_ARRANGEMENT: OfficeArrangement = { desks: 'staggered', rooms: 'balanced', coffee: 'left' };
 
@@ -130,37 +143,55 @@ export function computeLayout(
   const regionW = lw - zw - 2 * MARGIN;
   const cellW = Math.max(CELL_W, Math.min(CELL_W + 10, Math.floor(regionW / grid.cols)));
   const cellH = Math.max(CELL_H, Math.min(CELL_H + 4, Math.floor((lh - WALL_H - 2) / grid.rows)));
-  const slots: Slot[] = [];
+  const zx = lw - zw;
+  const bandY = WALL_H + 2 + grid.rows * cellH + 2;
+  const band = lh - bandY >= 44 ? { x: MARGIN, y: bandY, w: zx - 2 * MARGIN, h: lh - bandY } : null;
+  const homes: Pt[] = [];
+  // Odd rows sit to the right of their cell, so neighbouring rows do not line up.
+  const slack = Math.max(0, cellW - DESK_W);
   for (let i = 0; i < grid.cols * grid.rows; i++) {
-    const col = i % grid.cols;
     const row = Math.floor(i / grid.cols);
-    const x = MARGIN + col * cellW;
-    const y = WALL_H + 2 + row * cellH;
-    // Odd rows sit to the right of their cell, so neighbouring rows do not line up.
-    const slack = Math.max(0, cellW - DESK_W);
-    const ox = x + (arrangement.desks === 'staggered' && row % 2 === 1 ? slack : Math.floor(slack / 4));
-    const oy = y + 2;
-    slots.push({
+    homes.push({
+      x:
+        MARGIN +
+        (i % grid.cols) * cellW +
+        (arrangement.desks === 'staggered' && row % 2 === 1 ? slack : Math.floor(slack / 4)),
+      y: WALL_H + 4 + row * cellH,
+    });
+  }
+  const top = WALL_H + 4;
+  // Down to the reading corner (or the window's edge), but never above the last row.
+  const bottom = Math.max(top + (grid.rows - 1) * cellH, (band ? band.y : lh) - 50);
+  const deskArea = { x: MARGIN, y: top, w: Math.max(0, zx - MARGIN - DESK_W - MARGIN), h: bottom - top };
+  const placed = placeDesks(homes, deskArea, arrangement.moved ?? {});
+  const held = arrangement.held;
+  if (held && placed[held.slot]) placed[held.slot] = clampTo(deskArea, held.x, held.y);
+  const slots = placed.map(({ x: ox, y: oy }, i): Slot => {
+    const home = homes[i]!;
+    const row = Math.floor(i / grid.cols);
+    // The cell moves with its desk.
+    const x = MARGIN + (i % grid.cols) * cellW + ox - home.x;
+    const y = WALL_H + 2 + row * cellH + oy - home.y;
+    return {
       index: i,
       row,
-      col,
+      col: i % grid.cols,
       x,
       y,
       w: cellW,
       h: cellH,
       ox,
       oy,
+      homeX: home.x,
+      homeY: home.y,
       seatX: ox + 9,
       seatY: oy + 37,
       corridorY: oy + 41,
       cx: ((x + cellW / 2) * k) / dpr,
       cy: ((y + cellH / 2) * k) / dpr,
-    });
-  }
-  const zx = lw - zw;
+    };
+  });
   const zone = { x: zx + 14, y: WALL_H + 2, w: zw - 14 - MARGIN, h: lh - WALL_H - 2 };
-  const bandY = WALL_H + 2 + grid.rows * cellH + 2;
-  const band = lh - bandY >= 44 ? { x: MARGIN, y: bandY, w: zx - 2 * MARGIN, h: lh - bandY } : null;
   return {
     width,
     height,
@@ -171,6 +202,8 @@ export function computeLayout(
     cols: grid.cols,
     rows: grid.rows,
     slots,
+    ...(held ? { held: held.slot } : {}),
+    deskArea,
     band,
     zone,
     lane: zx + 6,

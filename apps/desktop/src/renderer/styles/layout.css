@@ -139,20 +139,3 @@
   image-rendering: pixelated;
   cursor: pointer;
 }
-
-#edit-office {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-}
-
-#office-editor form {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-}
-
-#office-editor label {
-  display: grid;
-  gap: var(--space-1);
-}

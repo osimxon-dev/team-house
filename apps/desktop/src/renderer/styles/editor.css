@@ -1,0 +1,80 @@
+/* Edit office: the button, the handles over the desks and the tray. */
+#edit-office {
+  position: absolute;
+  bottom: var(--space-2);
+  left: var(--space-2);
+}
+/* Editing: handles over the desks, and a tray over the wall, where no desk stands. */
+.desk-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.desk-handle,
+.desk-handle:hover:not(:disabled) {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 2px dashed var(--color-accent);
+  cursor: grab;
+  touch-action: none;
+}
+.desk-handle:hover:not(:disabled),
+.desk-handle:focus-visible,
+.desk-handle[data-held='true'] {
+  background: rgb(255 255 255 / 0.08); /* see-through: the worker stays visible */
+  border-style: solid;
+}
+.desk-handle:active:not(:disabled) {
+  transform: none;
+  cursor: grabbing;
+}
+#office-editor {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-2));
+  z-index: 3;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+#office-editor h2,
+#office-editor p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+#office-editor [role='status']:empty {
+  display: none;
+}
+.edit-choices,
+.edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.edit-choices label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+.edit-choices select {
+  min-height: 36px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+}
+/* Phones: the wall is too low for the tray, so it sits at the bottom, over the reading corner. */
+@media (max-width: 600px) {
+  #office-editor {
+    top: auto;
+    bottom: var(--space-2);
+  }
+  #office-editor .muted {
+    display: none;
+  }
+}
