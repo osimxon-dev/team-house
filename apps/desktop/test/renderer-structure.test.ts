@@ -69,6 +69,11 @@ describe('renderer layout', () => {
     for (const f of code) if (!f.endsWith('app/main.ts')) expect(read(f), rel(f)).not.toMatch(/styles\/\w+\.css/);
   });
 
+  it('no style hides the permission bubble: at every width the office says that a worker waits', () => {
+    const css = STYLE_ORDER.map((n) => read(join(renderer, `styles/${n}.css`))).join('\n');
+    expect(css).not.toMatch(/perm-bubble[^{}]*\{[^}]*display:\s*none/);
+  });
+
   it('the page code has no Node or Electron access (everything goes through the preload bridge)', () => {
     for (const f of code) {
       const s = read(f);
