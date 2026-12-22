@@ -51,22 +51,53 @@
 #office-editor [role='status']:empty {
   display: none;
 }
+.edit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.edit-head .muted {
+  flex: 1 1 280px;
+}
 .edit-choices,
 .edit-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.edit-choices label {
-  display: grid;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
+.edit-choices {
+  gap: var(--space-2) var(--space-5);
 }
-.edit-choices select {
-  min-height: 36px;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border-strong);
+.edit-cards {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.edit-cards label {
+  display: block;
+  padding: 3px;
+  line-height: 0;
+  border: 2px solid var(--color-border-strong);
   border-radius: var(--radius);
+  cursor: pointer;
+}
+.edit-cards label:hover {
+  border-color: var(--color-text-muted);
+}
+.edit-cards label:has(:checked) {
+  border-color: var(--color-accent);
+}
+.edit-cards label:has(:focus-visible) {
+  outline: var(--size-focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+.edit-cards canvas {
+  height: 84px;
+  border-radius: 4px;
+  image-rendering: pixelated;
 }
 /* Phones: the wall is too low for the tray, so it sits at the bottom, over the reading corner. */
 @media (max-width: 600px) {
@@ -76,5 +107,14 @@
   }
   #office-editor .muted {
     display: none;
+  }
+  .edit-choices {
+    gap: var(--space-2);
+  }
+  .edit-head h2 {
+    flex: 1;
+  }
+  .edit-cards canvas {
+    height: 48px;
   }
 }

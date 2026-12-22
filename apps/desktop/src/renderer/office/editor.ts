@@ -6,6 +6,7 @@ import { arrangementFrom, CHOICES, loadArrangement, saveArrangement, type Choice
 import { createDeskLayer } from './deskLayer';
 import editorMarkup from './editor.html?raw';
 import type { OfficeView } from './office';
+import { pictureChoice } from './pictures';
 
 export function setupOfficeEditor(office: OfficeView, opener: HTMLButtonElement): void {
   const wrap = opener.parentElement!;
@@ -29,19 +30,11 @@ export function setupOfficeEditor(office: OfficeView, opener: HTMLButtonElement)
   office.setArrangement(loadArrangement());
 
   const keys = Object.keys(CHOICES) as Choice[];
-  const selects = keys.map((key) => {
-    const label = document.createElement('label');
-    const select = document.createElement('select');
-    select.name = key;
-    select.append(...CHOICES[key].map((v) => new Option(t(`officeEditor.${key}.${v}`), v)));
-    select.addEventListener('change', () => {
-      office.setArrangement(arrangementFrom({ ...office.arrangement(), [key]: select.value }));
-    });
-    label.append(t(`officeEditor.${key}`), select);
-    part('[data-edit-choices]').append(label);
-    return select;
-  });
-  const fill = (): void => selects.forEach((s, i) => (s.value = office.arrangement()[keys[i]!]));
+  const groups = keys.map((key) =>
+    pictureChoice(key, (value) => office.setArrangement(arrangementFrom({ ...office.arrangement(), [key]: value }))),
+  );
+  part('[data-edit-choices]').append(...groups.map((g) => g.el));
+  const fill = (): void => groups.forEach((g, i) => g.set(office.arrangement()[keys[i]!]));
 
   let before = { arrangement: office.arrangement(), seats: office.seats() };
   const close = (): void => {
@@ -64,7 +57,7 @@ export function setupOfficeEditor(office: OfficeView, opener: HTMLButtonElement)
     opener.hidden = true;
     tray.hidden = false;
     layer.start();
-    selects[0]?.focus();
+    groups[0]?.focus();
   });
   part('[data-edit-reset]').addEventListener('click', () => {
     office.setArrangement(DEFAULT_ARRANGEMENT);

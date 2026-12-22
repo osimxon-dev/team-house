@@ -43,7 +43,7 @@ test('desks are dragged in the office, workers swap, and the layout survives a r
   await expect(page.locator('#app')).toHaveAttribute('data-tab', 'office');
   const moved = await box(page, 'Move empty desk 5');
 
-  await tray.getByLabel('Desk rows').selectOption('aligned');
+  await tray.getByRole('radio', { name: 'Aligned' }).check({ force: true });
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.screenshot({ path: info.outputPath(`office-edit-${width}.png`) });
@@ -54,14 +54,14 @@ test('desks are dragged in the office, workers swap, and the layout survives a r
 
   const next = (await launch()).page;
   await next.getByRole('button', { name: 'Edit office' }).click();
-  await expect(next.getByLabel('Desk rows')).toHaveValue('aligned');
+  await expect(next.getByRole('radio', { name: 'Aligned' })).toBeChecked();
   const saved = await next.evaluate(() => localStorage.getItem('teamhouse.officeArrangement'));
   expect(Object.keys(JSON.parse(saved!).moved)).toEqual(['desk4']);
   expect(moved.width).toBeGreaterThan(0);
 
   // Escape puts everything back.
-  await next.getByLabel('Desk rows').selectOption('staggered');
+  await next.getByRole('radio', { name: 'Staggered' }).check({ force: true });
   await next.keyboard.press('Escape');
   await next.getByRole('button', { name: 'Edit office' }).click();
-  await expect(next.getByLabel('Desk rows')).toHaveValue('aligned');
+  await expect(next.getByRole('radio', { name: 'Aligned' })).toBeChecked();
 });
