@@ -12,6 +12,7 @@ import {
   workerModel,
   type WorkerModel,
 } from '@teamhouse/shared';
+import type { WindowState } from './windowState.js';
 
 export interface StoredMessage {
   n: number;
@@ -576,6 +577,25 @@ export class SqliteStore {
       const last = r['last_used_at'];
       return { path: str(r['path']), name: str(r['name']), ...(typeof last === 'string' ? { lastUsedAt: last } : {}) };
     });
+  }
+
+  // ---- window ----
+  /** As windowState.ts wrote it; that file also checks it, because anything may be stored here. */
+  getWindowState(): unknown {
+    const row = this.db.prepare("SELECT value FROM settings WHERE key = 'window'").get() as Row | undefined;
+    try {
+      return row ? (JSON.parse(str(row['value'])) as unknown) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  setWindowState(state: WindowState): void {
+    this.db
+      .prepare(
+        "INSERT INTO settings (key, value) VALUES ('window', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      )
+      .run(JSON.stringify(state));
   }
 
   // ---- settings ----
