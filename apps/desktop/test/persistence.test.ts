@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { agentEvent, type AgentEvent } from '@teamhouse/shared';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerAgentIpc } from '../src/main/agents/ipc.js';
 import { AgentManager } from '../src/main/agents/manager.js';
 import { SqliteStore } from '../src/main/store.js';
@@ -88,6 +88,21 @@ describe('stage C: saved workers and snapshot', () => {
     );
     expect(hist).toHaveLength(2);
     expect(hist.every((h) => h.projectPath === w1.projectPath && typeof h.endedAt === 'string')).toBe(true);
+  });
+
+  it('no two workers share a name, also when one comes back from the history', async () => {
+    const d = await dirs();
+    const a = await appRun(d.db, d.data);
+    cleanups.push(a.close);
+    const start = (name: string) => a.manager.spawn({ projectPath: d.proj, name });
+    const ada = await start('Ada');
+    expect((await start(' ada ')).name).toBe('ada 2');
+    a.manager.kill(ada.id);
+    await vi.waitFor(() => expect(a.manager.list()).toHaveLength(1));
+    const second = await start('Ada'); // free again
+    expect(second.name).toBe('Ada');
+    expect((await a.manager.resume(ada.id)).name).toBe('Ada 3');
+    expect(new Set(a.manager.list().map((w) => w.name.toLowerCase())).size).toBe(3);
   });
 
   it('workers that ended or were killed during a run are in the history too; nobody is lost', async () => {

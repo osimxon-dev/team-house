@@ -43,7 +43,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         text: { type: 'string', minLength: 1, maxLength: 20000 },
-        to: { type: 'string', description: "'all' (default) or a teammate's session id" },
+        to: { type: 'string', description: "'all' (default) or a teammate's name" },
       },
       required: ['text'],
       additionalProperties: false,

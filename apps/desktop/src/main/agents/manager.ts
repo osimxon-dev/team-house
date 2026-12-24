@@ -200,6 +200,8 @@ export async function resolveFolder(path: string): Promise<string> {
   }
 }
 
+const sameName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 const short = (s: unknown, n = 200): string | undefined =>
   typeof s === 'string' && s ? (s.length > n ? `${s.slice(0, n - 1)}…` : s) : undefined;
 
@@ -326,7 +328,10 @@ export class AgentManager {
         {
           // A worker of an earlier run is not in the list any more, but its old messages keep its name.
           nameOf: (id) => this.list().find((a) => a.id === id)?.name ?? this.opts.store?.getSession(id)?.name ?? id,
-          knows: (id) => this.list().some((a) => a.id === id && hasTeamTools(a)),
+          find: (ref) => {
+            const team = this.list().filter((a) => hasTeamTools(a));
+            return (team.find((a) => a.id === ref) ?? team.find((a) => sameName(a.name, ref)))?.id;
+          },
           isCoordinator: (id) => this.list().some((a) => a.id === id && a.isCoordinator),
           liveWorkers: () =>
             this.list()
@@ -683,7 +688,7 @@ export class AgentManager {
       throw new AgentError('validation', 'Only Claude Code can coordinate a team.');
     const session: AgentSession = {
       id,
-      name: input.name?.trim() || `Agent ${this.count}`,
+      name: this.freeName(input.name?.trim() || `Agent ${this.count}`, id),
       role,
       projectPath,
       spriteKey: input.spriteKey ?? SPRITES[(this.count - 1) % SPRITES.length] ?? 'worker-1',
@@ -700,6 +705,14 @@ export class AgentManager {
       await tree?.undo();
       throw e;
     }
+  }
+
+  /** Two workers with one name cannot be told apart: `@Ada`, a task for "Ada" or `teamhouse attach Ada` could mean either. */
+  private freeName(wanted: string, id: string): string {
+    const others = this.list().filter((a) => a.id !== id);
+    let name = wanted;
+    for (let n = 2; others.some((a) => sameName(a.name, name)); n++) name = `${wanted} ${n}`;
+    return name;
   }
 
   /** With worktrees on, sharing the original folder requires explicit approval for this start. */
@@ -774,7 +787,8 @@ export class AgentManager {
       await resolveFolder(saved.worktreePath).catch(() => {
         throw new AgentError('not_found', `the worker's worktree is gone: ${saved.worktreePath}`, 'worktree_gone');
       });
-    const session = toSession({ ...saved, projectPath }, 'starting');
+    const name = this.freeName(saved.name, sessionId);
+    const session = toSession({ ...saved, name, projectPath }, 'starting');
     return this.launch(session, ['--resume', sessionId], saved.role !== 'worker');
   }
 
