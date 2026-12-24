@@ -1,6 +1,6 @@
 # Holat (STATUS)
 
-Asos — `main`, #249 gacha (2026-12-24). Oxirgi reliz — **1.1.0** (GitHub). Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
+Asos — `main`, #249 gacha (2026-12-24). Oxirgi reliz — **1.2.0** (GitHub). Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
 Bosqich kodlari (T, C3, C4, D2, C7, R, B, E1, K, F, E2, E3) egasining rejasidan olingan. Har birining ma'nosi pastdagi "Qolgan bosqichlar" jadvalida.
 
 ## Bosqichlar (PR #1–#36)
@@ -96,7 +96,7 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 | Ofis | Stol va mebelni sichqoncha yoki klaviatura bilan ko‘chirish, bo‘sh stolni yig‘ishtirish, rasmli tanlovlar (#195, #200–#203). |
 | UI tuzatishlari | Ishchi bo‘yicha inspektor, terminal qatori, menyu rasmlari, Stop tasdig‘i, 24 soatlik vaqt (#186, #204–#214). |
 
-## PR #217–#249 (1.1.0 dan keyin, hali relizga chiqmagan)
+## PR #217–#249 (1.2.0)
 
 | Yo‘nalish | Holat |
 | --- | --- |
@@ -107,7 +107,7 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 | Ko‘rinish | Tor oynada sarlavha, stollar ostidagi yozuvlar, inglizcha demo (#238, #240, #241). |
 | Testlar va hujjatlar | Beqaror testlar, CI’da macOS, qo‘llanma uch tilda, ishlab chiquvchi hujjatlari (#217, #218, #225, #237, #239, #242–#244, #246, #247). |
 
-Hech biri haqiqiy Claude/Codex/Gemini sessiyasi bilan sinalmagan: soxta dasturlar bilan (unit va e2e) tekshirilgan. Ro‘yxat: `CHANGELOG.md`, “Unreleased”.
+Hech biri haqiqiy Claude/Codex/Gemini sessiyasi bilan sinalmagan: soxta dasturlar bilan (unit va e2e) tekshirilgan. Ro‘yxat: `CHANGELOG.md`, 1.2.0.
 
 ## Qolgan bosqichlar (egasining rejasi bo'yicha, tartib bilan)
 | Kod | Mazmuni | Kim | Holat |
@@ -118,7 +118,7 @@ Hech biri haqiqiy Claude/Codex/Gemini sessiyasi bilan sinalmagan: soxta dasturla
 | R | Nom: Olam → AgentLounge (paketlar, `productName`, userData, baza, jurnal, localStorage va `OLAM_*` ko'chirish) | Alohida agent | Tayyor (#46; `docs/reports/rename.md`) |
 | R2 | Nom: AgentLounge → TeamHouse (paketlar, `productName`, `teamhouse` CLI, `TEAMHOUSE_*`, profil nusxalash) | Runtime + UI | Tayyor (#82; `docs/reports/rename-teamhouse.md`, `docs/adr/0012-name-teamhouse.md`) |
 | B | Haqiqiy sinov: AppImage, papka tanlash, ruxsat, qaytarish, qayta ochish, chat va reja | Egasi | Ochiq: 1.1.0 AppImage soxta `claude` bilan ochilib tekshirilgan, haqiqiy sessiya bilan yo‘q |
-| E1 | Teg, npm va release | Egasi, Release tekshiradi | GitHub’da `v1.1.0` e’lon qilingan (2026-12-24). npm’da 1.1.0 hali chiqmagan: `npm login` kerak (`docs/development/release.md`) |
+| E1 | Teg, npm va release | Egasi, Release tekshiradi | GitHub’da `v1.2.0` (2026-12-24). npm’da oxirgisi 1.0.1; 1.2.0 ni egasi chiqaradi: `npm login` kerak (`docs/development/release.md`) |
 | F | Yuk sinovi: 3 ishchi, RSS, tsikl va 40 xabar limiti | Runtime, egasi ruxsati bilan | Boshlanmagan |
 | E2 | Litsenziyali art to'plami | UI, egasi to'plamni tanlaydi | Egasi qarori kutilmoqda |
 | E3 | Windows va macOS build (imzosiz) | Release | Windows o‘rnatuvchisi va macOS arm64 DMG yig‘iladi (#97, #114). Haqiqiy qurilmada sinov ochiq. CLI binarlari uch platformada (#84) |

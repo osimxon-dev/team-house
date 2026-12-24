@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-24
+
 ### Added
 
 - A notification when a worker has finished a long turn, and when a plan is over. A click on any notification opens the right place: the requests, the worker's terminal or the chat (#245, #249).
