@@ -4,13 +4,18 @@ import { expect, test } from '../helpers/test';
 test('the window opens as large as it was last time', async ({ launch, close }) => {
   const first = await launch();
   await dismissWelcome(first.page);
-  await first.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(1010, 720));
   const size = (running: typeof first) =>
     running.app.evaluate(({ BrowserWindow }) => {
       const { width, height } = BrowserWindow.getAllWindows()[0]!.getBounds();
       return { width, height };
     });
-  await expect.poll(() => size(first)).toEqual({ width: 1010, height: 720 });
+  // Asked again and again: a window that is not on the screen yet drops a new size.
+  await expect
+    .poll(async () => {
+      await first.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(1010, 720));
+      return size(first);
+    })
+    .toEqual({ width: 1010, height: 720 });
   await close(first);
   expect(await size(await launch())).toEqual({ width: 1010, height: 720 });
 });
