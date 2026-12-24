@@ -1,6 +1,6 @@
 {
   "name": "teamhouse",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Run and watch your AI coding agents (Claude Code, Codex, Gemini, Antigravity) from the terminal, with the TeamHouse desktop app",
   "license": "MIT",
   "author": {
