@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AgentEvent, AgentSession } from '@teamhouse/shared';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AgentError } from '../src/main/agents/manager.js';
 import {
   CLI_PREFIX,
@@ -293,6 +293,14 @@ describe('rate limit', () => {
 });
 
 describe('log', () => {
+  it('leaves out what a terminal asks all day, and keeps what failed', async () => {
+    await call('GET', '/v1/agents');
+    await call('GET', '/v1/chat');
+    await call('POST', `/v1/agents/${A}/input`, { body: { data: 'x' } });
+    await call('POST', `/v1/agents/${A}/resize`, { body: { cols: 80, rows: 24 } });
+    await call('POST', `/v1/agents/${A}/input`, { body: { data: '' } });
+    await vi.waitFor(() => expect(logs).toEqual(['POST /v1/agents/:id/input 400']));
+  });
   it('has method, route template and status only: no token, text, id or path', async () => {
     await call('POST', `/v1/agents/${A}/send`, { body: { text: 'TOPSECRET-TEXT' } });
     await call('POST', '/v1/agents', { body: { projectPath: '/home/someone/private' } });

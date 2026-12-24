@@ -362,6 +362,10 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
   const server: Server = createServer((req, res) => {
     const route = { name: 'unknown' };
     res.on('finish', () => {
+      // An open `teamhouse chat` asks twice a second and an attached terminal sends every key: thousands of such lines would
+      // push everything useful out of the log. What failed, and what changed something, stays.
+      const routine = req.method === 'GET' || /\/(input|resize)$/.test(route.name);
+      if (routine && res.statusCode === 200) return;
       // Method, route template and status only: no ids, paths, message text or tokens.
       deps.log.info('control', `${req.method ?? '?'} ${route.name} ${res.statusCode}`);
     });

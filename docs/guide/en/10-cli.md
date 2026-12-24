@@ -43,6 +43,6 @@ Every message sent this way starts with **`[from CLI]`** in the group chat and f
 - **Permission requests can only be answered in the app window.** The CLI cannot allow or deny anything, and `status` only shows how many requests wait.
 - `send` cannot start a plan (no `command` mode). More than 30 `add`/`send` requests a minute are refused.
 - Any program running as your user can read `cli.json`, including a worker. It can therefore `add` or `send` too, but not approve anything, and its messages are marked `[from CLI]`. To switch the whole interface off, start the app with `TEAMHOUSE_NO_CLI=1`.
-- The app keeps a log of requests (method, route and status only). Message text, folders and the token are never logged.
+- The app keeps a log of requests that changed something or failed (method, route and status only). Message text, folders and the token are never logged.
 
 Only one TeamHouse can run per profile: starting it a second time just brings the first window forward.
