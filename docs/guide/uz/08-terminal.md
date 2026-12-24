@@ -1,23 +1,28 @@
-# 08. Terminal yorlig'i
+# 08. Terminal
 
-Har bir ishchi haqiqiy interaktiv `claude` terminalida (PTY) ishlaydi.
+**Terminal** bo'limida tanlangan ishchining haqiqiy terminali turadi. Unda odatdagi terminaldagidek yozasiz, dasturning o'z buyruqlarini ishlatasiz va savollariga javob berasiz.
 
-## Joylashuv va ochish
+- Yuqoridagi qatorda ishchilar bor: birini bossangiz, uning terminali ochiladi.
+- **Inspect worker** ishchining holati, vazifalari, o'zgartirgan fayllari va tokenlarini ko'rsatadi.
+- **×** ofisga qaytaradi. Ishchi ishlayveradi.
 
-- **Keng ekranda (> 900px):** chapda doim Chat/Jamoa turadi, o'ng ustun ustida esa **Ofis | Terminal** yorliqlari bor.
-- **Tor ekranda (≤ 900px):** bitta qatorda **Chat | Ofis | Terminal** yorliqlari ko'rinadi.
-- **Terminal** yorlig'i biror ishchi tanlanmaguncha o'chiq (kulrang) bo'ladi.
-- Yangi ishchi qo'shganingizda yoki ro'yxatdan/ofisdan ishchini tanlaganingizda **Terminal** yorlig'i avtomatik ochiladi. Ofisga qaytish uchun **Ofis** yorlig'ini yoki terminal sarlavhasidagi **×** tugmasini bosing.
+Shu terminalni o'z terminal dasturingizda ham ochsa bo'ladi: `teamhouse attach <ishchi>` ([10](10-cli.md)).
 
-## Ranglar va imkoniyatlar
+## Claude boshlashdan oldin so'raydi
 
-- Terminal `COLORTERM=truecolor` va 16 ANSI rang bilan ishlaydi (`xterm.js`). Yig'ilgan ilovada ranglar va monospace shrift to'g'ri chiqishi tasdiqlangan (`docs/reports/terminal-csp.md`).
-- Terminalga bevosita klaviaturadan yozishingiz, `/exit` kiritishingiz yoki terminal ichidagi ruxsat so'rovlariga javob berishingiz mumkin.
+Yangi papkada Claude avval **"Do you trust this folder?"** (shu papkaga ishonasizmi) deb so'raydi; yangi kompyuterda mavzu va hisobni ham so'raydi. Javob bermaguningizcha ishchi "starting" holatida turadi. 8 soniyadan keyin TeamHouse buni terminal ustida aytadi.
 
-## Boshlang'ich savol izohi (papkaga ishonch)
+1. Terminalni bosing.
+2. **Boshida "No, exit" tanlangan bo'ladi**, shuning uchun darrov Enter bosmang: ishchi yopiladi. Avval `↓` ni bosib **"Yes, I trust this folder"** ga o'ting.
+3. `Enter` ni bosing.
 
-Claude yangi papkani birinchi marta ochganda ishga tushishdan oldin **"Do you trust this folder?"** (yoki toza profilda mavzu/kirish) savolini beradi. Bu paytda Claude hech qanday hook yubormaydi.
+TeamHouse bu savolga hech qachon sizning o'rningizga javob bermaydi.
 
-- Agar 8 soniya ichida sessiya boshlanmasa, TeamHouse terminal tepasida sariq/ogohlantirish izohi chiqaradi: terminalni bosing, **`↑`/`↓`** bilan tanlang va **`Enter`** bosing.
-- **Muhim:** papkaga ishonch oynasida sukut bo'yicha **"No, exit"** tanlangan bo'ladi — shunchaki `Enter` bossangiz ishchi yopilib ketadi. Avval **`↓`** (Pastga) tugmasini bosib **"Yes, I trust this folder"** ni tanlang, keyin `Enter` bosing.
-- _(Eslatma: papkaga ishonch dialogi haqiqiy AppImage'da tekshirilgan; toza HOME dagi birinchi-ishga-tushirish mavzu ekrani esa faqat unit/release sinovida ko'rilgan.)_
+## Codex va Gemini jamoada
+
+Bu dasturlar jamoa chatini o'qiy oladi va tasdiqlangan vazifalarni oladi, lekin faqat siz qarashni aytganingizda:
+
+1. Faqat Gemini, bir marta: **Copy Gemini setup** ni bosing, nusxalangan matnni Gemini'ning `settings.json` fayliga (odatda `~/.gemini/settings.json`) bor yozuvlar yoniga qo'shing va ishchini qayta oching. TeamHouse bu faylni o'zi o'zgartirmaydi.
+2. **Copy team prompt** ni bosing, ishchining terminaliga qo'yib yuboring.
+
+Bunday ishchini yangi ish kutib qolsa, chat buni aytadi. Uning terminaliga siz uchun hech narsa yozilmaydi.

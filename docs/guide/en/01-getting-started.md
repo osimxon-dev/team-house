@@ -1,50 +1,51 @@
-# 01. Getting Started & Installation
+# 01. Getting started
 
-TeamHouse is a desktop application that lets you run and supervise multiple real Claude Code (`claude`) workers inside one shared office window.
+TeamHouse runs several AI coding agents in one pixel-art office. Each agent (a **worker**) is a real terminal tool working in a project folder of yours: Claude Code, Codex CLI, Gemini CLI or Antigravity (`agy`).
 
-> **Status:** alpha. Currently only **Linux x86_64 AppImage** packages are built. Windows and macOS builds do not exist yet and have not been tested.
+> **Status:** alpha. There are builds for Linux (AppImage), Windows (installer) and macOS on Apple Silicon (DMG). The Windows and macOS builds have not been tried on real machines yet.
 
-## Requirements
+## What you need
 
-1. **Claude Code installed** (`claude --version` works in your terminal).
-2. **Signed in to Claude Code** (`claude auth status` reports `"loggedIn": true`).
-3. **Linux x86_64** and roughly 130 MB of disk space.
+1. At least one of the AI tools, installed and signed in. For Claude Code, `claude --version` works in a terminal and `claude auth status` says `"loggedIn": true`.
+2. Linux x86_64, Windows 10 or newer (x64), or macOS on Apple Silicon.
 
-TeamHouse does not provide a Claude account or API keys: workers run through the official `claude` CLI on your computer.
+TeamHouse gives you no account and no API key. Every tool runs with your own account and uses your own limits.
 
-## Installation (Linux AppImage)
+## Install
 
-1. Download `TeamHouse-0.1.0-x86_64.AppImage` and `SHA256SUMS` from the releases page (other versions use a different version number).
-2. Place both files in the same folder and verify the checksum:
-   ```bash
-   sha256sum -c SHA256SUMS
-   ```
-   The output must say `TeamHouse-0.1.0-x86_64.AppImage: OK`.
-3. Make the file executable and launch it:
-   ```bash
-   chmod +x TeamHouse-0.1.0-x86_64.AppImage
-   ./TeamHouse-0.1.0-x86_64.AppImage
-   ```
-   If you see a missing `libfuse.so.2` error:
-   ```bash
-   ./TeamHouse-0.1.0-x86_64.AppImage --appimage-extract-and-run
-   ```
+On Linux, with Node.js 22.18 or newer:
 
-## First-Open Screen ("Welcome")
+```bash
+npm install -g teamhouse
+teamhouse install    # downloads the app, checks it, puts it in ~/Applications
+teamhouse open
+```
 
-When a new user opens the app for the first time, the **Welcome** dialog runs system checks and shows three steps:
+Without Node, and on Windows and macOS, take the file for your system from the [download page](https://osimxon-dev.github.io/team-house/). The steps for each system, the checksums and updating are in the [README](../../../README.md#install).
 
-1. **Claude Code is installed** — if missing, it shows `claude.com/claude-code` and a **Copy the address** button (external links do not navigate the app window; note: clicking the copy button has not been tested inside the packaged app).
-2. **Claude Code is signed in** — if not signed in, run `claude` in a terminal to sign in, then click **Check again**.
-3. **Choose a project folder** — **Add worker** becomes enabled only once steps 1 and 2 succeed.
+## First start
 
-If other checks (`hooks`, `node-pty`) fail, a link appears to open the **Check** panel. Closing the dialog (**Later**, `Escape`, or **Add worker**) saves a local flag so it is not shown again. _(Note: the "not signed in" and "all set" welcome states were verified in demo mode and unit tests, not with a real `claude` binary in a clean-HOME AppImage run.)_
+The **Getting started** window has three steps:
 
-## Privacy & Data Location
+1. **Claude Code is installed** and
+2. **Claude Code is signed in** are checked for you. They matter only if you want Claude workers. When you have fixed something, press **Check again**.
+3. **Choose a project folder**: press **Add worker** ([02](02-workers.md)).
 
-Open Menu (**⋯**) → **About** to view the privacy summary:
+**Later** closes the window. To see it again: menu **⋯** → **Getting started**.
 
-- TeamHouse itself sends nothing to any server (telemetry, auto-updates, and Chromium spellcheck dictionary downloads are disabled).
-- Because workers run through official Claude Code, your prompts, chat messages, and files workers read are sent to Anthropic.
-- All local state stays on your computer in `~/.config/@teamhouse/desktop/` (`teamhouse.db`, `logs/teamhouse.log`).
-- The app was formerly called **AgentLounge** (and before that **Olam**); an existing `~/.config/@agentlounge/desktop/` (or `@olam/desktop/`) profile is automatically copied on first launch while keeping the old folder intact.
+## What is where
+
+- **Top bar:** what is left of your Claude limit ([07](07-limits.md)), **Saving**, **Add worker** and the menu **⋯**. **Stop worker** appears when a worker is chosen.
+- **Office:** the workers at their desks ([03](03-office.md)).
+- **Terminal:** the chosen worker's terminal ([08](08-terminal.md)).
+- **Chat:** the worker list, the team chat and the plan ([04](04-chat.md)).
+- **Menu ⋯:** Changes ([06](06-changes.md)), Timeline, Usage ([07](07-limits.md)), History ([02](02-workers.md)), Getting started, System check ([09](09-troubleshooting.md)), Settings and About.
+
+The app is in English.
+
+## Privacy, and where your data is
+
+- TeamHouse itself sends nothing to any server: no telemetry, no automatic updates.
+- The workers are the official tools. Your prompts, chat messages and the files they read go to that tool's company, just as when you use it in a terminal.
+- The worker list, chat and log stay on your computer. Linux: `~/.config/@teamhouse/desktop/`, macOS: `~/Library/Application Support/@teamhouse/desktop/`, Windows: `%APPDATA%\@teamhouse\desktop\`.
+- The team chat starts empty each time the app opens. To keep it, use **Export chat** first.
