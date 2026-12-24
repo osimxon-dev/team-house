@@ -215,6 +215,28 @@ describe('who may do what', () => {
 });
 
 describe('tasksFor', () => {
+  it('an ended plan is read once by each agent, and again only when it asks for older things', () => {
+    const p = approved([{ key: 'a', title: 'A', assignee: 'Ali' }]);
+    board.claim('w1');
+    expect(board.tasksFor(C, true)).toHaveLength(1);
+    expect(board.tasksFor(C, true)).toHaveLength(1); // still going on: always there
+    board.done('w1', store.tasksOf(p.id)[0]!.id, 'r'.repeat(4000), true);
+    expect(JSON.stringify(board.tasksFor(C, true))).toContain('rrrr'); // the results, for the summary
+    expect(board.tasksFor(C, true)).toEqual([]);
+    expect(board.tasksFor('w1', false)).toHaveLength(1); // the other agent has not seen the end yet
+    expect(board.tasksFor(C, true, true)).toHaveLength(1);
+    approved([{ key: 'b', title: 'B', assignee: 'Ali' }]);
+    expect(board.tasksFor(C, true)).toEqual([expect.objectContaining({ key: 'b' })]);
+  });
+  it('a plan that ended before the app started is not handed to the workers of this run', () => {
+    store.savePlan({ id: 'old', status: 'done', createdAt: '2024-12-30', endedAt: '2024-12-31T00:00:00.000Z' });
+    store.saveTask({
+      ...{ id: 't', planId: 'old', pos: 0, key: 'x', title: 'X', brief: '', acceptance: '' },
+      ...{ dependsOn: [], assignee: C, status: 'done', result: 'yesterday' },
+    });
+    expect(board.tasksFor(C, true)).toEqual([]);
+    expect(board.tasksFor(C, true, true)).toEqual([]);
+  });
   it('a worker sees only its own tasks with names; the coordinator sees all; no plan gives []', () => {
     expect(board.tasksFor('w1', false)).toEqual([]);
     approved();

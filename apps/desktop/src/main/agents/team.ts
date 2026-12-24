@@ -190,7 +190,9 @@ export class TeamChat {
         text: m.text,
       }),
     );
-    const tasks = this.board.tasksFor(sessionId, this.hooks.isCoordinator(sessionId)).map((t) => JSON.stringify(t));
+    const tasks = this.board
+      .tasksFor(sessionId, this.hooks.isCoordinator(sessionId), recent !== undefined)
+      .map((t) => JSON.stringify(t));
     const out = [header, ...(lines.length > 0 ? lines : ['(no new messages)'])];
     const split = this.topics.view(sessionId, (id) => this.hooks.nameOf(id));
     if (split) out.push(split);

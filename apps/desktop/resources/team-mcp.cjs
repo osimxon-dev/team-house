@@ -30,7 +30,8 @@ const TOOLS = [
           type: 'integer',
           minimum: 1,
           maximum: 50,
-          description: 'Instead of only new messages, return the last N messages.',
+          description:
+            'Instead of only new messages, return the last N messages (and the tasks of the last plan again).',
         },
       },
       additionalProperties: false,

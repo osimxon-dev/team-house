@@ -51,12 +51,18 @@ const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n -
 export class TaskBoard {
   /** The reset time already announced in chat: one line per window, not one per refused claim. */
   private heldFor: string | undefined;
+  /** The ended plan each agent has already read. */
+  private readonly seenEnded = new Map<string, string>();
+  /** Plans that ended before this are of an earlier run: the workers of this one have nothing to do with them. */
+  private readonly startedAt: string;
 
   constructor(
     private readonly store: SqliteStore,
     private readonly guard: TeamGuard,
     private readonly deps: BoardDeps,
-  ) {}
+  ) {
+    this.startedAt = deps.now();
+  }
 
   // ---- reading ----
   info(plan: StoredPlan): PlanInfo {
@@ -83,10 +89,19 @@ export class TaskBoard {
     return p ? this.info(p) : undefined;
   }
 
-  /** Tasks that matter to this agent right now, for team_read. */
-  tasksFor(sessionId: string, isCoordinator: boolean): object[] {
-    const plan = this.store.openPlan() ?? this.store.latestPlan();
+  /**
+   * Tasks that matter to this agent right now, for team_read. A plan that has ended comes once: its briefs and results may
+   * be 40 KB, and every read would spend the limit on them again. `again`: the agent asked for older things on purpose.
+   */
+  tasksFor(sessionId: string, isCoordinator: boolean, again = false): object[] {
+    const open = this.store.openPlan();
+    const plan = open ?? this.store.latestPlan();
     if (!plan) return [];
+    if (!open) {
+      const thisRun = plan.endedAt !== undefined && plan.endedAt >= this.startedAt;
+      if (!thisRun || (this.seenEnded.get(sessionId) === plan.id && !again)) return [];
+      this.seenEnded.set(sessionId, plan.id);
+    }
     const nameOf = (id?: string): string | undefined => this.deps.workers().find((w) => w.id === id)?.name;
     return this.store
       .tasksOf(plan.id)
