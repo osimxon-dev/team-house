@@ -4,13 +4,15 @@ Loyihada barcha paketlar bo'yicha Vitest unit testlari, dizayn tokenlari tekshir
 
 ## Testlar joylashuvi
 
-| Paket             | Papka                            | Qamrov (oxirgi `STATUS.md` bo'yicha)                                                                                                          |
-| ----------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/worker`     | `apps/worker/test/*.test.ts`     | Orkestrator, reja tekshiruvi (`planProblem`), taqsimlash (`allocate`), regressiya (49 test)                                                   |
-| `packages/shared` | `packages/shared/test/*.test.ts` | `zod` sxemalari, `statusForHook`, IPC shartnomasi (37 test)                                                                                   |
-| `packages/world`  | `packages/world/test/*.test.ts`  | Ofis joylashuvi, xatti-harakat jadvali, yo'l va sahna (22 test)                                                                               |
-| `packages/tokens` | `packages/tokens/scripts/`       | `build-css.mjs --check` va `contrast.mjs` (68 yorug' + 68 qorong'i juftlik WCAG AA)                                                           |
-| `apps/desktop`    | `apps/desktop/test/*.test.ts`    | Manager, hooks, IPC, SQLite, chat, team, limits, CSP, welcome, legacy migration, renderer (189 o'tgan + 2 o'tkazib yuborilgan `real.test.ts`) |
+| Paket             | Papka                            | Nimani tekshiradi                                                                                      |
+| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `apps/desktop`    | `apps/desktop/test/*.test.ts`    | Ishchilar boshqaruvi, hook'lar, IPC, SQLite, chat, jamoa, limit, o'zgarishlar, CSP va renderer         |
+| `apps/cli`        | `apps/cli/test/*.test.ts`        | `teamhouse` buyrug'i: buyruqlar, terminalga ulanish, yuklab olish                                      |
+| `apps/worker`     | `apps/worker/test/*.test.ts`     | Reja tekshiruvi (`planProblem`) va taqsimlash (`allocate`)                                             |
+| `packages/shared` | `packages/shared/test/*.test.ts` | `zod` sxemalari, `statusForHook`, IPC shartnomasi. Har hodisa turining namunasi `fixtures/` da bo'ladi |
+| `packages/world`  | `packages/world/test/*.test.ts`  | Ofis joylashuvi, xatti-harakat, yo'l va sahna                                                          |
+| `packages/tokens` | `packages/tokens/scripts/`       | Rang tokenlari va WCAG AA kontrasti                                                                    |
+| `e2e`             | `e2e/tests/*.spec.ts`            | Yig'ilgan ilova, haqiqiy foydalanuvchi oqimlari                                                        |
 
 ## Oddiy unit testlarni ishga tushirish
 
@@ -19,11 +21,11 @@ pnpm typecheck
 pnpm test
 ```
 
-`pnpm test` (`pnpm -r --workspace-concurrency=1 run test`) oddiy ishda haqiqiy `claude` chaqirmaydi: `node-pty` va hook chiqishlari soxta (`test/fakes.ts`, `test/harness.ts`) bilan almashtiriladi, lekin `team-mcp.cjs` va `node:sqlite` haqiqiy ishlaydi.
+`pnpm test` paketlarni birma-bir tekshiradi: vitest butun repo uchun bitta kesh ishlatadi, parallel yurgan paketlar bir-birinikini buzadi. U oddiy ishda haqiqiy `claude` chaqirmaydi: `node-pty` va hook chiqishlari soxta (`test/fakes.ts`, `test/harness.ts`) bilan almashtiriladi, lekin `team-mcp.cjs` va `node:sqlite` haqiqiy ishlaydi.
 
 ## End-to-end testlar (`e2e/`, Playwright + Electron)
 
-`e2e/` paketi (`@teamhouse/e2e`) Playwright'ning `_electron` API'si bilan **yig'ilgan** ilovani (`apps/desktop/out`) ochadi va haqiqiy foydalanuvchi oqimlarini tekshiradi: oyna sarlavhasi va konsol, birinchi ochilish dialogi, uz/en/ru tillari, sozlamalarning qayta ochilgandan keyin saqlanishi, ofis canvas'i, yaroqsiz papka xatosi, CSP va `olam.*` / `agentlounge.*` → `teamhouse.*` ko'chirish. Testlar ro'yxati: `docs/reports/e2e.md`.
+`e2e/` paketi (`@teamhouse/e2e`) Playwright'ning `_electron` API'si bilan **yig'ilgan** ilovani (`apps/desktop/out`) ochadi va haqiqiy foydalanuvchi oqimlarini tekshiradi: birinchi ochilish, ishchi qo'shish va to'xtatish, chat va `@ism`, reja, terminal, ofisni o'zgartirish, tarix, sozlamalar, bildirishnoma, oyna o'lchami, CSP va eski profilni ko'chirish.
 
 ```bash
 pnpm build   # e2e apps/desktop/out ni ishlatadi; build bo'lmasa testlar aniq xato bilan to'xtaydi
@@ -35,7 +37,7 @@ xvfb-run -a pnpm e2e            # ekransiz Linux (CI shunday ishlatadi)
 
 - `pnpm test` e2e'ni ishga tushirmaydi (`e2e` paketida `test` skripti yo'q); `pnpm typecheck` esa uni ham tekshiradi.
 - **Izolyatsiya:** har test o'z vaqtinchalik papkasini oladi (`TEAMHOUSE_USER_DATA`, `HOME`, `XDG_*`), test oxirida o'chiriladi. Shuning uchun haqiqiy profil, `~/.claude/settings.json` va eski `~/.config/@agentlounge` va `~/.config/Olam` o'qilmaydi.
-- **Soxta `claude`:** `e2e/fixtures/bin` PATH boshiga qo'yiladi. `e2e/fixtures/bin/claude` faqat `--version` va `auth status` ga javob beradi, boshqa har qanday chaqiruvni rad etadi (exit 64). Haqiqiy `claude` hech qachon ishga tushmaydi, Claude limiti sarflanmaydi, tarmoqqa chiqilmaydi.
+- **Soxta `claude`, `codex`, `gemini`:** `e2e/fixtures/bin` PATH boshiga qo'yiladi. `e2e/fixtures/bin/claude` faqat `--version` va `auth status` ga javob beradi, boshqa har qanday chaqiruvni rad etadi (exit 64). Haqiqiy `claude` hech qachon ishga tushmaydi, Claude limiti sarflanmaydi, tarmoqqa chiqilmaydi.
 - **Yiqilganda:** har ochilgan oyna uchun skrinshot va Playwright trace `e2e/test-results/<test>/` ga yoziladi (`npx playwright show-trace <fayl>.zip`). CI'dagi `e2e` job ularni `e2e-results` artifact sifatida yuklaydi.
 
 ## Haqiqiy `claude` testlari (`real.test.ts` va `OLAM_REAL` / `TEAMHOUSE_REAL`)

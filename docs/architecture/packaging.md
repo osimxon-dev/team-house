@@ -1,6 +1,6 @@
 # Qadoqlash va tarqatish (Packaging)
 
-Hozirgi bosqichda TeamHouse faqat **Linux x86_64 AppImage** sifatida yig'iladi (`apps/desktop/package.json`). Windows va macOS paketlari hali sozlanmagan va sinalmagan.
+TeamHouse uch platforma uchun yig'iladi (`apps/desktop/package.json`): **Linux x86_64 AppImage**, **Windows x64 o'rnatuvchi (NSIS)** va **macOS arm64 DMG**. Windows va macOS fayllari imzolanmagan va haqiqiy kompyuterda sinalmagan.
 
 ## 1. Yig'ish zanjiri (`electron-vite` + `electron-builder`)
 
@@ -8,7 +8,7 @@ Hozirgi bosqichda TeamHouse faqat **Linux x86_64 AppImage** sifatida yig'iladi (
    - `out/main/index.js` (CommonJS, `@teamhouse/worker` dan `allocate` va `plan` ichiga bundle qilinadi);
    - `out/preload/index.js` (CommonJS, sandboxed preload);
    - `out/renderer/` (Vite bilan yig'ilgan statik HTML/JS/CSS).
-2. `electron-builder --linux AppImage --publish never` (`dist:linux`) `apps/desktop/dist/TeamHouse-<version>-x86_64.AppImage` faylini yaratadi.
+2. `electron-builder --publish never` faylni `apps/desktop/dist/` da yaratadi: `dist:linux` (AppImage), `dist:win` (NSIS), `dist:mac` (DMG).
    - `appId`: `dev.teamhouse.desktop`
    - `productName`: `TeamHouse`
    - `executableName`: `teamhouse`
@@ -16,10 +16,11 @@ Hozirgi bosqichda TeamHouse faqat **Linux x86_64 AppImage** sifatida yig'iladi (
 
 ## 2. `asarUnpack` tarkibi
 
-`apps/desktop/package.json` da `asar: true` yoqilgan, lekin ikki komponent tashqi jarayon yoki native modul bo'lgani uchun `app.asar.unpacked` ga ochiladi:
+`apps/desktop/package.json` da `asar: true` yoqilgan, lekin uch narsa tashqi jarayon yoki native modul bo'lgani uchun `app.asar.unpacked` ga ochiladi:
 
 - `resources/team-mcp.cjs` — `claude` CLI uni tashqi jarayon (`ELECTRON_RUN_AS_NODE=1`) sifatida ishga tushiradi;
-- `**/node_modules/node-pty/**` — native `.node` ikkilik fayllar (`pty.node`) `asar` arxividan to'g'ridan-to'g'ri `dlopen` qilinmaydi.
+- `**/node_modules/node-pty/**` — native `.node` ikkilik fayllar (`pty.node`) `asar` arxividan to'g'ridan-to'g'ri `dlopen` qilinmaydi;
+- `resources/vosk/**` — ovozli kiritish kutubxonasi (faqat Linux, CI yuklab qo'yadi).
 
 ## 3. `node-pty` ni Electron ABI uchun yig'ish
 
@@ -31,16 +32,13 @@ Hozirgi bosqichda TeamHouse faqat **Linux x86_64 AppImage** sifatida yig'iladi (
 
 ## 4. CI va qoralama relizlar (`.github/workflows/release.yml`)
 
-`release.yml` workflow'i `ubuntu-24.04` da ishlaydi:
-
-- **Triggerlar:** `apps/**`, `packages/**`, lockfile/workspace o'zgarishlaridagi PR'lar, `workflow_dispatch`, hamda `v*` teglariga push.
-- **Versiya:** tegda (`refs/tags/v*`) tegdan olinadi (`v0.1.0` → `0.1.0`); PR'da `apps/desktop/package.json` dagi `version` maydonidan olinadi.
-- **Bosqichlar:** `pnpm install --frozen-lockfile` → `typecheck` → `test` → `rebuild:pty` → `electron-vite build` → `electron-builder --linux AppImage --publish never` → `sha256sum` bilan `SHA256SUMS` yaratish.
-- **Draft release:** faqat `v*` tegida `draft-release` job'i ishga tushadi va `gh release create --draft` bilan qoralama reliz ochadi (egasi GitHub'da tekshirib qo'lda e'lon qilmaguncha ommaga ko'rinmaydi). PR'larda esa AppImage workflow artefakti sifatida yuklanadi.
+- **Triggerlar:** `apps/**`, `packages/**`, lockfile/workspace o'zgarishlaridagi PR'lar, `workflow_dispatch`, hamda `v*` teglariga push. macOS faqat tegda va qo'lda ishga tushirilganda yig'iladi.
+- **Versiya:** tegdan olinadi (`v1.2.0` → `1.2.0`); PR'da `apps/desktop/package.json` dagi `version` maydonidan.
+- **Bosqichlar:** `pnpm install --frozen-lockfile` → `typecheck` → `test` → `rebuild:pty` → `electron-vite build` → `electron-builder --publish never` → nazorat yig'indisi. Windows'da o'rnatuvchi o'rnatilib, ilova ochib ko'riladi.
+- **Qoralama reliz:** faqat `v*` tegida, `gh release create --draft` bilan. `teamhouse` buyrug'ining fayllarini `cli-binaries.yml` qo'shadi. Egasi e'lon qilmaguncha hech kimga ko'rinmaydi. To'liq tartib: [release.md](../development/release.md).
 
 ## 5. Ma'lum cheklovlar
 
-- Hozircha paketlar imzolanmagan; foydalanuvchilar `SHA256SUMS` ni tekshirishi kerak.
+- Paketlar imzolanmagan (Windows SmartScreen va macOS Gatekeeper ogohlantiradi); foydalanuvchilar `SHA256SUMS` ni tekshirishi kerak.
 - Zamonaviy Ubuntu'larda `libfuse2` yo'q bo'lsa AppImage `--appimage-extract-and-run` bilan ochiladi.
-- Ikonka hozircha Electron'ning standart ikonkasi, `.desktop` integratsiyasi to'liq sozlanmagan.
-- Windows va macOS build'lari (`electron-winstaller` ham `allowBuilds: false`) hali yo'q.
+- Ovozli kiritish kutubxonasi (`libvosk`) faqat Linux uchun.

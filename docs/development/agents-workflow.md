@@ -25,4 +25,4 @@ TeamHouse repozitoriysida bir nechta kod agenti parallel ishlashi uchun qat'iy w
 - Har bir texnik vazifa oxirida `docs/reports/<nom>.md` da hisobot qoldiriladi (nima qilindi, aniq buyruq va raqamlar, nima sinalmadi).
 - Sinalmagan narsa hech qachon "tayyor" deyilmaydi.
 - Repo ochiq (`public`): tokenlar, API kalitlar, elektron pochta, `/home/...` kabi shaxsiy yo'llar va litsenziyasi tasdiqlanmagan rasmlar commit qilinmaydi. Foydalanuvchining `~/.claude` yoki global sozlamalariga tegilmaydi.
-- Barcha foydalanuvchi matnlari uch tilda (`uz`, `en`, `ru`) yuritiladi.
+- Ilova matni faqat inglizcha (`apps/desktop/src/renderer/i18n/locales/en.json`). Foydalanuvchi qo'llanmasi (`docs/guide`) uch tilda: tugma nomi yoki xulq o'zgarsa, uchalasi ham o'zgaradi.
