@@ -1,24 +1,29 @@
-# 05. Ruxsatlar markazi
+# 05. Ruxsatlar
 
-TeamHouse ishchilarni doim xavfsiz **`default`** ruxsat rejimida ishga tushiradi: `claude` fayl yozish yoki shell buyrug'ini bajarishdan oldin foydalanuvchidan so'raydi (`--dangerously-skip-permissions` va auto-mode hech qachon yoqilmaydi).
+Claude ishchisi faylni o'zgartirish yoki buyruq bajarishdan oldin so'raydi. TeamHouse bu savolni ilovada ko'rsatadi, kerakli terminalni qidirib yurmaysiz.
 
-## So'rov kelganda nima bo'ladi
+## Javob berish
 
-1. Ishchi ruxsat so'raganda ofis ustida va chap panelda **«N ruxsat kutyapti»** pufagi chiqadi.
-2. Pufakni bossangiz, **Ruxsatlar** oynasi ochiladi. Har bir qatorda:
-   - agent nomi va amal turi (masalan, `Write`, `Bash`),
-   - qisqa tavsif (fayl yo'li yoki buyruq),
-   - **Ruxsat** va **Rad** tugmalari ko'rinadi.
-3. Agar tugma o'rniga _"Bu soʻrovga bu yerdan javob berib boʻlmaydi. Agentning terminalida javob bering"_ yozuvi chiqsa, so'rovni ishchining **Terminal** yorlig'ida tasdiqlang.
+1. Ofisda va ishchilar ro'yxati ustida **"N waiting for permission"** chiqadi, tizim ham xabar beradi.
+2. Uni bosing. **Permissions** oynasida hamma ishchining so'rovlari turadi, har birida butun buyruq yoki fayl ko'rinadi.
+3. **Allow** (ruxsat) yoki **Deny** (rad) ni bosing.
 
-## Kutish vaqti (240 soniya)
+Bir necha javobli savolga, yoki Claude ko'rsatmoqchi bo'lgan rejaga bu ikki tugma bilan javob berib bo'lmaydi. Bunda chat qaysi ishchi so'rayotganini aytadi: uning terminalida javob bering.
 
-Agar so'rovga **240 soniya** ichida javob berilmasa, TeamHouse kutishni to'xtatadi:
+4 daqiqa ichida hech kim javob bermasa, TeamHouse kutishni to'xtatadi, chat buni aytadi, savol esa ishchining o'z terminalida ochiq qoladi.
 
-- chatga tizim xabari tushadi;
-- so'rov ishchining o'z terminalida ochiq qoladi va unga terminaldan javob berishingiz mumkin.
+Ishchiga o'z terminalingizdan ulangan bo'lsangiz (`teamhouse`, `teamhouse attach`), savollari ilovada emas, o'sha terminalda chiqadi.
 
-## Sinalganlik darajasi
+Codex, Gemini va Antigravity doim o'z terminalida so'raydi.
 
-- Yig'ilgan AppImage'da haqiqiy `claude` bilan **Ruxsat** tugmasi orqali fayl yaratish tasdiqlangan (`docs/reports/quickfix.md` T1).
-- **Rad** tugmasi va vaqt tugashi (`timeout`) unit testlarda va `real.test.ts` da haqiqiy `claude` bilan tekshirilgan, ammo yig'ilgan ilova GUI oynasida qo'lda bosib sinalmagan.
+## Qanchalik ko'p so'rasin
+
+**⋯ → Settings → Permissions**, shundan keyin ishga tushgan yoki qayta ochilgan ishchilar uchun:
+
+| Tanlov                           | Claude nima qiladi                                                   |
+| -------------------------------- | -------------------------------------------------------------------- |
+| **Ask every time**               | Har o'zgarish va buyruqdan oldin so'raydi (odatdagisi)               |
+| **Accept file edits**            | Fayllarni so'ramay o'zgartiradi, buyruqlardan oldin baribir so'raydi |
+| **Plan only (changes no files)** | O'qiydi va reja tuzadi, hech narsani o'zgartirmaydi                  |
+
+TeamHouse ishchini hech qachon hamma savolni o'tkazib yuboradigan rejimda ishga tushirmaydi.
