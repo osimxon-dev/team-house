@@ -28,5 +28,9 @@ test('a clicked notification leads to what it was about', async ({ launch, profi
   await expect(page.locator('#view-terminal')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#btn-stop')).toBeVisible();
   await clicked({ view: 'permissions' });
-  await expect(page.getByRole('dialog', { name: 'Permissions' })).toBeVisible();
+  const requests = page.getByRole('dialog', { name: 'Permissions' });
+  await expect(requests).toBeVisible();
+  await clicked({ view: 'chat' }); // the open window would hide what the click leads to
+  await expect(requests).toBeHidden();
+  await expect(page.locator('#view-chat')).toHaveAttribute('aria-selected', 'true');
 });

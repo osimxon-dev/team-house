@@ -46,18 +46,23 @@ test('closing the window asks while a worker runs, and "Keep working" keeps it',
     const r = await window.teamhouse!.agents.invoke('agent.spawn', { projectPath, provider: 'codex', name: 'Ada' });
     if (!r.ok) throw new Error(r.error.message);
   }, profile.root);
-  /** Presses the window's close button with this answer to the question, and returns what was asked. */
-  const closeWith = (response: number) =>
-    app.evaluate(async ({ BrowserWindow, dialog }, answer) => {
-      const asked: string[] = [];
-      dialog.showMessageBox = (async (_window: unknown, options: { message: string }) => {
-        asked.push(options.message);
-        return { response: answer, checkboxChecked: false };
-      }) as unknown as typeof dialog.showMessageBox;
-      BrowserWindow.getAllWindows()[0]!.close();
-      return asked;
-    }, response);
+  /** Presses the window's close button (or Quit in the menu) with this answer to the question, and returns what was asked. */
+  const closeWith = (response: number, menu = false) =>
+    app.evaluate(
+      async ({ BrowserWindow, dialog, Menu }, { answer, viaMenu }) => {
+        const asked: string[] = [];
+        dialog.showMessageBox = (async (_window: unknown, options: { message: string }) => {
+          asked.push(options.message);
+          return { response: answer, checkboxChecked: false };
+        }) as unknown as typeof dialog.showMessageBox;
+        if (viaMenu) Menu.getApplicationMenu()!.items[0]!.submenu!.items.at(-1)!.click();
+        else BrowserWindow.getAllWindows()[0]!.close();
+        return asked;
+      },
+      { answer: response, viaMenu: menu },
+    );
   expect(await closeWith(0)).toEqual(['1 worker is still running. Quit TeamHouse?']);
+  expect(await closeWith(0, true)).toEqual(['1 worker is still running. Quit TeamHouse?']); // Ctrl+Q asks too
   await page.locator('#view-chat').click();
   await expect(page.locator('[data-list] .agent-row')).toContainText('Ada');
   const ended = app.waitForEvent('close');

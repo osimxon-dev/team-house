@@ -60,7 +60,7 @@ export function mountMentionList(
     if (e.key === 'ArrowDown') at = (at + 1) % options.length;
     else if (e.key === 'ArrowUp') at = (at + options.length - 1) % options.length;
     else if (e.key === 'Escape') show([]);
-    else if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') pick(options[at]!);
+    else if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey) pick(options[at]!);
     else return false;
     e.preventDefault();
     mark();

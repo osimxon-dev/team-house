@@ -50,7 +50,7 @@ Renderer uchun `setPermissionRequestHandler` bildirishnoma ruxsatini rad etishda
 - **Qachon chiqadi:** faqat uchta shart birga bajarilganda — `Notification.isSupported()` rost bo'lsa, ilova oynasi fokusda bo'lmasa (`!isFocused()`), va sozlamada bildirishnomalar yoqilgan bo'lsa (`settings.notifications !== false`). Bildirishnoma turlari (`NotifyKind`):
   1. ishchi ruxsat so'raganda (`permission_requested`) yoki savol berganda (`question_asked`, `not_started`);
   2. ishchi xato bilan to'xtaganda (`turn_failed`);
-  3. ishchi 30 soniyadan uzoq ishini tugatganda (`turn_done`): ochiq reja bo'lsa, navbatdagi xabar kutib tursa yoki terminaliga kimdir ulangan bo'lsa aytilmaydi;
+  3. ishchi 30 soniyadan uzoq ishini tugatganda (`turn_done`): reja bajarilayotgan bo'lsa, shu ish davomida reja tayyorligi yoki tugagani aytilgan bo'lsa, navbatda xabar kutib tursa yoki terminaliga kimdir ulangan bo'lsa aytilmaydi;
   4. reja tasdiq kutganda (`plan_proposed`), tugaganda (`plan_done`) va vazifa bajarilmaganda (`task_failed`).
 
   Bir xil hodisa bitta ishchi uchun 30 soniyada bir martadan ko'p ko'rsatilmaydi.
