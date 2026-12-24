@@ -1,6 +1,6 @@
 # Holat (STATUS)
 
-Asos — `main` @ `296af96`, #179 gacha. Sinov hisobotlari PR holati bilan alohida ko‘rsatilgan. Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
+Asos — `main`, #247 gacha (2026-12-24). Oxirgi reliz — **1.1.0** (GitHub). Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
 Bosqich kodlari (T, C3, C4, D2, C7, R, B, E1, K, F, E2, E3) egasining rejasidan olingan. Har birining ma'nosi pastdagi "Qolgan bosqichlar" jadvalida.
 
 ## Bosqichlar (PR #1–#36)
@@ -87,16 +87,27 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 | Chat va til | Inglizcha interfeys. Ovozni kiritish tili alohida. Ilova ishga tushganda oldingi chat o‘chiriladi (#155, #166–#167, #170). |
 | Barqarorlik | Vazifa taqsimoti va chat imkoniyatlari tekshiriladi. Qoralama bekor qilinadi. Parallel ishchi limiti saqlanadi. Worktree ishlamasa rozilik so‘raladi. Open PR tasdiqlangan commitni yuboradi (#174–#179). |
 
-Tayyor reliz — **0.6.6** (#173). #174–#179 `main`ga qo‘shilgan keyingi tuzatishlar. Yangi reliz tegi bu holat hisobotiga kirmaydi.
+## PR #180–#216 (0.7.0–1.1.0)
 
-## Keyingi takomillashtirishlar
-
-| PR | O‘zgarish |
+| Yo‘nalish | Holat |
 | --- | --- |
-| [#180](https://github.com/osimxon-dev/team-house/pull/180) | Welcome orqali istalgan provayder bilan boshlash |
-| [#181](https://github.com/osimxon-dev/team-house/pull/181) | History’da ishchi provayderi va Reopen imkoniyati |
-| [#182](https://github.com/osimxon-dev/team-house/pull/182) | Joriy chatni matn fayliga eksport qilish |
-| [#183](https://github.com/osimxon-dev/team-house/pull/183) | Reja kartasida ijrochi, bog‘liqlik va natija |
+| Reja va chat | Reja kartasida ijrochi, bog‘liqlik va natija; bekor qilish; chat va reja eksporti; `@ism` (#176, #180–#188, #192). |
+| Jamoa | Codex va Gemini MCP orqali chat va vazifalarni oladi; kod tekshiruvi; papka presetlari (#190–#194). |
+| Ofis | Stol va mebelni sichqoncha yoki klaviatura bilan ko‘chirish, bo‘sh stolni yig‘ishtirish, rasmli tanlovlar (#195, #200–#203). |
+| UI tuzatishlari | Ishchi bo‘yicha inspektor, terminal qatori, menyu rasmlari, Stop tasdig‘i, 24 soatlik vaqt (#186, #204–#214). |
+
+## PR #217–#247 (1.1.0 dan keyin, hali relizga chiqmagan)
+
+| Yo‘nalish | Holat |
+| --- | --- |
+| Ruxsat va savollar | So‘rovda butun buyruq ko‘rinadi; savol va reja ushlab turilmaydi; API xatosi holati (#219–#221). |
+| Barqarorlik | Oyna o‘lchami, chiqishdan oldin so‘rash, takrorlanmas ismlar, Stop, worktree tozalash, jurnal (#223–#230). |
+| CLI | `teamhouse stop`, uzilgan yuklashni davom ettirish, bo‘sh joyli ismlar (#231–#233). |
+| Chat va bildirishnoma | Kod bloklari, `Enter` yuboradi, `@` ro‘yxati, ish tugaganini aytish, bosilganda kerakli joy (#234–#236, #245). |
+| Ko‘rinish | Tor oynada sarlavha, stollar ostidagi yozuvlar, inglizcha demo (#238, #240, #241). |
+| Testlar va hujjatlar | Beqaror testlar, CI’da macOS, qo‘llanma uch tilda, ishlab chiquvchi hujjatlari (#217, #218, #225, #237, #239, #242–#244, #246, #247). |
+
+Hech biri haqiqiy Claude/Codex/Gemini sessiyasi bilan sinalmagan: soxta dasturlar bilan (unit va e2e) tekshirilgan. Ro‘yxat: `CHANGELOG.md`, “Unreleased”.
 
 ## Qolgan bosqichlar (egasining rejasi bo'yicha, tartib bilan)
 | Kod | Mazmuni | Kim | Holat |
@@ -106,12 +117,12 @@ Tayyor reliz — **0.6.6** (#173). #174–#179 `main`ga qo‘shilgan keyingi tuz
 | D2 | Terminal alohida tabda, to'liq balandlikda ("Ofis", "Chat", "Terminal") | UI | Tayyor (#38, #81) |
 | R | Nom: Olam → AgentLounge (paketlar, `productName`, userData, baza, jurnal, localStorage va `OLAM_*` ko'chirish) | Alohida agent | Tayyor (#46; `docs/reports/rename.md`) |
 | R2 | Nom: AgentLounge → TeamHouse (paketlar, `productName`, `teamhouse` CLI, `TEAMHOUSE_*`, profil nusxalash) | Runtime + UI | Tayyor (#82; `docs/reports/rename-teamhouse.md`, `docs/adr/0012-name-teamhouse.md`) |
-| B | Haqiqiy sinov: yangi AppImage, papka tanlash, ruxsat, qaytarish, qayta ochish, ranglar | Egasi | T va R dan keyin |
-| E1 | Teg, npm va release | Egasi, Release tekshiradi | `v0.4.0` tegi (`main` @ `a2aea0c`) qo'yilgan; npm'da `teamhouse@0.4.0` chiqqan; GitHub release `v0.4.0` publish qilingan (2026-12-15). B sinovi o'tkazilmagan |
+| B | Haqiqiy sinov: AppImage, papka tanlash, ruxsat, qaytarish, qayta ochish, chat va reja | Egasi | Ochiq: 1.1.0 AppImage soxta `claude` bilan ochilib tekshirilgan, haqiqiy sessiya bilan yo‘q |
+| E1 | Teg, npm va release | Egasi, Release tekshiradi | GitHub’da `v1.1.0` e’lon qilingan (2026-12-24). npm’da 1.1.0 hali chiqmagan: `npm login` kerak (`docs/development/release.md`) |
 | F | Yuk sinovi: 3 ishchi, RSS, tsikl va 40 xabar limiti | Runtime, egasi ruxsati bilan | Boshlanmagan |
 | E2 | Litsenziyali art to'plami | UI, egasi to'plamni tanlaydi | Egasi qarori kutilmoqda |
 | E3 | Windows va macOS build (imzosiz) | Release | Windows o‘rnatuvchisi va macOS arm64 DMG yig‘iladi (#97, #114). Haqiqiy qurilmada sinov ochiq. CLI binarlari uch platformada (#84) |
-| G | Keyinroq: CLI (`npx teamhouse`), ofis muharriri kodi, ovoz V1–V4 | — | CLI tayyor (#76, #84, #98–#102, #111), ovoz PTT tayyor (#83); ofis muharriri boshlanmagan |
+| G | CLI (`npx teamhouse`), ofis muharriri, ovoz | — | CLI tayyor (#76, #84, #98–#111, #231–#233), ovoz PTT tayyor (#83), ofis muharriri tayyor (#195, #200–#203) |
 
 **Hisobotlardagi ochiq texnik bandlar:**
 - Haqiqiy `claude` / Electron sinovlari (egasi ruxsati bilan): A4 yuk (`runtime-next.md`), UI orqali real chat/reja, ruxsat rad/timeout (`ui-next.md`), native papka dialogi (`quickfix.md` T2), C7 da haqiqiy `resets_at` (`limits.md`).
@@ -123,6 +134,9 @@ Tayyor reliz — **0.6.6** (#173). #174–#179 `main`ga qo‘shilgan keyingi tuz
 - Windows: ConPTY terminal chiqishini o'zgartiradi, ishchining tayyorligini va "ishonasizmi" savolini aniqlash boshqacha ishlashi mumkin; Git Bash yo'q kompyuterda status line (limit); `codex`, `gemini`, `agy`; ovoz (libvosk faqat Linux) (`windows-build.md`).
 - Linux AppImage ichiga `libvosk` qo‘shildi (#138).
 - `TEAMHOUSE_USER_DATA` bo'sh papkaga berilsa ham, ilova eski `@agentlounge` profilini nusxalaydi (`legacy.ts`): sinov profillarida foydalanuvchi ma'lumoti paydo bo'ladi (`cli-shell.md`).
+
+## Oxirgi tekshiruv (2026-12-24, #246 branch’i)
+Hammasi o‘tdi: `apps/desktop` 903 (2 tasi o‘tkazib yuborilgan), `apps/worker` 125, `packages/world` 139, `packages/shared` 110, `apps/cli` 102. e2e, lint, AppImage va Windows o‘rnatuvchisi har PR’da CI’da.
 
 ## Tarixiy tekshiruv (2026-12-15, `main` @ `d99872e`)
 `pnpm -r --workspace-concurrency=1 run test` → exit 0:
@@ -147,6 +161,8 @@ GitHub CI (#99 va #100): typecheck & test, e2e, eslint/prettier/knip, gitleaks, 
 
 **Hali javobsiz:**
 - Terminal ulangan ishchida ruxsat so'rovini terminalning o'zida javoblash (#102): kod tayyor, egasi qabul qilishi kerak.
+- Ishlatilmaydigan “mehmon” kodi (#166 dan beri: `apps/desktop/src/main/external/`, `renderer/panels/guest.ts`, `renderer/agents/guests.ts` dagi qator, `packages/world` dagi xira chizish) o‘chirilsinmi.
+- Ruxsat so‘rovida “shu sessiya uchun ruxsat” tugmasi kerakmi (Claude buni taklif qiladi, TeamHouse hozir faqat bir martalik ruxsat beradi).
 - Art to'plami (E2): MetroCity litsenziyasi yoki boshqa to'plam.
 - "Suv ostidagi stansiya" mavzusi (`docs/roadmap/next/00-umumiy.md`).
 - `LICENSES.md` endi ixtiyoriy MetroCity prototip qatlamini tushuntiradi (repoda va rasmiy build'da yo'q, `.gitignore` da). Tashqi art to'plamini rasmiy qo'shish E2 qaroriga bog'liq.
