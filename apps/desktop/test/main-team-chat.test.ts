@@ -47,7 +47,7 @@ beforeEach(() => {
     {
       nameOf: (id) => workers.find((w) => w.id === id)?.name ?? '?',
       saved: (m, from) => saved.push({ from: m.from, text: m.text, kind: from }),
-      knows: (id) => workers.some((w) => w.id === id),
+      find: (ref) => workers.find((w) => w.id === ref || w.name === ref)?.id,
       isCoordinator: (id) => id === A,
       notice: (kind, text) => notices.push([kind, text]),
       log: (_l, area, msg) => logs.push(`${area}: ${msg}`),
@@ -65,9 +65,18 @@ describe('team_post', () => {
   it('refuses empty, too long, and unknown or malformed recipients', () => {
     expect(() => chat.post(A, '   ')).toThrow('text is empty');
     expect(() => chat.post(A, 'x'.repeat(MAX_TEXT + 1))).toThrow(`text is too long (max ${MAX_TEXT})`);
-    expect(() => chat.post(A, 'hi', STRANGER)).toThrow("to must be 'all' or the session id of a teammate");
-    expect(() => chat.post(A, 'hi', 'Vali')).toThrow("to must be 'all'");
+    expect(() => chat.post(A, 'hi', STRANGER)).toThrow(/there is no teammate "3{8}.*use a teammate's name/);
+    expect(() => chat.post(A, 'hi', 'Nobody')).toThrow('there is no teammate "Nobody"');
     expect(saved).toEqual([]);
+  });
+
+  it('a name reaches the same teammate as the id: that is what models write', () => {
+    chat.post(A, 'by id', B);
+    chat.post(A, 'by name', 'Vali');
+    expect(store.recentMessages(2).map((m) => [m.text, m.to])).toEqual([
+      ['by id', B],
+      ['by name', B],
+    ]);
   });
 
   it('trims the text, saves it once and reports it as an agent message; exactly MAX_TEXT is fine', () => {
