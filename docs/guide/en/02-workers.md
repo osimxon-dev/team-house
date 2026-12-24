@@ -1,27 +1,49 @@
-# 02. Adding and Managing Workers
+# 02. Workers
 
-Each worker is an independent `claude` CLI session running inside the project folder you choose.
+## Add one
 
-## Adding a Worker
+Press **Add worker**.
 
-1. Click **Add worker** in the top bar.
-2. **Folder:** type the full path to a project folder or click **Choose folder**. When recent folders exist, a **Recent folders** selector is also shown.
-   - _Caution:_ pick a specific project folder, not your entire home directory (`~`).
-   - _Untested:_ clicking **Choose folder** to use the native OS/GTK folder dialog has not been tested manually in the packaged AppImage (the button logic and backend `projects.pick` are covered by unit tests).
-3. Choose a **Role**:
-   - **Coordinator** — handles **Make a plan** requests in the group chat; only the Coordinator can propose plans (`team_task_create`).
-   - **Frontend**, **Backend**, **Tests**, **Reviewer**, **Docs** — worker roles.
-4. **Name (optional):** leave blank for an automatic name (`Agent 1`, `Agent 2`, ...).
-5. **Character:** pick the character style/color shown in the office.
-6. Click **Add**.
+1. **AI tool:** Claude Code, Codex CLI, Gemini CLI or Antigravity.
+2. **Folder:** type the full path, press **Choose folder**, or pick one under **Recent folders**. Choose one project, not your whole home folder.
+3. **Team:** **One worker**, or a ready team: Developer + Reviewer + Tests, or Coordinator + Developer + Reviewer. A team needs only the folder.
+4. **Role:** the **Coordinator** makes plans for the others ([04](04-chat.md)) and is always a Claude worker. The other roles tell the worker what it is there for.
+5. **Name (optional):** without one it becomes `Agent 1`, `Agent 2` and so on. Two workers never have the same name.
+6. **Character:** asked only when that tool already has a worker. Each tool has eight characters in its own colour.
+7. **Add.** The worker's terminal opens.
 
-## Limits & Startup
+**Save preset** keeps these choices for the folder, **Load preset** brings them back.
 
-- At most **3 workers** can run at the same time (memory limit). If you try to add a fourth, TeamHouse asks you to stop one first.
-- Adding a worker switches to its **Terminal** tab. If Claude has never seen that folder before, it will prompt **"Yes, I trust this folder"** inside the terminal ([08-terminal.md](08-terminal.md)).
+The first time Claude enters a folder it asks whether you trust it. Answer in the terminal ([08](08-terminal.md)).
 
-## Stopping & Reopening
+## What each tool can do in TeamHouse
 
-- Select a worker and click **Stop** in the top bar to terminate and remove it from the list.
-- If you close the app while workers are running and reopen it later, those saved workers reappear in the list with status **left** (`exited`).
-- Resuming saved sessions (`agent.resume` / `claude --resume`) is implemented in the backend, though there is currently no separate "Resume" button in the UI worker list.
+|                                             | Claude Code | Codex CLI            | Gemini CLI                                            | Antigravity     |
+| ------------------------------------------- | ----------- | -------------------- | ----------------------------------------------------- | --------------- |
+| Its own terminal in the app                 | yes         | yes                  | yes                                                   | yes             |
+| Shows what it is doing (thinking, typing …) | yes         | no                   | no                                                    | no              |
+| Permission requests answered in the app     | yes         | in its terminal      | in its terminal                                       | in its terminal |
+| Limits, tokens, changed files               | yes         | no                   | no                                                    | no              |
+| Team chat and tasks                         | by itself   | **Copy team prompt** | **Copy Gemini setup** once, then **Copy team prompt** | no              |
+| Can be reopened from History                | yes         | no                   | no                                                    | no              |
+
+## How many at once
+
+At most **3** workers run at the same time, **2** in saving mode ([07](07-limits.md)). To add another, stop one first.
+
+## Stop, reopen, remove
+
+- **Stop worker** ends the chosen worker's session. It asks once: press it again to confirm.
+- When you close the app while workers run, it asks first, because they stop with it.
+- Stopped workers are under **⋯ → History**. **Reopen** continues a Claude worker's conversation (only if something was ever said to it).
+- **Remove from history** forgets the worker. Your project files are not touched.
+
+## A separate copy of the project for each worker
+
+Workers in the same folder see each other's half-finished work. With **Settings → A separate worktree per worker** every new worker in a git repository gets its own git worktree and branch (`teamhouse/…`). You see its work after its branch is merged; **Open PR** in the Changes window pushes the branch and opens a pull request on GitHub (it needs the `gh` tool and shows you everything first).
+
+If a worktree cannot be made, the app asks before it uses the original folder. **Remove from history** also deletes the worktree when nothing in it was changed.
+
+## Which model
+
+**Settings → Coordinator model** and **Worker model** apply to Claude workers added or reopened afterwards.

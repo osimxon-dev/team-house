@@ -1,27 +1,49 @@
-# 02. Ishchilar qo'shish va boshqarish
+# 02. Ishchilar
 
-Har bir ishchi — siz tanlagan loyiha papkasida ishlaydigan alohida `claude` sessiyasi.
+## Qo'shish
 
-## Ishchi qo'shish
+**Add worker** ni bosing.
 
-1. Yuqori paneldagi **Ishchi qo‘shish** tugmasini bosing.
-2. **Papka:** loyiha papkasining to'liq yo'lini kiriting yoki **Papka tanlash** tugmasini bosing. Agar oldin ishlatilgan papkalar bo'lsa, **Oxirgi papkalar** ro'yxati ham ko'rinadi.
-   - _Ehtiyot bo'ling:_ butun uy papkangizni (`~`) emas, aniq bitta loyiha papkasini tanlang.
-   - _Sinalmagan:_ **Papka tanlash** tugmasini bosib tizim (GTK) oynasidan papka tanlash AppImage sinovlarida qo'lda bosib ko'rilmagan (tugma va backend unit testlarda tekshirilgan).
-3. **Rol** ni tanlang:
-   - **Koordinator** — guruh chatida **Reja tuzish** so'rovlari uchun mas'ul; reja tuzish huquqi (`team_task_create`) faqat unda bor.
-   - **Frontend**, **Backend**, **Testlar**, **Tekshiruvchi**, **Hujjatlar** — ijrochi rollar.
-4. **Ism (ixtiyoriy):** bo'sh qoldirsangiz, `Agent 1`, `Agent 2` kabi nom beriladi.
-5. **Personaj:** ofisdagi kiyim/rang ko'rinishini tanlang.
-6. **Qo‘shish** ni bosing.
+1. **AI tool:** Claude Code, Codex CLI, Gemini CLI yoki Antigravity.
+2. **Folder:** to'liq yo'lni yozing, **Choose folder** ni bosing yoki **Recent folders** dan tanlang. Butun uy papkangizni emas, bitta loyihani tanlang.
+3. **Team:** **One worker** (bitta ishchi) yoki tayyor jamoa: Developer + Reviewer + Tests, yoki Coordinator + Developer + Reviewer. Jamoaga faqat papka kerak.
+4. **Role:** **Coordinator** boshqalarga reja tuzadi ([04](04-chat.md)) va doim Claude ishchisi bo'ladi. Qolgan rollar ishchiga nima uchun kelganini aytadi.
+5. **Name (optional):** yozmasangiz `Agent 1`, `Agent 2` bo'ladi. Ikki ishchining nomi hech qachon bir xil bo'lmaydi.
+6. **Character:** faqat shu dasturning ishchisi allaqachon bo'lsa so'raladi. Har dasturning o'z rangida sakkizta personaji bor.
+7. **Add.** Ishchining terminali ochiladi.
 
-## Cheklov va ishga tushirish
+**Save preset** shu papka uchun tanlaganlaringizni saqlaydi, **Load preset** ularni qaytaradi.
 
-- Bir vaqtda ko'pi bilan **3 ta** ishchi ishlay oladi (xotira chegarasi sababli). To'rtinchi ishchini qo'shmoqchi bo'lsangiz, ilova avval bittasini to'xtatishni so'raydi.
-- Yangi ishchi qo'shilganda **Terminal** yorlig'i ochiladi. Agar Claude bu papkani birinchi marta ko'rayotgan bo'lsa, terminalda **"Yes, I trust this folder"** savolini beradi ([08-terminal.md](08-terminal.md)).
+Claude papkaga birinchi marta kirganda unga ishonasizmi, deb so'raydi. Javobni terminalda bering ([08](08-terminal.md)).
 
-## Ishchini to'xtatish va qayta ochish
+## TeamHouse'da har dastur nima qila oladi
 
-- Tanlangan ishchini ro'yxatdan to'xtatish va olib tashlash uchun yuqori paneldagi **To‘xtatish** tugmasini bosing.
-- Agar ilovani ishchilar ishlab turgan paytda yopib, keyin qayta ochsangiz, saqlangan ishchilar ro'yxatga **chiqib ketdi** (`exited`) holatida qaytadi.
-- Backendda saqlangan sessiyani davom ettirish (`agent.resume`) mexanizmi mavjud, ammo joriy UI ro'yxatida buning uchun alohida tugma hali yo'q.
+|                                               | Claude Code | Codex CLI            | Gemini CLI                                                  | Antigravity     |
+| --------------------------------------------- | ----------- | -------------------- | ----------------------------------------------------------- | --------------- |
+| Ilova ichida o'z terminali                    | ha          | ha                   | ha                                                          | ha              |
+| Nima qilayotgani ko'rinadi (o'ylash, yozish…) | ha          | yo'q                 | yo'q                                                        | yo'q            |
+| Ruxsat so'roviga ilovada javob berish         | ha          | o'z terminalida      | o'z terminalida                                             | o'z terminalida |
+| Limit, token, o'zgargan fayllar               | ha          | yo'q                 | yo'q                                                        | yo'q            |
+| Jamoa chati va vazifalar                      | o'zi        | **Copy team prompt** | bir marta **Copy Gemini setup**, keyin **Copy team prompt** | yo'q            |
+| History'dan qayta ochish                      | ha          | yo'q                 | yo'q                                                        | yo'q            |
+
+## Bir vaqtda nechta
+
+Bir vaqtda ko'pi bilan **3 ta** ishchi ishlaydi, tejash rejimida **2 ta** ([07](07-limits.md)). Yana qo'shish uchun avval bittasini to'xtating.
+
+## To'xtatish, qayta ochish, olib tashlash
+
+- **Stop worker** tanlangan ishchining sessiyasini tugatadi. U bir marta so'raydi: tasdiqlash uchun yana bosing.
+- Ishchilar ishlab turganda ilovani yopsangiz, avval so'raydi, chunki ular ham to'xtaydi.
+- To'xtagan ishchilar **⋯ → History** da turadi. **Reopen** Claude ishchisining suhbatini davom ettiradi (faqat unga biror narsa yozilgan bo'lsa).
+- **Remove from history** ishchini unutadi. Loyihangiz fayllariga tegilmaydi.
+
+## Har ishchiga loyihaning alohida nusxasi
+
+Bitta papkadagi ishchilar bir-birining chala ishini ko'rib turadi. **Settings → A separate worktree per worker** yoqilsa, git repodagi har yangi ishchi o'z git worktree'si va branch'ini (`teamhouse/…`) oladi. Uning ishini branch birlashtirilgandan keyin ko'rasiz. Changes oynasidagi **Open PR** branch'ni push qilib, GitHub'da pull request ochadi (`gh` dasturi kerak, hammasini avval sizga ko'rsatadi).
+
+Worktree ochilmasa, ilova asl papkada ishlatishdan oldin so'raydi. Ichida hech narsa o'zgarmagan worktree **Remove from history** bilan birga o'chadi.
+
+## Qaysi model
+
+**Settings → Coordinator model** va **Worker model** shundan keyin qo'shilgan yoki qayta ochilgan Claude ishchilariga ta'sir qiladi.

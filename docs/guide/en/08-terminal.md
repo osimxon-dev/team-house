@@ -1,23 +1,28 @@
-# 08. Terminal Tab
+# 08. Terminal
 
-Every worker runs inside a real interactive `claude` terminal (PTY).
+The **Terminal** tab shows the real terminal of the chosen worker. You can type in it as in any terminal, use the tool's own commands and answer its questions.
 
-## Layout & Switching
+- The row at the top lists the workers: click one to see its terminal.
+- **Inspect worker** shows its status, tasks, changed files and tokens.
+- **×** goes back to the office. The worker goes on.
 
-- **Wide screens (> 900px):** Chat/Team stays on the left while the right column has **Office | Terminal** tabs.
-- **Narrow screens (≤ 900px):** tabs across the top switch between **Chat | Office | Terminal**.
-- The **Terminal** tab is disabled until a worker is selected.
-- Adding a worker or selecting one from the list or office automatically opens the **Terminal** tab. Click **Office** or **×** in the terminal header to return to the office.
+The same terminal opens in your own terminal program with `teamhouse attach <worker>` ([10](10-cli.md)).
 
-## Colors & Interaction
+## Claude asks before it starts
 
-- Terminals run with `COLORTERM=truecolor` and a 16-color ANSI palette (`xterm.js`). Truecolor and monospace rendering in the packaged AppImage are verified (`docs/reports/terminal-csp.md`).
-- You can type directly into the terminal, run `/exit`, or answer prompts directly inside the terminal.
+In a new folder Claude first asks **"Do you trust this folder?"**; on a new computer it asks for a theme and an account too. Until you answer, the worker stays "starting". After 8 seconds TeamHouse says so above the terminal.
 
-## Startup Prompt Hint (Folder Trust)
+1. Click the terminal.
+2. **"No, exit" is chosen by default**, so do not press Enter at once: that ends the worker. Press `↓` first to reach **"Yes, I trust this folder"**.
+3. Press `Enter`.
 
-When Claude opens a new folder for the first time, it asks **"Do you trust this folder?"** (or shows a theme/login prompt on a fresh profile) before any hook fires.
+TeamHouse never answers this for you.
 
-- If `SessionStart` does not arrive within 8 seconds, TeamHouse shows a banner above the terminal: click the terminal, choose with **`↑`/`↓`**, and press **`Enter`**.
-- **Important:** on the folder trust prompt, **"No, exit"** is selected by default — pressing `Enter` immediately closes the worker. Press **`↓`** (Down) first to highlight **"Yes, I trust this folder"**, then press `Enter`.
-- _(Note: the folder trust prompt was verified in the packaged AppImage; the clean-HOME first-run theme screen was only checked in unit/release tests.)_
+## Codex and Gemini in the team
+
+These tools can read the team chat and take approved tasks, but only when you tell them to look:
+
+1. Gemini only, once: press **Copy Gemini setup**, add the copied text to your Gemini `settings.json` (usually `~/.gemini/settings.json`) next to what is already there, and restart the worker. TeamHouse does not change that file itself.
+2. Press **Copy team prompt**, paste it into the worker's terminal and send it.
+
+When new work waits for such a worker, the chat says so. Nothing is ever typed into its terminal for you.
