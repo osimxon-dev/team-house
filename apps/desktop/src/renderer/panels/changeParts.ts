@@ -1,4 +1,4 @@
-// Pieces of the Changes view: the labels for what main reports, and drawing one diff.
+// Pieces of the Changes view: the labels for what main reports, the grouping, and drawing one diff.
 import type { ChangeInfoT } from '../state/types';
 import { parseDiff } from '../utils/diff';
 import { t } from '../i18n';
@@ -17,6 +17,14 @@ export const REASON: Record<NonNullable<ChangeInfoT['reason']>, string> = {
   uncertain: 'changes.reason.uncertain',
   gone: 'changes.reason.gone',
 };
+
+/** The rows of each worker, in the order main sent them. A worktree (`trees`) is listed even with no tracked file: its commits can still become a pull request. */
+export function byWorker(list: readonly ChangeInfoT[], trees: Iterable<string>): Map<string, ChangeInfoT[]> {
+  const out = new Map<string, ChangeInfoT[]>();
+  for (const c of list) out.set(c.sessionId, [...(out.get(c.sessionId) ?? []), c]);
+  for (const id of trees) if (!out.has(id)) out.set(id, []);
+  return out;
+}
 
 export function renderDiff(diff: string): HTMLElement {
   const lines = parseDiff(diff);

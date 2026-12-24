@@ -185,6 +185,46 @@ describe('panels/changes', () => {
     expect(findAll(body, (n) => n.className === 'notice')).toHaveLength(1);
   });
 
+  it('one worker in a folder without git does not turn Revert off for the others', async () => {
+    vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
+    const body = new FakeEl('div');
+    const row = { kind: 'edit', diff: '', conflict: false };
+    const ctx = {
+      title: new FakeEl('h2'),
+      body,
+      bridge: {
+        invoke: async () => ({
+          ok: true,
+          data: {
+            git: false,
+            warning: 'Not a git repo',
+            worktrees: [{ sessionId: 'old', name: 'Old' }],
+            changes: [
+              { ...row, sessionId: 'ada', path: '/a/a.ts', revertible: true },
+              { ...row, sessionId: 'bo', path: '/b/b.ts', revertible: false, reason: 'not_git' },
+            ],
+          },
+        }),
+      },
+      store: new AgentStore(),
+      nameOf: (id: string) => id,
+      kind: () => 'changes',
+      render: () => view.render(),
+    };
+    const view = createChangesView(ctx as unknown as PanelContext);
+    view.open();
+    await vi.waitFor(() => expect(findAll(body, (n) => n.tagName === 'H3')).toHaveLength(3));
+    const off = (label: string) =>
+      findAll(body, (n) => n.tagName === 'BUTTON' && n.textContent === label).map((b) => b.disabled);
+    expect(off(DICTS.en['changes.revert']!)).toEqual([false, true]);
+    expect(off(DICTS.en['changes.revertAll']!)).toEqual([false, true, true]);
+    // The row says it; the notice over the whole list would be wrong for ada.
+    expect(findAll(body, (n) => n.className === 'notice')).toEqual([]);
+    expect(findAll(body, (n) => n.textContent === DICTS.en['changes.reason.notGit'])).toHaveLength(1);
+    // Workers with changes come first, one that only has a worktree last.
+    expect(findAll(body, (n) => n.tagName === 'H3').map((n) => n.textContent)).toEqual(['ada', 'bo', 'Old']);
+  });
+
   it('shows loadError alert when change.list fails', async () => {
     vi.stubGlobal('document', { createElement: (tag: string) => new FakeEl(tag) });
 

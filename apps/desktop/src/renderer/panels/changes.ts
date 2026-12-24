@@ -6,7 +6,7 @@ import { diffStats, shortPath } from '../utils/diff';
 import { t } from '../i18n';
 import { button, el } from '../utils/dom';
 import type { PanelContext } from './context';
-import { KIND, REASON, renderDiff } from './changeParts';
+import { byWorker, KIND, REASON, renderDiff } from './changeParts';
 import { createPrView } from './openPr';
 
 export interface ChangesView {
@@ -65,14 +65,13 @@ export function createChangesView(ctx: PanelContext): ChangesView {
       body.replaceChildren(wrap);
       return;
     }
-    if (!changes.git) wrap.append(el('p', 'notice', changes.warning ?? t('changes.nogit')));
+    // With several workers only one folder may be without git: then its own rows say so, and the others keep Revert.
+    if (!changes.git && !changes.list.some((c) => c.revertible))
+      wrap.append(el('p', 'notice', changes.warning ?? t('changes.nogit')));
     if (revertNote) wrap.append(el('p', 'notice', revertNote));
     wrap.append(el('p', 'muted', t('changes.bash')));
     if (changes.list.length === 0 && changes.trees.size === 0) wrap.append(el('p', 'muted', t('changes.empty')));
-    // A worker with a worktree is listed even with no tracked file: its commits can still become a pull request.
-    const bySession = new Map<string, ChangeInfoT[]>([...changes.trees.keys()].map((id) => [id, []]));
-    for (const c of changes.list) bySession.set(c.sessionId, [...(bySession.get(c.sessionId) ?? []), c]);
-    for (const [sid, items] of bySession) {
+    for (const [sid, items] of byWorker(changes.list, changes.trees.keys())) {
       const sec = el('section', 'change-group');
       const head = el('div', 'row-head');
       head.append(el('h3', undefined, changes.trees.get(sid) ?? nameOf(sid)));
@@ -82,7 +81,7 @@ export function createChangesView(ctx: PanelContext): ChangesView {
         pending = { items: all, sessionId: sid };
         render();
       });
-      ra.disabled = all.length === 0 || !changes.git;
+      ra.disabled = all.length === 0;
       head.append(ra);
       sec.append(head);
       const ul = el('ul', 'plain-list');
@@ -99,7 +98,7 @@ export function createChangesView(ctx: PanelContext): ChangesView {
           pending = { items: [c], sessionId: sid };
           render();
         });
-        rv.disabled = !c.revertible || !changes!.git;
+        rv.disabled = !c.revertible;
         line.append(rv);
         li.append(line);
         if (c.conflict) li.append(el('p', 'warn', t('changes.conflict')));

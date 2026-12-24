@@ -576,6 +576,10 @@ export class ChangeTracker {
 
   async list(sessionId?: string): Promise<{ git: boolean; warning?: string; changes: ChangeView[] }> {
     const rows = this.store.changesOf(sessionId);
+    // The worker that changed something last comes first; its files keep the order it touched them.
+    const last = new Map<string, string>();
+    for (const r of rows) if (r.lastAt > (last.get(r.sessionId) ?? '')) last.set(r.sessionId, r.lastAt);
+    rows.sort((a, b) => last.get(b.sessionId)!.localeCompare(last.get(a.sessionId)!));
     const projects = new Set<string>();
     const changes: ChangeView[] = [];
     for (const r of rows) {
