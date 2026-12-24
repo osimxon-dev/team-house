@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { app, BrowserWindow, dialog, ipcMain, Notification, session, shell, utilityProcess } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Notification, screen, session, shell, utilityProcess } from 'electron';
 import type { AgentEvent } from '@teamhouse/shared';
 import { AgentManager } from './agents/manager.js';
 import { broadcast, registerAgentIpc } from './agents/ipc.js';
@@ -16,6 +16,7 @@ import { applyLegacyEnv, migrateProfile } from './legacy.js';
 import { enginePathFor } from './voice/engine.js';
 import { installAppPermissions, ownPageFor } from './voice/permission.js';
 import { VoiceService } from './voice/service.js';
+import { MIN_HEIGHT, MIN_WIDTH, openWith } from './windowState.js';
 import { createUtilityStt } from './voice/sttProcess.js';
 import {
   removeControlFile,
@@ -91,11 +92,20 @@ process.on('unhandledRejection', (e) => {
   logger?.error('process', `unhandledRejection: ${e instanceof Error ? `${e.name}: ${e.message}` : 'non-error'}`);
 });
 
+/** Size and place for the next start. The place of a maximized window is the one it goes back to. */
+function rememberWindow(window: BrowserWindow): void {
+  store?.setWindowState({ ...window.getNormalBounds(), maximized: window.isMaximized() });
+}
+
 function createWindow(): BrowserWindow {
+  const saved = store?.getWindowState();
   const window = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 375,
+    ...openWith(
+      saved,
+      screen.getAllDisplays().map((d) => d.workArea),
+    ),
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
     show: windowShown,
     backgroundColor: '#000000',
     autoHideMenuBar: true,
@@ -109,6 +119,13 @@ function createWindow(): BrowserWindow {
       spellcheck: false,
     },
   });
+
+  if ((saved as { maximized?: unknown } | undefined)?.maximized === true) {
+    // maximize() also shows a window, so one that starts hidden waits until it is shown.
+    if (windowShown) window.maximize();
+    else window.once('show', () => window.maximize());
+  }
+  window.on('close', () => rememberWindow(window));
 
   // No remote content and no new windows.
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -280,9 +297,13 @@ void app.whenReady().then(async () => {
       logger.warn('control', `not started: ${e instanceof Error ? e.message : 'error'}`);
     }
   }
-  const window = createWindow();
-  // Every load (first start and every reload) gets the full list: live workers and the ones saved by the last run.
-  window.webContents.on('did-finish-load', () => {
+  const openWindow = (): BrowserWindow => {
+    const window = createWindow();
+    window.webContents.on('did-finish-load', () => fillPage(window));
+    return window;
+  };
+  // Every load gets the full list: the first start, a reload, and a window opened again on macOS.
+  const fillPage = (window: BrowserWindow): void => {
     const send = broadcast(window.webContents);
     send(m.snapshot());
     const plan = m.planSnapshotEvent();
@@ -300,7 +321,8 @@ void app.whenReady().then(async () => {
         })
         .catch((e: unknown) => logger?.error('doctor', e instanceof Error ? e.message : 'failed'));
     }
-  });
+  };
+  const window = openWindow();
   if (agentSmoke) void runAgentSmoke(m, agentSmoke);
   if (process.env['TEAMHOUSE_CHAT_SMOKE'])
     void runChatSmoke(m, smokeEvents, (code) => {
@@ -335,7 +357,9 @@ void app.whenReady().then(async () => {
   }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length > 0) return;
+    windowShown = true;
+    openWindow();
   });
 });
 
@@ -347,7 +371,9 @@ app.on('before-quit', () => {
   }
   voice?.dispose();
   void manager?.dispose();
+  for (const window of BrowserWindow.getAllWindows()) rememberWindow(window);
   store?.close();
+  store = null; // the windows close after this
 });
 
 function smokeLog(event: { type: string; seq: number; payload: unknown }): void {
