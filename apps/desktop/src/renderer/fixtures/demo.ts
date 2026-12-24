@@ -69,6 +69,7 @@ export const DEMO_CHANGES = [
 export const DEMO_MESSAGES: ChatMsg[] = [
   { id: 'demo-msg-1', from: uuid(51), to: 'all', text: 'Salom. Men Nur, koordinatorman. Vazifani yozing, reja tuzaman.', at: '2026-12-03T09:00:00.000Z' },
   { id: 'demo-msg-2', from: 'user', to: 'all', text: 'Landing sahifani tayyorlaylik.', at: '2026-12-03T09:01:00.000Z', kind: 'command' },
+  { id: 'demo-msg-3', from: uuid(52), to: 'all', text: 'The header is **done**. To see it:\n```sh\npnpm install && pnpm dev\nopen http://localhost:5173\n```\nThe colours are in `tokens.css`.', at: '2026-12-03T09:02:00.000Z' },
 ];
 
 export const DEMO_PLAN: PlanInfo = {
