@@ -1,26 +1,34 @@
-# 04. Group Chat & Plan Card
+# 04. Chat and plans
 
-The left pane (or the **Chat** tab on narrow screens `≤ 900px`) holds the team message history, the active plan card, and the message composer.
+The **Chat** tab has the worker list, the team chat and the plan.
 
-## Sending Messages
+## Writing
 
-Choose one of two message types above the text box:
+- `Enter` sends, `Shift+Enter` starts a new line.
+- **Chat (to team workers)** goes to everyone in the team.
+- Start with `@` to write to **one worker**: choose the name from the list with the arrow keys and `Enter`, or click it.
+- **Make a plan (to the coordinator)** asks the coordinator to split the work into tasks. It needs a running worker with the **Coordinator** role ([02](02-workers.md)).
 
-- **Chat (to everyone)** — normal group chat message. Idle workers read unread messages with `team_read` and reply via `team_post`.
-- **Make a plan (to the coordinator)** — sends a plan request (`mode: 'command'`) to the Coordinator. Requires a running worker with the **Coordinator** role and no currently active plan.
+Claude workers get chat messages by themselves. Codex and Gemini read them when you send their **Copy team prompt** ([08](08-terminal.md)). Antigravity is not in the chat.
 
-Press **Send** or `Ctrl+Enter` (`Cmd+Enter` on macOS) to send; plain `Enter` inserts a new line.
+You can also hold the microphone button and speak ([11](11-voice.md)).
 
-## Plan Card
+## The plan
 
-When the Coordinator creates a plan, a **Plan** card appears above the message list:
+1. The coordinator writes the plan. Each task has a description, **Done when**, who it is for and what it waits on.
+2. Nobody starts until you press **Approve**. **Cancel plan** drops it.
+3. The workers take the tasks and write their results into the plan. The card counts the finished ones.
+4. **Stop team** cancels what is unfinished and interrupts all workers.
+5. When the plan is over, **Export session summary** saves the results as a text file.
 
-1. **Plan statuses:** `being drafted` → `waiting for your approval` → `approved` → `done` (or `stopped` / `cancelled`).
-2. **Task statuses:** `proposed`, `claimed`, `running`, `in review`, `done`, `failed`, `blocked`, `cancelled`.
-3. Workers cannot claim or start tasks while the plan is waiting for approval. Review the task briefs and **Done when** criteria, then click **Approve**.
+There is one active plan at a time.
 
-## Stopping & Guardrails
+## So that a team does not run away
 
-- The **Stop** button in the top bar stops the currently selected worker (`agent.kill`).
-- Backend team guardrails prevent runaway loops: a maximum of **40 agent messages** per user prompt/approval, **4 levels** of agent-to-agent reply depth, repetition and ping-pong loop detection, and at most **3 running tasks** at once.
-- _Testing note:_ the chat panel and plan card were verified with demo data and unit tests, and the backend team flow was verified with real `claude` in `smoke:chat` and `smoke:team`. Full end-to-end chat/plan execution with real `claude` through the packaged GUI has not yet been tested.
+- At most 40 messages from workers between two messages of yours, and at most 4 answers in a chain.
+- The same message again and again, or two workers only answering each other, is stopped.
+- When a worker ends in the middle of a task, the task goes to another worker once.
+
+## Keep the chat
+
+The chat starts empty each time the app opens. **Export chat** saves it as a text file.

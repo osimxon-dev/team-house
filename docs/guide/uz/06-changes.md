@@ -1,23 +1,21 @@
-# 06. O'zgarishlar va qaytarish
+# 06. O'zgarishlar
 
-TeamHouse ishchilar loyiha fayllariga kiritgan tahrirlarni kuzatib boradi va xato qilingan o'zgarishlarni ortga qaytarish imkonini beradi.
+**⋯ → Changes** har Claude ishchisi qaysi fayllarni o'zgartirganini ko'rsatadi, eng yangi ishchi birinchi turadi.
 
-## O'zgarishlarni ko'rish
+- **Show diff** ishchi tegmasidan oldingi fayl bilan farqni ochadi.
+- Fayl yonidagi **Revert**, yoki ishchi bo'yicha **Revert all**, eski holatni qaytaradi. Oyna avval aniq nima bo'lishini aytadi: qaysi fayl o'chadi, nechta qator ketadi va qaytadi.
+- Ishchidan keyin faylni boshqa kimdir o'zgartirgan bo'lsa, **Changed since by someone else** deb yoziladi va unga tegilmaydi, faqat **Force revert** ni tanlasangiz qaytadi.
 
-1. Yuqori o'ngdagi menyu (**⋯**) → **O‘zgarishlar** ni bosing.
-2. Oynada har bir agent o'zgartirgan fayllar ro'yxati (`yangi fayl` yoki `tahrirlangan`) chiqadi.
-3. Har bir fayl uchun **Farqni koʻrish** ni bosib, rangli unified diff'ni ko'rishingiz mumkin (juda katta yoki ikkilik fayllarda diff ko'rinmasligi mumkin).
+## Nimalar qilib bo'lmaydi
 
-## Muhim cheklovlar
+- Git bo'lmasa ro'yxat ko'rinadi, lekin hech narsani qaytarib bo'lmaydi.
+- Terminal buyruqlari qilgan o'zgarishlar **Bash** deb belgilanadi. Ular faqat git repoda ko'rinadi va fayl avval qanday bo'lgani aniq bo'lsagina qaytariladi.
+- 5 MB dan katta fayllardan nusxa olinmaydi, shuning uchun ularni qaytarib bo'lmaydi.
+- Codex, Gemini va Antigravity o'zgarishlarini xabar qilmaydi: ularni git bilan ko'ring.
 
-- **Bash orqali tahrirlar ko'rinmaydi:** TeamHouse faqat `Edit`, `Write`, `MultiEdit` va `NotebookEdit` asboblari orqali qilingan o'zgarishlarni kuzatadi. Agar ishchi faylni `Bash` buyrug'i (`sed`, `rm`, `>`) bilan o'zgartirgan bo'lsa, bu ro'yxatga tushmaydi.
-- **Git talabi:** o'zgarishlarni ortga qaytarish uchun loyiha papkasi **`git` ombori** bo'lishi shart. Git bo'lmasa, ro'yxat ko'rinadi, lekin **Qaytarish** tugmalari o'chiriladi.
-- **Fayl hajmi:** 5 MB dan katta asl fayllar nusxalanmaydi, shuning uchun ularni qaytarib bo'lmaydi.
+## Tekshiruv va pull request
 
-## Qaytarish va ziddiyat himoyasi
+- **Inspect worker** ([08](08-terminal.md)) oynasidagi **Ask … to review** ishchining o'zgarishlarini shu loyihadagi **Reviewer** rolidagi boshqa Claude ishchisiga yuboradi. Topilganlar chatga keladi.
+- **Open PR** ishchining o'z branch'ini push qilib, GitHub'da pull request ochadi. U alohida worktree'si bor ishchilarda chiqadi ([02](02-workers.md)).
 
-- Bitta fayl yonidagi **Qaytarish** yoki agent guruhidagi **Hammasini qaytarish** tugmasini bosing.
-- Tasdiq oynasida aniq nima bo'lishi yoziladi: yangi yaratilgan fayl o'chiriladi, tahrirlangan faylda esa nechta qator o'chib nechta qator qaytishi ko'rsatiladi.
-- Agar ishchining oxirgi tahriridan keyin siz yoki boshqa ishchi faylni o'zgartirgan bo'lsangiz, fayl **Keyin kimdir oʻzgartirgan** belgisi bilan himoyalanadi va qaytarilmaydi — faqat tasdiq oynasida **Majburan qaytarish** katagini belgilasangizgina ustidan yoziladi.
-
-_(Eslatma: hisobotlarda `Write` bilan yaratilgan faylni qaytarish `real.test.ts` da sinalgan; `Edit` va GUI oynasi orqali qaytarish demo/unit testlarda tekshirilgan.)_
+**⋯ → Timeline** bo'lgan hamma narsani tartib bilan ko'rsatadi: vazifa, fayl, chat va ruxsatlar.
