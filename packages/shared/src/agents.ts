@@ -134,12 +134,14 @@ const base = { v: z.literal(1), seq: z.number().int().positive(), ts: timestamp 
 const ev = <T extends string, P extends z.ZodType>(type: T, payload: P) =>
   z.object({ ...base, type: z.literal(type), payload });
 
+/** Longest text of a permission request. The user decides by it, so it is cut only past this, and then it says so. */
+export const MAX_PERMISSION_TEXT = 20_000;
 export const permissionAsk = z.object({
   requestId: evId,
   sessionId,
   tool: z.string(),
-  /** What the tool wants to do, shortened. Never contains secrets from the environment. */
-  summary: z.string().max(500),
+  /** What the tool wants to do, whole. Never contains secrets from the environment. */
+  summary: z.string().max(MAX_PERMISSION_TEXT),
   /** True when the answer can be sent through the hook; otherwise the user is pointed at the terminal. */
   answerable: z.boolean(),
   requestedAt: timestamp,
