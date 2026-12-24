@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
-import { addWorktree } from '../src/main/agents/worktree.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { addWorktree, dropWorktree } from '../src/main/agents/worktree.js';
 import { runCleanups, setup, wait } from './harness.js';
 
 afterEach(runCleanups);
@@ -49,7 +49,67 @@ describe('addWorktree', () => {
   });
 });
 
+describe('dropWorktree', () => {
+  async function tree() {
+    const dir = await repo();
+    writeFileSync(join(dir, '.gitignore'), 'node_modules/\n.env\n');
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-qm', 'ignore');
+    const root = await temp();
+    const { cwd } = await addWorktree(dir, root, '44444444-aaaa');
+    return { dir, root, cwd, branches: () => git(dir, 'branch', '--list', 'teamhouse/*') };
+  }
+
+  it('an untouched copy goes with its branch and its folder; dependencies do not hold it', async () => {
+    const { root, cwd, branches } = await tree();
+    mkdirSync(join(cwd, 'node_modules'));
+    writeFileSync(join(cwd, 'node_modules', 'x.js'), '');
+    expect(await dropWorktree(cwd, root)).toBe(true);
+    expect(readdirSync(root)).toEqual([]);
+    expect(branches()).toBe('');
+  });
+
+  it.each([
+    ['a changed file', join('app', 'a.txt')],
+    ['a new file', 'new.txt'],
+    ['an ignored file, like the .env somebody put there', '.env'],
+  ])('%s keeps it', async (_what, file) => {
+    const { root, cwd, branches } = await tree();
+    writeFileSync(join(cwd, file), 'mine\n');
+    expect(await dropWorktree(cwd, root)).toBe(false);
+    expect(readFileSync(join(cwd, file), 'utf8')).toBe('mine\n');
+    expect(branches()).not.toBe('');
+  });
+
+  it('commits that are merged nowhere stay on their branch', async () => {
+    const { root, cwd, dir, branches } = await tree();
+    writeFileSync(join(cwd, 'app', 'a.txt'), 'two\n');
+    git(cwd, 'commit', '-qam', 'work');
+    expect(await dropWorktree(cwd, root)).toBe(true);
+    expect(branches()).toContain('teamhouse/44444444');
+    expect(git(dir, 'show', 'teamhouse/44444444:app/a.txt')).toBe('two');
+  });
+
+  it('never touches a folder outside our own', async () => {
+    const { cwd, dir } = await tree();
+    expect(await dropWorktree(cwd, await temp())).toBe(false);
+    expect(await dropWorktree(dir, dir)).toBe(false);
+    expect(existsSync(cwd)).toBe(true);
+  });
+});
+
 describe('the worktrees setting', () => {
+  it('removing a worker from the history removes its untouched copy', async () => {
+    const t = await setup();
+    await t.call('settings.set', { worktrees: true });
+    const wes = await t.manager.spawn({ projectPath: await repo() });
+    await t.call('agent.kill', { id: wes.id });
+    await vi.waitFor(() => expect(t.manager.history()).toHaveLength(1));
+    expect(existsSync(wes.worktreePath!)).toBe(true); // still there: the worker can be opened again
+    expect((await t.call('history.remove', { sessionId: wes.id })).ok).toBe(true);
+    await vi.waitFor(() => expect(existsSync(wes.worktreePath!)).toBe(false));
+  });
+
   it('runs a worker (not the coordinator) in its own copy, and resumes it there', async () => {
     const t = await setup();
     const dir = await repo();

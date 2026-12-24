@@ -46,7 +46,7 @@ import {
   type ChatMessageOut,
   type TeamServer,
 } from './team.js';
-import { addWorktree, type Worktree } from './worktree.js';
+import { addWorktree, dropWorktree, type Worktree } from './worktree.js';
 import { openPr, PrError, prPreview, type PrDeps, type PrPreview, type PrReview } from './openPr.js';
 import { BoardError, TaskBoard } from './teamBoard.js';
 import { SubagentTracker, subagentSignal } from './subagents.js';
@@ -394,11 +394,21 @@ export class AgentManager {
       }));
   }
 
-  /** Takes a worker out of the history. Its saved chat and changes stay (and `owns()` stays true for it). */
+  /** Takes a worker out of the history, with its worktree when nothing in that would be lost. Its saved changes stay (and `owns()` stays true for it). */
   forget(sessionId: string): void {
     if (this.live.has(sessionId)) throw new AgentError('conflict', 'this worker is running', 'already_running');
     if (!this.opts.store?.forgetSession(sessionId))
       throw new AgentError('not_found', `no worker ${sessionId} in the history`, 'agent_gone');
+    const cwd = this.opts.store.getSession(sessionId)?.worktreePath;
+    if (cwd)
+      void dropWorktree(cwd, this.worktreeRoot).then(
+        (gone) => this.opts.log?.info('worktree', gone ? 'removed with its worker' : 'kept: it holds files'),
+        (e: unknown) => this.opts.log?.warn('worktree', e instanceof Error ? e.message : 'not removed'),
+      );
+  }
+
+  private get worktreeRoot(): string {
+    return this.opts.worktreeDir ?? join(this.opts.dataDir, 'worktrees');
   }
 
   private notice(kind: NoticeKind, text: string): void {
@@ -719,9 +729,8 @@ export class AgentManager {
   /** With worktrees on, sharing the original folder requires explicit approval for this start. */
   private async isolate(session: AgentSession, allowSharedFolder: boolean): Promise<Worktree | undefined> {
     if (!this.opts.store?.getSettings().worktrees || session.isCoordinator) return undefined;
-    const root = this.opts.worktreeDir ?? join(this.opts.dataDir, 'worktrees');
     try {
-      const tree = await addWorktree(session.projectPath, root, session.id);
+      const tree = await addWorktree(session.projectPath, this.worktreeRoot, session.id);
       session.worktreePath = tree.cwd;
       return tree;
     } catch (e) {
@@ -1349,7 +1358,7 @@ export class AgentManager {
     try {
       if (!cwd) throw new PrError('not_worktree', 'this worker has no worktree');
       return await job(cwd, {
-        root: this.opts.worktreeDir ?? join(this.opts.dataDir, 'worktrees'),
+        root: this.worktreeRoot,
         ...(this.opts.env ? { env: this.opts.env } : {}),
         ...(this.opts.ghBin ? { gh: this.opts.ghBin } : {}),
       });
