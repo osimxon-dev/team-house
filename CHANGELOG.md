@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A notification when a worker has finished a long turn, and when a plan is over. A click on any notification opens the right place: the requests, the worker's terminal or the chat (#245).
+- Type `@` in the chat and choose the worker from a list (#236).
+- Code blocks in the chat, and a selection that stays when a new message arrives (#234).
+- `teamhouse stop <worker>`, and `/stop` in `teamhouse chat` (#233).
+- The app remembers the size and place of its window (#223), and asks before it quits while workers run (#224).
+- `teamhouse install` and `teamhouse update` go on with a broken download where it stopped (#231).
+- `teamhouse status` says when the app is older than the command (#232).
+
+### Changed
+
+- `Enter` sends a chat message, `Shift+Enter` starts a new line (#235).
+- Two workers never have the same name, and workers can write to each other by name (#226).
+- Changes shows the newest worker first and leaves out workers removed from the history (#222).
+- The user guide is new, in English, Uzbek and Russian (#242, #243, #244).
+
+### Fixed
+
+- A permission request shows the whole command, not only its beginning (#219).
+- A question or a plan from Claude is no longer shown as something to allow or deny: the chat says who asks, and you answer in its terminal (#220).
+- A worker whose turn ended with an error from Claude's service, or at the usage limit, no longer looks as if it were thinking (#221).
+- Changes can be reverted in a git project even when another worker's project has no git (#222).
+- **Stop worker** stops at once: nothing is typed into its terminal any more, and a tool that does not react is ended after 5 seconds (#228).
+- A finished plan is handed to each worker once, which saves tokens (#227).
+- A worktree in which nothing was changed goes away with its worker (#230).
+- `teamhouse chat` understands `@` names with a space, and the messages on leaving are right (#232).
+- The parts of the top bar no longer lie on top of each other in small windows (#240).
+- Names under the desks can be read over a bubble, and are not cut off at the bottom (#241).
+- macOS: a window that was closed and opened again gets all its data (#223).
+- The log no longer gets a line for every key typed through `teamhouse` (#229).
+- Screen readers are told that the Chat tab lists the workers as text (#246).
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
