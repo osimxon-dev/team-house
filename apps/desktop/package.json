@@ -7,7 +7,13 @@
   "author": {
     "name": "osimxon-dev"
   },
-  "homepage": "https://github.com/osimxon-dev/agents-workspace",
+  "homepage": "https://osimxon-dev.github.io/team-house/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/osimxon-dev/team-house.git",
+    "directory": "apps/desktop"
+  },
+  "bugs": "https://github.com/osimxon-dev/team-house/issues",
   "desktopName": "teamhouse.desktop",
   "main": "./out/main/index.js",
   "scripts": {

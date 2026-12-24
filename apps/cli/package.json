@@ -1,12 +1,28 @@
 {
   "name": "teamhouse",
   "version": "1.1.0",
-  "description": "Terminal control for the TeamHouse desktop app: list workers, add one, send a message",
+  "description": "Run and watch your AI coding agents (Claude Code, Codex, Gemini, Antigravity) from the terminal, with the TeamHouse desktop app",
   "license": "MIT",
   "author": {
     "name": "osimxon-dev"
   },
-  "homepage": "https://github.com/osimxon-dev/agents-workspace",
+  "homepage": "https://osimxon-dev.github.io/team-house/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/osimxon-dev/team-house.git",
+    "directory": "apps/cli"
+  },
+  "bugs": "https://github.com/osimxon-dev/team-house/issues",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "codex",
+    "gemini",
+    "ai-agents",
+    "coding-agents",
+    "terminal",
+    "cli"
+  ],
   "type": "module",
   "bin": {
     "teamhouse": "dist/bin.js"
