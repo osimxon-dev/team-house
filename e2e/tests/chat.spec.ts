@@ -43,3 +43,20 @@ test('the chat opens at the newest message, and reading older ones is not interr
     await page.screenshot({ path: info.outputPath(`chat-${width}.png`) });
   }
 });
+
+test('Enter sends, Shift+Enter starts a new line, and an input method keeps its own Enter', async ({ launch }) => {
+  const { page } = await launch();
+  await dismissWelcome(page);
+  await page.locator('#view-chat').click();
+  const box = page.locator('[data-composer] textarea');
+  await box.fill('first line');
+  await box.press('Shift+Enter');
+  await box.pressSequentially('second');
+  await box.press('Enter');
+  await expect(box).toHaveValue('');
+  const history = await page.evaluate(() => window.teamhouse!.agents.invoke('chat.history', {}));
+  expect(history).toMatchObject({ ok: true, data: [{ text: 'first line\nsecond' }] });
+  await box.fill('half a word');
+  await box.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await expect(box).toHaveValue('half a word');
+});

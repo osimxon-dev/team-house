@@ -41,7 +41,7 @@
   "chat.title": "Team chat",
   "chat.today": "Today",
   "chat.yesterday": "Yesterday",
-  "chat.placeholder": "Write to the team or start with @worker name…",
+  "chat.placeholder": "Write to the team, or to one worker with @name. Shift+Enter starts a new line.",
   "chat.mode.legend": "Message type",
   "chat.mode.chat": "Chat (to team workers)",
   "terminal.workers": "Workers",

@@ -103,12 +103,11 @@ export function mountChat(
     });
   });
 
-  // Ctrl+Enter (Cmd+Enter on Mac) sends; plain Enter starts a new line.
+  // Enter sends, Shift+Enter starts a new line. An Enter that only ends a word in an input method does not send.
   textarea.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      form.requestSubmit();
-    }
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    form.requestSubmit();
   });
 
   function applyStaticLabels(): void {
