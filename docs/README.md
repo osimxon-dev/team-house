@@ -5,7 +5,7 @@ TeamHouse — Electron'da piksel ofis ko'rinishida bir nechta haqiqiy `claude` C
 ## Foydalanuvchilar uchun
 
 - **[O'rnatish qo'llanmasi](install.md)** — Linux AppImage yuklash, `SHA256SUMS` tekshirish, birinchi ochilish va ma'lumotlar joylashuvi.
-- **[Foydalanuvchi qo'llanmasi](guide/README.md)** — uch tilda (`uz`, `en`, `ru`) 9 bo'limli qo'llanma:
+- **[Foydalanuvchi qo'llanmasi](guide/README.md)** — uch tilda (`uz`, `en`, `ru`) 11 bo'limli qo'llanma:
   - [O'zbekcha (`guide/uz/`)](guide/uz/01-getting-started.md)
   - [English (`guide/en/`)](guide/en/01-getting-started.md)
   - [Русский (`guide/ru/`)](guide/ru/01-getting-started.md)

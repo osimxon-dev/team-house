@@ -1,48 +1,60 @@
-# Terminal control: `teamhouse`
+# 10. The `teamhouse` command
 
-A small command line tool that controls the running TeamHouse app. It does not start workers by itself: the workers live in the app, the CLI only talks to it.
+Controls the workers of the app from your own terminal. The workers live in the app; the command opens, shows and steers them.
 
-```
-npx teamhouse <command>
-```
-
-The package contains only the control tool, not the app. Install the app first (`docs/install.md`).
-
-## Commands
-
-| Command                             | What it does                                                                                          |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `teamhouse list [--json]`           | Workers and their status                                                                              |
-| `teamhouse add <folder> [--name N]` | Starts a worker in a folder (the same worker limit as in the app applies)                             |
-| `teamhouse send <worker> "<text>"`  | Sends a chat message to one worker. `<worker>` is an id, an id start (4+ characters) or an exact name |
-| `teamhouse status [--json]`         | App version, worker counts, number of permission requests waiting                                     |
-| `teamhouse open`                    | Starts the app, or brings its window to the front if it is running                                    |
-
-```
-$ teamhouse list
-ID        NAME     ROLE    STATUS   FOLDER
-3f9a1c2e  Mira     worker  working  ~/projects/shop
-b71d04aa  Agent 2  worker  idle     ~/projects/shop
-2 workers (2 running)
-
-$ teamhouse send Mira "run the tests and tell me what fails"
-Sent to Mira (3f9a1c2e).
+```bash
+npm install -g teamhouse
 ```
 
-Every message sent this way starts with **`[from CLI]`** in the group chat and for the worker, so it can never pass as your own words.
+It needs Node.js 22.18 or newer. Ready binaries that need no Node are on the [Releases](https://github.com/osimxon-dev/team-house/releases) page.
 
-`open` looks for the app in `TEAMHOUSE_APP` (a path), then in the standard places (Linux: `/opt/TeamHouse/teamhouse`, `~/Applications/TeamHouse*.AppImage`). Only Linux is tested.
+## A worker in your terminal
 
-## Exit codes
+```bash
+cd ~/projects/shop
+teamhouse
+```
 
-`0` ok, `1` other error, `2` bad arguments (also: folder not found), `3` the app is not running, `4` worker not found or the name matches several, `5` the app refused (worker limit, worker not running, more than 30 requests a minute).
+This opens the folder's Claude worker right in your terminal, as `claude` would. If the app is not running, it starts in the background without a window. `Ctrl+]` leaves.
+
+- `teamhouse codex`, `gemini`, `agy` or `claude` does the same with that tool. A folder can follow: `teamhouse gemini ~/projects/api`.
+- `teamhouse attach Mira` opens the terminal of a worker that already runs.
+- While you are attached, the worker's permission questions appear in your terminal.
+- An app started by this command stops when you leave, and its workers with it. A Claude conversation can be reopened from **History**.
+
+## All commands
+
+| Command                                            | What it does                                                    |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| `teamhouse [claude\|codex\|gemini\|agy] [folder]`  | A worker of the folder in your terminal                         |
+| `teamhouse attach [worker]`                        | The terminal of a running worker                                |
+| `teamhouse office [--once] [--json]`               | Who is doing what, live. `q` quits                              |
+| `teamhouse chat`                                   | The team chat                                                   |
+| `teamhouse list [--json]`                          | Workers and their state                                         |
+| `teamhouse add <folder> [--name N] [--provider P]` | Starts a worker in the app                                      |
+| `teamhouse send <worker> "<text>"`                 | A chat message to one worker                                    |
+| `teamhouse stop <worker>`                          | Ends a worker                                                   |
+| `teamhouse status [--json]`                        | App version, number of workers, waiting permissions             |
+| `teamhouse open`                                   | Opens the app window                                            |
+| `teamhouse install`, `teamhouse update`            | Linux: downloads the newest app, checks it, removes the old one |
+
+`<worker>` is a name, an id, or the first characters of an id (at least 4).
+
+In `teamhouse chat`, plain text goes to the whole team and `@Mira text` to one worker. `/workers`, `/history`, `/add`, `/stop`, `/status`, `/app` and `/help` work there; `/quit` leaves.
+
+Exit codes for scripts: `0` ok, `1` error, `2` wrong usage or no such folder, `3` the app is not running, `4` no such worker, `5` refused (the worker limit, or more than 30 requests a minute).
 
 ## Safety
 
-- The app listens on `127.0.0.1` only, with a random token that is new on every start. The port and token are in `cli.json` in the app's profile folder (mode 0600 on Linux and macOS; on Windows the file is simply in your user profile). The CLI reads that file; the token is never put on a command line.
-- **Permission requests can only be answered in the app window.** The CLI cannot allow or deny anything, and `status` only shows how many requests wait.
-- `send` cannot start a plan (no `command` mode). More than 30 `add`/`send` requests a minute are refused.
-- Any program running as your user can read `cli.json`, including a worker. It can therefore `add` or `send` too, but not approve anything, and its messages are marked `[from CLI]`. To switch the whole interface off, start the app with `TEAMHOUSE_NO_CLI=1`.
-- The app keeps a log of requests that changed something or failed (method, route and status only). Message text, folders and the token are never logged.
+- The app listens only on this computer (`127.0.0.1`), with a new random token at every start. The token is in `cli.json` in the app's data folder, readable only by you.
+- Messages sent with `send` start with **`[from CLI]`**, so they cannot pass as typed in the app.
+- `add`, `send` and `stop` cannot allow or deny anything. Permissions are answered in the app, or in the worker's terminal while you are attached.
+- Any program that runs as you could read `cli.json`, a worker too. To switch this door off, start the app with `TEAMHOUSE_NO_CLI=1`.
 
-Only one TeamHouse can run per profile: starting it a second time just brings the first window forward.
+## Settings through the environment
+
+| Variable               | Meaning                                                        |
+| ---------------------- | -------------------------------------------------------------- |
+| `TEAMHOUSE_APP`        | Where the app is, when it is not in the usual place            |
+| `TEAMHOUSE_NO_BRAND=1` | Shows the tool's own start screen instead of the TeamHouse one |
+| `NO_COLOR=1`           | No colours in `office`                                         |
