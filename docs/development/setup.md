@@ -1,6 +1,6 @@
 # Ishlab chiqish muhiti (Setup)
 
-TeamHouse pnpm workspace sifatida tuzilgan (`apps/desktop`, `apps/worker`, `packages/shared`, `packages/tokens`, `packages/world`, `packages/assets`).
+TeamHouse pnpm workspace sifatida tuzilgan (`apps/desktop`, `apps/cli`, `apps/worker`, `packages/shared`, `packages/worker-contracts`, `packages/tokens`, `packages/world`, `packages/assets`, `e2e`).
 
 ## Talablar
 
@@ -8,7 +8,7 @@ TeamHouse pnpm workspace sifatida tuzilgan (`apps/desktop`, `apps/worker`, `pack
 - **pnpm:** `12.25.1` (`packageManager` maydoni). `pnpm` PATH'da topilmasa `npx pnpm@12.25.1 ...` yoki `corepack pnpm ...` ishlating.
 - **Claude Code CLI:** `claude --version` va `claude auth status` (`"loggedIn": true`) — faqat haqiqiy ishchilarni ishga tushiradigan smoke sinovlar va ilovani ishlatish uchun.
 - **Linux C++ toolchain (`node-gyp`):** `node-pty` ni Electron ABI'si uchun kompilyatsiya qilish uchun (`make`, `g++`, `python3` va Electron headerlarini yuklash uchun tarmoq).
-- **Platforma:** hozircha Linux x86_64 asosiy muhit; Windows va macOS build'lari sozlanmagan.
+- **Platforma:** asosiy muhit Linux x86_64. Windows va macOS fayllarini CI yig'adi ([release.md](release.md)).
 
 ## O'rnatish
 
