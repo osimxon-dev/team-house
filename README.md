@@ -95,13 +95,13 @@ TeamHouse does **not** update itself. To see whether there is a new version, che
 
 Your settings and saved workers stay after an update. Team chat starts empty each time the app opens.
 
-| What                  | How to update                                                                                                                                                                |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux app             | `teamhouse update` (downloads the new AppImage and removes the old one), or download it by hand, `chmod +x` it, put it in `~/Applications/` and **delete the old AppImage**. |
-| Windows app           | Download the new `setup.exe` and run it over the existing installation.                                                                                                      |
-| macOS app             | Download the new `.dmg`, drag TeamHouse into Applications, choose **Replace**, then right-click → **Open**.                                                                  |
-| `teamhouse` (npm)     | `npm install -g teamhouse@latest`                                                                                                                                            |
-| `teamhouse` (no Node) | Download the new binary and replace the old file.                                                                                                                            |
+| What                  | How to update                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Linux app             | `teamhouse update` (downloads the new AppImage and removes the old one; a broken download goes on where it stopped), or download it by hand, `chmod +x` it, put it in `~/Applications/` and **delete the old AppImage**. |
+| Windows app           | Download the new `setup.exe` and run it over the existing installation.                                                                                                                                                  |
+| macOS app             | Download the new `.dmg`, drag TeamHouse into Applications, choose **Replace**, then right-click → **Open**.                                                                                                              |
+| `teamhouse` (npm)     | `npm install -g teamhouse@latest`                                                                                                                                                                                        |
+| `teamhouse` (no Node) | Download the new binary and replace the old file.                                                                                                                                                                        |
 
 The command and the app are versioned and published separately, so their numbers can differ. `which teamhouse` shows which copy of the command is running.
 
