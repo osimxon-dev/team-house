@@ -542,10 +542,16 @@ export class SqliteStore {
       );
   }
 
+  /** Without an id: of every worker that was not taken out of the history. */
   changesOf(sessionId?: string): StoredChange[] {
     const rows =
       sessionId === undefined
-        ? this.db.prepare('SELECT * FROM changes ORDER BY first_at, rowid').all()
+        ? this.db
+            .prepare(
+              `SELECT * FROM changes WHERE session_id NOT IN (SELECT id FROM sessions WHERE forgotten = 1)
+               ORDER BY first_at, rowid`,
+            )
+            .all()
         : this.db.prepare('SELECT * FROM changes WHERE session_id = ? ORDER BY first_at, rowid').all(sessionId);
     return (rows as Row[]).map(toChange);
   }
