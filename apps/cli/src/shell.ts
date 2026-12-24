@@ -4,7 +4,7 @@ import { api, readControlFile } from './client.js';
 import { MAX_TEXT, add, open, status } from './commands.js';
 import { CliError, EXIT } from './errors.js';
 import { shortPath } from './format.js';
-import { resolveWorker } from './resolve.js';
+import { splitAddress } from './resolve.js';
 import type { Env, Terminal, Worker } from './types.js';
 
 export const SHELL_HELP = `Type a message and press Enter: it goes to the whole team.
@@ -112,12 +112,10 @@ export class Shell {
 
   private async message(text: string): Promise<void> {
     if (text.length > MAX_TEXT) throw new CliError(EXIT.usage, `the message is longer than ${MAX_TEXT} characters`);
-    const at = /^@(\S+)\s+([\s\S]+)$/.exec(text);
-    if (text.startsWith('@') && !at) throw new CliError(EXIT.usage, 'usage: @Name message');
-    if (!at) await api(this.e, 'POST', '/v1/chat', { text });
+    if (!text.startsWith('@')) await api(this.e, 'POST', '/v1/chat', { text });
     else {
-      const w = resolveWorker(at[1]!, await this.refreshWorkers());
-      await api(this.e, 'POST', `/v1/agents/${w.id}/send`, { text: at[2] });
+      const to = splitAddress(text.slice(1), await this.refreshWorkers());
+      await api(this.e, 'POST', `/v1/agents/${to.worker.id}/send`, { text: to.text });
     }
     await this.poll();
   }
@@ -178,7 +176,8 @@ export async function ensureApp(e: Env, term: Pick<Terminal, 'print'>): Promise<
 export async function leave(e: Env, term: Pick<Terminal, 'print'>): Promise<void> {
   try {
     const { quit } = await api<{ quit: boolean }>(e, 'POST', '/v1/quit', {});
-    if (quit) term.print('TeamHouse stopped. Your workers come back next time.');
+    if (quit)
+      term.print('TeamHouse and its workers stopped. Claude workers can be opened again from History in the app.');
   } catch {
     // Already closed, or an older app without this route: nothing to stop.
   }

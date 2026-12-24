@@ -50,7 +50,8 @@ export async function sendMessage(e: Env, who: string | undefined, text: string 
   e.out(`Sent to ${w.name} (${w.id.slice(0, 8)}).`);
 }
 
-export async function status(e: Env, o: Opts): Promise<void> {
+/** `version`: this command's own. An app older than that is worth a word: the newest features need both. */
+export async function status(e: Env, o: Opts, version?: string): Promise<void> {
   const s = await api<StatusInfo>(e, 'GET', '/v1/status');
   if (s.apiVersion !== API_VERSION)
     throw new CliError(
@@ -67,6 +68,10 @@ export async function status(e: Env, o: Opts): Promise<void> {
   );
   const p = s.pendingPermissions;
   e.out(`Waiting for your answer in the app: ${p} permission request${p === 1 ? '' : 's'}`);
+  if (version && s.version.localeCompare(version, 'en', { numeric: true }) < 0)
+    e.out(
+      `The app is older than this command (${version}). Update it: ${canInstall(e) ? 'teamhouse update' : 'see README, "Update"'}`,
+    );
 }
 
 function appCandidates(e: Env): string[] {
