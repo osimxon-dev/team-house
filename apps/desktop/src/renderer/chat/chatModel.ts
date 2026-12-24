@@ -51,6 +51,28 @@ export function formatChatMessageText(
   return translated === m.key ? m.text : translated;
 }
 
+/** A piece of a message: a fenced code block, `code`, **bold**, or plain words. */
+export interface TextPart {
+  kind: 'text' | 'bold' | 'code' | 'block';
+  text: string;
+}
+
+/** Cuts a message into pieces. All of them stay text: what workers write is data, never markup. */
+export function textParts(text: string): TextPart[] {
+  const out: TextPart[] = [];
+  const add = (kind: TextPart['kind'], s: string): void => void (s && out.push({ kind, text: s }));
+  // ``` on a line of its own opens and closes a block; one that is never closed stays as it was written.
+  text.split(/(?:^|\n)```[^\n`]*\n([\s\S]*?)\n?```[ \t]*(?:\n|$)/).forEach((block, i) => {
+    if (i % 2 === 1) return add('block', block);
+    for (const s of block.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/)) {
+      if (/^`[^`]+`$/.test(s)) add('code', s.slice(1, -1));
+      else if (/^\*\*[^*]+\*\*$/.test(s)) add('bold', s.slice(2, -2));
+      else add('text', s);
+    }
+  });
+  return out;
+}
+
 /** Ids of the messages that were not on screen before: only these play the "arrived" animation. */
 export function arrivedIds(shown: ReadonlySet<string>, messages: readonly Pick<ChatMsg, 'id'>[]): Set<string> {
   return new Set(messages.filter((m) => !shown.has(m.id)).map((m) => m.id));
