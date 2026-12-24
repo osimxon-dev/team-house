@@ -8,7 +8,14 @@ import {
 } from '../src/main/notify.js';
 import { SqliteStore } from '../src/main/store.js';
 
-const KINDS: NotifyKind[] = ['permission_requested', 'question_asked', 'not_started', 'plan_proposed', 'task_failed'];
+const KINDS: NotifyKind[] = [
+  'permission_requested',
+  'question_asked',
+  'turn_failed',
+  'not_started',
+  'plan_proposed',
+  'task_failed',
+];
 
 function makeMockNotificationFactory() {
   const shown: Array<NotificationContent & { click?: () => void }> = [];

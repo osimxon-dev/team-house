@@ -105,7 +105,7 @@ export function eventToSoundKind(e: AgentEvent): SoundKind | null {
   if (e.type === 'permission.requested') return 'permission';
   if (e.type === 'plan.updated' && e.payload.status === 'proposed') return 'plan';
   if (e.type === 'task.updated' && e.payload.status === 'failed') return 'failed';
-  return null;
+  return e.type === 'agent.updated' && e.payload.patch.status === 'error' ? 'failed' : null;
 }
 
 function defaultCreateContext(): AudioContextLike | null {

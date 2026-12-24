@@ -82,6 +82,11 @@ function makeEvent<T extends AgentEvent['type']>(
 }
 
 describe('eventToSoundKind', () => {
+  it('a worker whose turn failed sounds like a failed task; other status changes stay silent', () => {
+    const patch = (status: 'error' | 'idle') => makeEvent('agent.updated', { id: 's-1', patch: { status } });
+    expect(eventToSoundKind(patch('error'))).toBe('failed');
+    expect(eventToSoundKind(patch('idle'))).toBeNull();
+  });
   it('maps permission.requested, proposed plan, and failed task to distinct kinds', () => {
     expect(
       eventToSoundKind(

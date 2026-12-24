@@ -160,6 +160,7 @@ void app.whenReady().then(async () => {
     store,
     log: logger,
     notify: (ev) => notifier.notify(ev),
+    claudeVersion: async () => (await realExec('claude', ['--version'], 8000)).stdout,
     // Gemini runs standard Node, which needs the unpacked file.
     teamMcpPath: app.isPackaged
       ? join(process.resourcesPath, 'app.asar.unpacked/resources/team-mcp.cjs')

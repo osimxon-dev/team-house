@@ -1,4 +1,5 @@
-export type NotifyKind = 'permission_requested' | 'question_asked' | 'not_started' | 'plan_proposed' | 'task_failed';
+export type NotifyKind =
+  'permission_requested' | 'question_asked' | 'turn_failed' | 'not_started' | 'plan_proposed' | 'task_failed';
 
 export interface NotifyEvent {
   kind: NotifyKind;
@@ -30,6 +31,7 @@ const COOLDOWN_MS = 30_000;
 const MESSAGES: Record<NotifyKind, { title: string; body: (name: string) => string }> = {
   permission_requested: { title: 'Permission needed', body: (name) => `${name} is asking for permission` },
   question_asked: { title: 'Question in terminal', body: (name) => `${name} is waiting for an answer` },
+  turn_failed: { title: 'Worker stopped', body: (name) => `${name} could not go on` },
   not_started: { title: 'Question in terminal', body: (name) => `${name} is waiting for an answer` },
   plan_proposed: { title: 'Plan ready', body: (name) => `${name} is waiting for plan approval` },
   task_failed: { title: 'Task failed', body: (name) => `${name}: task failed` },
