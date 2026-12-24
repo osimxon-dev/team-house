@@ -72,7 +72,7 @@ describe('app/labels', () => {
       '#view-terminal',
       '#view-chat',
       '#stale-note',
-      '#office',
+      '#pane-office',
     ];
     const elements = new Map(ids.map((id) => [id, makeFakeEl()]));
     const docEl = { lang: '' };
@@ -99,7 +99,7 @@ describe('app/labels', () => {
     expect(elements.get('#btn-add')!.textContent).toBe(DICTS.en['bar.add']);
     expect(elements.get('[data-term-inspect]')!.textContent).toBe(DICTS.en['inspector.open']);
     expect(elements.get('#btn-menu')!.attrs['aria-label']).toBe(DICTS.en['bar.menu']);
-    expect(elements.get('#office')!.attrs['aria-label']).toBe(DICTS.en['office.label']);
+    expect(elements.get('#pane-office')!.attrs['aria-description']).toBe(DICTS.en['office.label']);
 
     for (const part of Object.values(parts)) expect(part.relabel).toHaveBeenCalledTimes(1);
     expect(paint).toHaveBeenCalledTimes(1);
