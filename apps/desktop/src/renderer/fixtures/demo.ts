@@ -49,7 +49,7 @@ export const DEMO_TERMINAL = (name: string): string =>
 
 // ---- Demo for permissions, changes, system check (original sample text only) ----
 export const DEMO_PERMISSIONS = [
-  { requestId: 'p0000001', sessionId: uuid(53), tool: 'Bash', summary: 'Bash: rm -rf dist', answerable: true, requestedAt: '2026-12-03T09:00:01.000Z' },
+  { requestId: 'p0000001', sessionId: uuid(53), tool: 'Bash', summary: 'Bash: pnpm build &&\n  rsync -a dist/ web@example.com:/srv/site/ &&\n  rm -rf dist', answerable: true, requestedAt: '2026-12-03T09:00:01.000Z' },
   { requestId: 'p0000002', sessionId: uuid(52), tool: 'Write', summary: 'Write: src/components/Header.tsx', answerable: true, requestedAt: '2026-12-03T09:00:09.000Z' },
   { requestId: 'p0000003', sessionId: uuid(54), tool: 'Bash', summary: 'Bash: curl -s https://example.com/data.json', answerable: false, requestedAt: '2026-12-03T09:00:20.000Z' },
 ];
