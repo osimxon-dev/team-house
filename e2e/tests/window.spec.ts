@@ -22,15 +22,40 @@ test('a window that is closed and opened again (macOS) shows the workers', async
     const r = await window.teamhouse!.agents.invoke('agent.spawn', { projectPath, provider: 'codex', name: 'Ada' });
     if (!r.ok) throw new Error(r.error.message);
   }, profile.root);
-  // On macOS the app outlives its window. Here that is imitated; the `activate` handler is the app's own.
+  // On macOS the app outlives its window. The app is told it runs there; every handler is its own.
   const again = app.waitForEvent('window');
   await app.evaluate(({ app: electron, BrowserWindow }) => {
-    electron.removeAllListeners('window-all-closed');
-    electron.on('window-all-closed', () => undefined);
+    Object.defineProperty(process, 'platform', { value: 'darwin' });
     BrowserWindow.getAllWindows()[0]!.once('closed', () => electron.emit('activate'));
     BrowserWindow.getAllWindows()[0]!.close();
   });
   const reopened = await again;
   await reopened.locator('#view-chat').click();
   await expect(reopened.locator('[data-list] .agent-row')).toContainText('Ada');
+});
+
+test('closing the window asks while a worker runs, and "Keep working" keeps it', async ({ launch, profile }) => {
+  const { app, page } = await launch();
+  await dismissWelcome(page);
+  await page.evaluate(async (projectPath) => {
+    const r = await window.teamhouse!.agents.invoke('agent.spawn', { projectPath, provider: 'codex', name: 'Ada' });
+    if (!r.ok) throw new Error(r.error.message);
+  }, profile.root);
+  /** Presses the window's close button with this answer to the question, and returns what was asked. */
+  const closeWith = (response: number) =>
+    app.evaluate(async ({ BrowserWindow, dialog }, answer) => {
+      const asked: string[] = [];
+      dialog.showMessageBox = (async (_window: unknown, options: { message: string }) => {
+        asked.push(options.message);
+        return { response: answer, checkboxChecked: false };
+      }) as unknown as typeof dialog.showMessageBox;
+      BrowserWindow.getAllWindows()[0]!.close();
+      return asked;
+    }, response);
+  expect(await closeWith(0)).toEqual(['1 worker is still running. Quit TeamHouse?']);
+  await page.locator('#view-chat').click();
+  await expect(page.locator('[data-list] .agent-row')).toContainText('Ada');
+  const ended = app.waitForEvent('close');
+  await closeWith(1).catch(() => undefined); // the app may be gone before it can reply
+  await ended;
 });
