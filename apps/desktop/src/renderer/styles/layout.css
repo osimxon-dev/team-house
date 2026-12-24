@@ -7,6 +7,7 @@
 
 .bar {
   display: flex;
+  flex-wrap: wrap; /* a full row wraps; its words never do */
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -18,8 +19,10 @@
   font-family: var(--font-mono);
   font-size: var(--text-lg);
   font-weight: 500;
+  white-space: nowrap;
 }
 .bar-actions {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);

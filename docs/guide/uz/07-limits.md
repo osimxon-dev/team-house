@@ -1,17 +1,18 @@
-# 07. Limitlar
+# 07. Limit va sarf
 
-Chap panelda, jamoa ro'yxatining tepasida Claude obunangizning qolgan limiti ko'rsatiladi.
+## Qancha qoldi
 
-## Qanday ko'rinadi
+Yuqori qatordagi ikki krujka Claude limitingizdan qancha qolganini ko'rsatadi: **5 h** (5 soatlik) va **Week** (haftalik). Har birida raqam, belgi va so'z bor (**plenty** ko'p, **low** kam, **very low** juda kam). Ustiga olib borsangiz, qachon yangilanishi chiqadi.
 
-Claude Code har bir ishchi sessiyasining `statusLine` chiqishi orqali obuna limitlarini yuboradi (`five_hour` va `seven_day` oynalari). Shunga qarab qator quyidagicha ko'rinadi:
+Raqamlar Claude'dan keladi. Claude ularni aytmaguncha (birinchi javobdan oldin, yoki API kalit bilan) krujkalarda **unknown** turadi. TeamHouse o'zidan raqam to'qimaydi. Codex, Gemini va Antigravity limitini aytmaydi.
 
-- **Qolgan limit: 5 soat 77% (yangilanish 01:36) · hafta 62% (yangilanish 9-dek)**
-- Agar qayta tiklanish vaqti 24 soat ichida bo'lsa — mahalliy soat (`01:36`), undan uzoq bo'lsa — sana (`9-dek`) ko'rsatiladi.
-- Agar Claude faqat bitta oynani bersa, faqat o'sha oyna chiqadi.
-- Agar Claude hali limit haqida xabar bermagan bo'lsa (masalan, birinchi javobdan oldin yoki API kalit bilan ishlayotganda), **«Limit: nomaʼlum»** deb yoziladi. TeamHouse hech qachon taxminiy raqam o'ylab topmaydi.
+## Kamroq sarflash
 
-## Qaydlar va cheklovlar
+- Yuqoridagi **Saving** tejash rejimini yoqadi: ko'pi bilan 2 ishchi, 5 soatlik limitning 80 foizi ishlatilgach yangi vazifa boshlanmaydi, modeli tanlanmagan ishchilar Sonnet'da ishlaydi.
+- **⋯ → Settings → No new task above 80% of the limit** faqat shu qismini yoqadi.
+- Settings'dagi **Coordinator model** va **Worker model** arzonroq yoki kuchliroq modelni tanlaydi.
+- Ishchining suhbati uzayib ketsa, chat `/compact` ni taklif qiladi: har keyingi savol qimmatroq bo'lib boradi.
 
-- Oyna muddati tugagach, matn avtomatik o'zgarmaydi — yangi qiymat keyingi `statusLine` hodisasi kelganda yangilanadi.
-- _Sinalganlik eslatmasi:_ `rate_limits.*.used_percentage` haqiqiy `claude` da olingan (`docs/reports/runtime-next.md` B7), ammo alohida 5 soatlik va haftalik oynalar hamda `resets_at` vaqtini ko'rsatish (`docs/reports/limits.md` C7) unit testlar va demo rejimida tekshirilgan — haqiqiy `claude` sessiyasida `resets_at` bilan qayta sinalmagan.
+## Tokenlar qayerga ketdi
+
+**⋯ → Usage** ilova ochilgandan beri har ishchi va har vazifa qancha token sarflaganini ko'rsatadi. Buni faqat Claude ishchilari xabar qiladi.

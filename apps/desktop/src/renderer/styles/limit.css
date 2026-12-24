@@ -163,21 +163,23 @@
   opacity: 1;
 }
 
-/* ---- Narrow windows: the gauges get their own row under the title; each chip shares the width ---- */
-@media (max-width: 600px) {
+/* ---- Small windows: the name and the gauges in one row, the buttons in the next. Everything needs 900 px in one row. ---- */
+@media (max-width: 900px) {
+  .bar-actions {
+    flex-basis: 100%;
+  }
   /* The right chip's tip opens leftwards: even hidden, it would widen the page past the window. */
   .lim:last-child .lim-tip {
     left: auto;
     right: 0;
   }
-  .bar {
-    flex-wrap: wrap;
+}
+/* Phone widths: the logo stands for the name (screen readers still read it), and the gauges share the rest of the row. */
+@media (max-width: 600px) {
+  .bar h1 {
+    font-size: 0;
   }
-  .limit-panel {
-    order: 3;
-    flex-basis: 100%;
-    margin-right: 0;
-  }
+  .limit-panel,
   .lim {
     flex: 1 1 0;
   }

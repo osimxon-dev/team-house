@@ -1,23 +1,21 @@
-# 06. Changes & Revert
+# 06. Changes
 
-TeamHouse tracks files modified by workers using editing tools and lets you revert unwanted edits.
+**⋯ → Changes** shows which files each Claude worker has changed, newest worker first.
 
-## Viewing Changes
+- **Show diff** opens the difference from the file as it was before the worker touched it.
+- **Revert** next to a file, or **Revert all** for a worker, puts the old version back. The window first says exactly what will happen: which file is deleted, how many lines go and come back.
+- If someone changed the file after the worker, it says **Changed since by someone else** and is left alone, unless you choose **Force revert**.
 
-1. Open Menu (**⋯**) → **Changes**.
-2. Files are grouped by worker and labeled as **new file** or **edited**.
-3. Click **Show diff** to inspect the unified diff against the file state before the worker touched it (binary or very large files may show no diff).
+## What it cannot do
 
-## Important Limitations
+- Without git the list is shown, but nothing can be reverted.
+- Changes made by shell commands are marked **Bash**. They are seen only in a git repository, and can be reverted only when it is certain what the file was before.
+- Files over 5 MB are not copied, so they cannot be reverted.
+- Codex, Gemini and Antigravity do not report their changes: look at them with git.
 
-- **Edits through Bash are not shown:** TeamHouse only tracks `Edit`, `Write`, `MultiEdit`, and `NotebookEdit`. Changes made via `Bash` (`sed`, `rm`, shell redirection) do not appear here.
-- **Git repository required for revert:** if the project folder is not a `git` repository, the list is still visible, but **Revert** and **Revert all** are disabled.
-- **File size:** files larger than 5 MB are not backed up before editing and cannot be reverted.
+## Review and pull request
 
-## Reverting & Conflict Protection
+- **Inspect worker** ([08](08-terminal.md)) has **Ask … to review**: it sends the worker's changes to another Claude worker with the **Reviewer** role in the same project. The findings come to the chat.
+- **Open PR** in the Changes window pushes a worker's own branch and opens a pull request on GitHub. It is there for workers with a separate worktree ([02](02-workers.md)).
 
-- Click **Revert** next to a file or **Revert all** for a worker group.
-- The confirmation dialog states clearly what will happen: a newly created file will be deleted, or an edited file will lose/restore the exact number of lines shown.
-- If you or another worker edited the file after that worker's last edit, TeamHouse marks it as **Changed since by someone else** and skips it unless you check **Force revert**.
-
-_(Note: reverting a file created with `Write` was verified with real `claude` in `real.test.ts`; `Edit` reverts and GUI confirmation dialogs were verified in unit and demo tests.)_
+**⋯ → Timeline** shows everything that happened, in order: tasks, files, chat and permissions.

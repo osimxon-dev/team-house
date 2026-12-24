@@ -1,17 +1,18 @@
-# 07. Limits
+# 07. Limits and usage
 
-Above the worker list in the left pane, TeamHouse shows the remaining Claude subscription limits.
+## What is left
 
-## What Is Displayed
+The two mugs in the top bar show how much of your Claude limit is left: **5 h** and **Week**. Each has a number, a sign and a word (**plenty**, **low**, **very low**). Point at one to see when it resets.
 
-Claude Code reports subscription rate limits through each worker's `statusLine` JSON (`five_hour` and `seven_day` windows). When available, the line shows:
+The numbers come from Claude. Until Claude has reported them (before the first answer, or with an API key), the mugs say **unknown**. TeamHouse does not guess. Codex, Gemini and Antigravity do not report their limits.
 
-- **Limit left: 5 h 77% (resets 01:36) · week 62% (resets 9 Dec)**
-- Reset times within 24 hours are shown as local clock time (`01:36`); later ones show the date (`9 Dec`).
-- If Claude only reports one window, only that window is shown.
-- If Claude has not reported any limit yet (for example, before the first API response or when using an API key), the line displays **Limit: unknown**. TeamHouse never guesses or fabricates numbers.
+## Spending less
 
-## Notes & Limitations
+- **Saving** in the top bar turns on saving mode: at most 2 workers, no new task once 80% of the 5-hour limit is used, and Sonnet for workers whose model you have not chosen.
+- **⋯ → Settings → No new task above 80% of the limit** turns on only that part.
+- **Coordinator model** and **Worker model** in Settings choose a cheaper or a stronger model.
+- When a worker's conversation has become long, the chat suggests `/compact`: every further turn costs more.
 
-- Once a reset time passes, the displayed text updates only when the next `statusLine` update arrives from Claude.
-- _Testing note:_ receiving `rate_limits.*.used_percentage` from real `claude` was verified in `docs/reports/runtime-next.md` (B7), while the split 5-hour/weekly formatting with `resets_at` (`docs/reports/limits.md` C7) was verified in unit tests and demo UI — real `resets_at` values from a live `claude` session were not re-tested after C7.
+## Where the tokens went
+
+**⋯ → Usage** lists the tokens per worker and per task since the app was opened. Only Claude workers report them.

@@ -1,26 +1,34 @@
-# 04. Guruh chati va reja kartasi
+# 04. Chat va reja
 
-Chap panelda (tor ekranda ≤ 900px — **Chat** yorlig'ida) jamoa xabarlari, reja kartasi va xabar yozish maydoni joylashgan.
+**Chat** bo'limida ishchilar ro'yxati, jamoa chati va reja bor.
 
-## Xabar yuborish
+## Yozish
 
-Xabar yozish maydoni ostida ikki rejimdan birini tanlang:
+- `Enter` yuboradi, `Shift+Enter` yangi qator ochadi.
+- **Chat (to team workers)**: xabar jamoadagi hammaga boradi.
+- **Bitta ishchiga** yozish uchun `@` bilan boshlang: chiqqan ro'yxatdan ismni o'qlar va `Enter` bilan yoki bosib tanlang.
+- **Make a plan (to the coordinator)** koordinatordan ishni vazifalarga bo'lishni so'raydi. Buning uchun **Coordinator** rolidagi ishlab turgan ishchi kerak ([02](02-workers.md)).
 
-- **Suhbat (hammaga)** — oddiy guruh xabari. Bo'sh turgan ishchilar xabarni `team_read` bilan o'qib, `team_post` orqali javob beradi.
-- **Reja tuzish (koordinatorga)** — koordinatorga vazifalar rejasini tuzish buyrug'i (`mode: 'command'`). Buning uchun **Koordinator** rolida ishlab turgan ishchi bo'lishi va hozir faol reja bo'lmasligi kerak.
+Claude ishchilari chat xabarini o'zi oladi. Codex va Gemini uni **Copy team prompt** matnini yuborganingizda o'qiydi ([08](08-terminal.md)). Antigravity chatda qatnashmaydi.
 
-Yuborish uchun **Yuborish** tugmasini bosing yoki `Ctrl+Enter` (`Cmd+Enter`) dan foydalaning. Oddiy `Enter` yangi qatorga tushadi.
+Mikrofon tugmasini bosib turib gapirsangiz ham bo'ladi ([11](11-voice.md)).
 
-## Reja kartasi
+## Reja
 
-Koordinator reja tuzganda chat tepasida **Reja** kartasi chiqadi:
+1. Koordinator reja yozadi. Har vazifada tavsif, **Done when** (qachon tayyor hisoblanadi), kimga berilgani va nimani kutayotgani bor.
+2. **Approve** ni bosmaguningizcha hech kim ish boshlamaydi. **Cancel plan** rejani bekor qiladi.
+3. Ishchilar vazifalarni olib, natijani rejaga yozadi. Karta nechtasi tugaganini ko'rsatadi.
+4. **Stop team** tugamagan vazifalarni bekor qiladi va hamma ishchini to'xtatib turadi.
+5. Reja tugagach, **Export session summary** natijalarni matn fayliga saqlaydi.
 
-1. **Reja holatlari:** `tuzilmoqda` → `tasdiq kutilmoqda` → `tasdiqlangan` → `tugagan` (yoki `to‘xtatilgan` / `bekor qilingan`).
-2. **Vazifa holatlari:** `taklif`, `olindi`, `bajarilmoqda`, `tekshiruvda`, `tayyor`, `xato`, `to‘xtab qoldi`, `bekor qilindi`.
-3. Reja `tasdiq kutilmoqda` holatida bo'lganda ishchilar hali ishni boshlamaydi. Vazifalar va qabul shartlarini ko'rib chiqib, **Tasdiqlash** tugmasini bosing.
+Bir vaqtda bitta faol reja bo'ladi.
 
-## To'xtatish va himoya chegaralari
+## Jamoa o'zboshimcha ketib qolmasligi uchun
 
-- Yuqori paneldagi **To‘xtatish** tugmasi tanlangan ishchini to'xtatib, ro'yxatdan olib tashlaydi.
-- Backendda cheksiz chat zanjirlarini to'xtatish chegaralari ishlaydi: foydalanuvchi xabaridan keyin agentlar ko'pi bilan **40 ta** xabar yozishi, agentdan agentga javob chuqurligi **4** daraja bo'lishi va takroriy/ping-pong tsikllari avtomatik to'xtatilishi belgilangan.
-- _Eslatma:_ chat va reja kartasi UI'da demo ma'lumotlar va unit testlarda tekshirilgan; backend guruh chati esa `smoke:chat` va `smoke:team` da haqiqiy `claude` bilan tekshirilgan. To'liq UI + haqiqiy `claude` chat/reja zanjiri AppImage GUI orqali hali sinalmagan.
+- Sizning ikki xabaringiz orasida ishchilardan ko'pi bilan 40 ta xabar, bir-biriga javob zanjiri ko'pi bilan 4 ta.
+- Bir xil xabarni qayta-qayta yozish yoki ikki ishchining faqat bir-biriga javob berishi to'xtatiladi.
+- Ishchi vazifa o'rtasida to'xtab qolsa, vazifa bir marta boshqa ishchiga beriladi.
+
+## Chatni saqlash
+
+Chat ilova har ochilganda bo'sh boshlanadi. **Export chat** uni matn fayliga saqlaydi.

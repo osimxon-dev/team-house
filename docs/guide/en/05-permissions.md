@@ -1,24 +1,29 @@
-# 05. Permissions Center
+# 05. Permissions
 
-TeamHouse always starts workers in the safe **`default`** permission mode, so Claude asks before risky actions such as writing files or running shell commands (`--dangerously-skip-permissions` and auto-mode are never enabled).
+A Claude worker asks before it changes a file or runs a command. TeamHouse shows the question in the app, so you do not have to look for the right terminal.
 
-## Responding to Requests
+## Answering
 
-1. When a worker needs approval, a bubble appears over the office and in the left panel (**"N waiting for permission"**).
-2. Click the bubble to open the **Permissions** dialog. Each entry shows:
-   - the worker name and action type (e.g., `Write`, `Bash`),
-   - a short summary of the file or command,
-   - **Allow** and **Deny** buttons.
-3. If a request says _"This request cannot be answered here. Answer it in the agent's terminal"_, switch to that worker's **Terminal** tab and respond there.
+1. **"N waiting for permission"** appears in the office and above the worker list, and the system shows a notification.
+2. Press it. The **Permissions** window lists the requests of all workers, each with the whole command or file.
+3. Press **Allow** or **Deny**.
 
-## Timeout (240 Seconds)
+A question with several answers, or a plan Claude wants to show you, cannot be answered with these two buttons. The chat then says which worker asks: answer in its terminal.
 
-If nobody answers within **240 seconds**, TeamHouse stops holding the hook:
+If nobody answers for 4 minutes, TeamHouse stops waiting, the chat says so, and the question stays open in the worker's own terminal.
 
-- a system line is posted to the chat,
-- Claude displays its own prompt in the worker's terminal so you can still answer there.
+While your own terminal is attached to a worker (`teamhouse`, `teamhouse attach`), its questions appear there and not in the app.
 
-## Testing Status
+Codex, Gemini and Antigravity always ask in their own terminals.
 
-- Clicking **Allow** with a real `claude` worker in the packaged AppImage was verified end-to-end (`docs/reports/quickfix.md` T1).
-- **Deny** and timeout behavior were verified in unit tests and `real.test.ts` with real `claude`, but have not yet been clicked manually inside the packaged GUI.
+## How much to ask
+
+**⋯ → Settings → Permissions**, for workers started or reopened afterwards:
+
+| Choice                           | What Claude does                                         |
+| -------------------------------- | -------------------------------------------------------- |
+| **Ask every time**               | Asks before every change and command (the default)       |
+| **Accept file edits**            | Changes files without asking, still asks before commands |
+| **Plan only (changes no files)** | Reads and plans, changes nothing                         |
+
+TeamHouse never starts a worker in a mode that skips all questions.

@@ -1,29 +1,39 @@
-# 03. Ofis ko'rinishi va personajlar holati
+# 03. Ofis
 
-**Ofis** yorlig'ida barcha ishchilar bitta umumiy piksel xonada ko'rinadi.
+**Office** bo'limida har ishchi o'z stolida ko'rinadi: ismi va hozir nima qilayotgani (fayl yoki buyruq) bilan.
 
-## Grafika va joylashuv
+- **Ishchini bossangiz**, kichik karta chiqadi: holati, **Terminal** va **Chat** tugmalari.
+- Tepadagi **"N waiting for permission"** ruxsat so'rovlarini ochadi ([05](05-permissions.md)).
+- **Devordagi doskada** rejadagi har vazifa uchun bitta qog'oz bor. Rangi vazifaning holatini bildiradi.
+- Stol yonidagi kichik odamchalar shu ishchining yordamchilari (sub-agentlari).
+- Dam olayotgan ishchi oshxona yoki dam olish xonasiga boradi, ish chiqsa qaytadi.
+- Derazadagi yorug'lik soatingizga qarab o'zgaradi. Kofe mashinasi, televizor, radio va mushuk bosishga javob beradi.
 
-- Xona, mebellar, vazifalar doskasi, personajlar va holat pufaklari 32 rangli palitra bilan to'g'ridan-to'g'ri kodda chiziladi (`packages/world`). Tashqi rasm yoki sprite paketlari ilovaga kiritilmagan.
-- Har bir personajda rol belgisi bor (masalan, koordinator — doska ko'rsatkichi, tekshiruvchi/testlar — lupa, frontend/backend — naushnik/kapyushon).
-- Devordagi **vazifalar doskasi** faol rejadagi vazifalarning holatiga qarab rangli yopishqoq qog'ozlarni ko'rsatadi.
-- Chap paneldagi **Jamoa** ro'yxati barcha agentlar, ularning roli, holati va faoliyatini matn ko'rinishida ham ko'rsatadi (ekran o'quvchi va klaviatura uchun qulay).
+Shu ro'yxat matn ko'rinishida (klaviatura yoki ekran o'quvchi uchun) **Chat** bo'limida bor.
 
-## Personaj holatlari jadvali
+## Holatlar nimani bildiradi
 
-Holatlar Claude Code'ning haqiqiy hook hodisalaridan keladi:
+| Holat                                        | Ma'nosi                                                      |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| **starting** (boshlanmoqda)                  | Sessiya ochilmoqda, yoki Claude avval biror narsa so'rayapti |
+| **thinking** (o'ylayapti)                    | Keyingi qadamni o'ylayapti                                   |
+| **typing** (yozyapti)                        | Fayl yozyapti yoki o'zgartiryapti                            |
+| **reading** (o'qiyapti)                      | Fayl o'qiyapti yoki qidiryapti                               |
+| **running a command** (buyruq bajaryapti)    | Terminal buyrug'i ishlayapti                                 |
+| **waiting for permission** (ruxsat kutyapti) | Siz ruxsat berishingiz yoki rad etishingiz kerak             |
+| **has a question** (savoli bor)              | Terminalida javob berishingiz kerak                          |
+| **resting** (dam olyapti)                    | Navbatdagi ishi tugagan                                      |
+| **error** (xato)                             | Claude xizmati xato qaytardi. Nima qilishni chat aytadi      |
+| **left** (ketgan)                            | Sessiya tugagan                                              |
 
-| Holat (UI)          | Ma'nosi                                                           | Ofisdagi ko'rinish      |
-| ------------------- | ----------------------------------------------------------------- | ----------------------- |
-| `ishga tushmoqda`   | Sessiya endi ochilmoqda                                           | Eshikdan kiradi         |
-| `oʻylayapti`        | So'rovni tahlil qilmoqda yoki asbobdan keyingi qadam              | O'ylash pufagi, stolida |
-| `yozyapti`          | Fayl yaratmoqda yoki tahrirlamoqda (`Edit`/`Write`)               | Stolida yozish harakati |
-| `oʻqiyapti`         | Fayl yoki kod qidirmoqda (`Read`/`Grep`/`Glob`)                   | Ekranga qarash harakati |
-| `buyruq bajaryapti` | Shell buyrug'ini (`Bash`) bajarmoqda                              | Buyruq pufagi           |
-| `ruxsat kutyapti`   | Foydalanuvchi tasdig'ini kutmoqda                                 | Ruxsat pufagi           |
-| `savol bor`         | Terminalda javob kutmoqda (`idle_prompt` yoki boshlang'ich savol) | Savol pufagi            |
-| `dam olyapti`       | Hozircha bo'sh (`Stop` kelgan)                                    | Stolida dam oladi       |
-| `chiqib ketdi`      | Jarayon tugagan / avvalgi sessiyadan qolgan                       | Eshik tomon ketadi      |
-| `xato`              | Xato yuz berdi                                                    | Ogohlantirish pufagi    |
+Buni faqat Claude ishchilari xabar qiladi. Codex, Gemini yoki Antigravity ishchisi ishlab turganda ham "resting" bo'lib ko'rinadi.
 
-_(Eslatma: hisobotlarda jonli yurish va animatsiya kadrlari kodda va unit testlarda tekshirilgan, ammo statik demo skrinshotlarda jonli harakat ko'z bilan tekshirilmagan.)_
+## Ofisni o'zgartirish
+
+**Edit office** (chap pastda) xonani o'z joyida o'zgartiradi:
+
+- Stolni suring, yoki tanlab klaviatura o'qlari bilan yuriting. Boshqa stol ustiga qo'ysangiz, ikki ishchi joy almashadi.
+- Bo'sh stolni **×** bilan yig'ishtiring; **Add desk** uni qaytaradi.
+- Kofe mashinasi, muzlatkich, stol, divan, televizor, radio, gul va kitob javoni ham shunday suriladi.
+- Pastdagi rasmlar stollar qatorini, xonalar kattaligini va kofe mashinasi joyini o'zgartiradi.
+- **Save** saqlaydi, **Cancel** yoki `Escape` hammasini avvalgi holiga qaytaradi, **Reset** eng birinchi ko'rinishga qaytaradi.

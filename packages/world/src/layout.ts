@@ -107,7 +107,8 @@ function fits(lw: number, lh: number, n: number): { cols: number; rows: number }
   const cols = Math.floor((lw - zoneWidth(lw) - 2 * MARGIN) / CELL_W);
   if (cols < 1) return null;
   const rows = Math.max(MIN_ROWS, Math.ceil(n / cols));
-  return WALL_H + rows * CELL_H <= lh ? { cols, rows } : null;
+  // The rows start 2 px under the wall. Without them the names of the last row were cut off at the window's edge.
+  return WALL_H + 2 + rows * CELL_H <= lh ? { cols, rows } : null;
 }
 
 export interface OfficeArrangement {
