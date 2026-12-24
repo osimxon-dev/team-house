@@ -94,6 +94,91 @@ describe('teamhouse install', () => {
   });
 });
 
+describe('a download that breaks', () => {
+  const PART = `${NAME}.part`;
+  /** A server that knows `Range` and drops the connection after `chunk` bytes; `drops` = how many times it does so. */
+  async function flaky(chunk: number, drops: number, ranges = true) {
+    const s = await setup({ SHA256SUMS: sums(APP) }, { retryMs: 0 });
+    const plain = s.rig.env.fetch!;
+    const asked: (string | null)[] = [];
+    let left = drops;
+    s.rig.env.fetch = (async (url: string, init?: RequestInit) => {
+      if (!url.endsWith(NAME)) return plain(url);
+      const range = new Headers(init?.headers).get('range');
+      asked.push(range);
+      const from = ranges && range ? Number(/\d+/.exec(range)![0]) : 0;
+      if (from >= APP.length) return new Response(null, { status: 416 });
+      const rest = APP.subarray(from);
+      const broken = left-- > 0;
+      const body = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new Uint8Array(broken ? rest.subarray(0, chunk) : rest));
+          if (!broken) c.close();
+        },
+        // The bytes above arrive first, then the connection is gone.
+        pull(c) {
+          if (broken) c.error(new TypeError('terminated', { cause: { code: 'ECONNRESET' } }));
+        },
+      });
+      return new Response(body, {
+        status: from ? 206 : 200,
+        headers: { 'content-length': String(rest.length) },
+      });
+    }) as typeof fetch;
+    return { ...s, ranges: asked, more: (n: number) => (left = n) };
+  }
+
+  it('goes on where it stopped, as long as something arrives', async () => {
+    const s = await flaky(3, 7);
+    await installApp(s.rig.env);
+    expect(readFileSync(join(s.apps, NAME))).toEqual(APP);
+    expect(s.ranges).toEqual([null, ...[3, 6, 9, 12, 15, 18, 21].map((n) => `bytes=${n}-`)]);
+    expect(readdirSync(s.apps)).toEqual([NAME]);
+  });
+
+  it('gives up when nothing arrives any more, keeps what it has, and the next run goes on', async () => {
+    const s = await flaky(5, 1);
+    const online = s.rig.env.fetch!;
+    let calls = 0;
+    s.rig.env.fetch = (async (url: string, init?: RequestInit) => {
+      if (url.endsWith(NAME) && ++calls > 1) throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } });
+      return online(url, init);
+    }) as typeof fetch;
+    await expect(installApp(s.rig.env)).rejects.toThrow(/ENOTFOUND.*are kept: run the command again/);
+    expect(calls).toBe(6); // one that brought 5 bytes, then five in a row without any
+    expect(readFileSync(join(s.apps, PART))).toEqual(APP.subarray(0, 5));
+    s.rig.env.fetch = online;
+    await installApp(s.rig.env);
+    expect(s.ranges.at(-1)).toBe('bytes=5-');
+    expect(readFileSync(join(s.apps, NAME))).toEqual(APP);
+  });
+
+  it('starts over when the server cannot go on in the middle', async () => {
+    const s = await flaky(4, 1, false);
+    await installApp(s.rig.env);
+    expect(readFileSync(join(s.apps, NAME))).toEqual(APP);
+  });
+
+  it('checks a file that was already complete, and throws away one that is wrong', async () => {
+    const s = await flaky(0, 0);
+    await mkdir(s.apps, { recursive: true });
+    await writeFile(join(s.apps, PART), Buffer.from('x'.repeat(APP.length)));
+    await expect(installApp(s.rig.env)).rejects.toThrow('does not match');
+    expect(readdirSync(s.apps)).toEqual([]);
+    await writeFile(join(s.apps, PART), APP);
+    await writeFile(join(s.apps, 'TeamHouse-0.5.9-x86_64.AppImage.part'), 'never finished');
+    await installApp(s.rig.env);
+    expect(readdirSync(s.apps)).toEqual([NAME]);
+  });
+
+  it('says so when it cannot write, instead of trying again or crashing', async () => {
+    const s = await flaky(0, 0);
+    await mkdir(join(s.apps, PART), { recursive: true });
+    await expect(installApp(s.rig.env)).rejects.toThrow(/Could not write .*EISDIR/);
+    expect(s.ranges).toHaveLength(1);
+  });
+});
+
 describe('teamhouse open without the app', () => {
   it('asks, installs and starts it', async () => {
     const s = await setup({ SHA256SUMS: sums(APP), [NAME]: APP });

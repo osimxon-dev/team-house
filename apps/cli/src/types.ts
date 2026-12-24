@@ -41,6 +41,8 @@ export interface Env {
   arch?: string;
   /** Tests: the network for `teamhouse install`. Absent: the real `fetch`. */
   fetch?: typeof fetch;
+  /** Tests: the pause before a broken download goes on. */
+  retryMs?: number;
   /** A yes/no question in the terminal (default yes). Absent when nobody can answer: scripts, pipes, the chat. */
   ask?: (question: string) => Promise<boolean>;
   /** The real path of a folder (symbolic links resolved). Tests may leave it out. */
