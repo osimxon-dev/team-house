@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { main } from '../src/cli.js';
+import { splitAddress } from '../src/resolve.js';
 import { Shell, clean } from '../src/shell.js';
 import type { Terminal } from '../src/types.js';
 import { json, makeRig, worker, type Rig } from './helpers.js';
@@ -31,6 +32,27 @@ const posts = () => rig.calls.filter((c) => c.method === 'POST').map((c) => [c.u
 describe('clean', () => {
   it('removes escape sequences and control characters but keeps text and new lines', () => {
     expect(clean('a\x1b[31mred\x1b[0m\x1b]0;title\x07\rb\nc\u202e')).toBe('aredb\nc');
+  });
+});
+
+describe('splitAddress', () => {
+  const team = [worker(A, 'Agent 1'), worker(`4${A.slice(1)}`, 'Agent'), worker(`5${A.slice(1)}`, 'Mira')];
+  const to = (typed: string) => {
+    const r = splitAddress(typed, team);
+    return [r.worker.name, r.text];
+  };
+  it('a name with a space, the longest that fits, with or without a comma', () => {
+    expect(to('Agent 1 run the tests')).toEqual(['Agent 1', 'run the tests']);
+    expect(to('agent 1, run them')).toEqual(['Agent 1', 'run them']);
+    expect(to('Agent 12 files are left')).toEqual(['Agent', '12 files are left']);
+    expect(to('Mira: hi')).toEqual(['Mira', 'hi']);
+  });
+  it('an id or its first characters', () => {
+    expect(to(`${A.slice(0, 8)} hi`)).toEqual(['Agent 1', 'hi']);
+  });
+  it('says what is wrong', () => {
+    expect(() => to('Miranda hi')).toThrow('no worker "Miranda"');
+    expect(() => to('Mira')).toThrow('usage: @Name message');
   });
 });
 

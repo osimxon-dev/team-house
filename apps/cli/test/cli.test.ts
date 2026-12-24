@@ -232,6 +232,16 @@ describe('status', () => {
       'Waiting for your answer in the app: 1 permission request',
     ]);
   });
+  it('says so when the app is older than the command', async () => {
+    await rig.writeControl();
+    rig.setHandler((_r, _b, res) => json(res, 200, { ...info, version: '0.0.9' }));
+    expect(await run('status')).toBe(0);
+    expect(rig.out.at(-1)).toMatch(/older than this command .*teamhouse update/);
+    rig.out.length = 0;
+    rig.setHandler((_r, _b, res) => json(res, 200, { ...info, version: '99.10.0' }));
+    await run('status');
+    expect(rig.out).toHaveLength(3);
+  });
   it('--json and a plural count', async () => {
     await rig.writeControl();
     rig.setHandler((_r, _b, res) => json(res, 200, { ...info, pendingPermissions: 2 }));

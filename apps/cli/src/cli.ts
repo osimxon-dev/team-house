@@ -121,7 +121,7 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
       case 'status':
         only(0, 'teamhouse status [--json]');
         noFlags('name');
-        await status(e, o);
+        await status(e, o, version);
         break;
       case 'install':
       case 'update':

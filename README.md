@@ -130,7 +130,7 @@ teamhouse status                  # app version, worker count, pending permissio
 teamhouse open                    # open the app window
 ```
 
-- **No app window opens.** The terminal starts the app in the background and stops it when you leave (`Ctrl+]`); the worker resumes next time. For the window: `teamhouse open`.
+- **No app window opens.** The terminal starts the app in the background and stops it, and its workers, when you leave (`Ctrl+]`). A Claude conversation can be opened again from **History** in the app. For the window: `teamhouse open`.
 - **Permissions:** a worker attached to your terminal asks there. Other workers' requests are answered in the app.
 - The start screen of Claude, Antigravity, Codex and Gemini shows the TeamHouse name and version (and our logo, with the cap in the tool's own colour for Antigravity and Gemini; Codex keeps its own). It is only what you see; the worker is the real tool. For the tool's own screen: `TEAMHOUSE_NO_BRAND=1 teamhouse`.
 - Exit codes: `0` success, `1` error, `2` wrong usage, `3` app not running, `4` no such worker, `5` request refused.
