@@ -24,6 +24,13 @@ describe('computeLayout', () => {
     expect(Number.isInteger(hi.k)).toBe(true);
   });
 
+  it('keeps every desk and its name inside the window, whatever its size', () => {
+    for (let w = 375; w <= 2560; w += 95)
+      for (let h = 400; h <= 1400; h += 7)
+        for (const s of computeLayout(w, h, 4).slots)
+          expect(s.y + s.h, `${w}x${h}`).toBeLessThanOrEqual(computeLayout(w, h, 4).lh);
+  });
+
   it('creates a reading band only when vertical space below rows is >= 44 logical px', () => {
     const tall = computeLayout(400, 800, 2);
     expect(tall.band).not.toBeNull();

@@ -452,6 +452,15 @@ export class OfficeRenderer {
     main.font = `${fs}px ${o.font}`;
     main.textAlign = 'center';
     main.textBaseline = 'top';
+    // A dark edge around the letters: they stay readable over a bubble, a person or furniture.
+    main.lineJoin = 'round';
+    main.lineWidth = Math.max(2, Math.round(fs / 4));
+    main.strokeStyle = PAL.ink;
+    const label = (text: string, x: number, y: number, color: string): void => {
+      main.strokeText(text, x, y);
+      main.fillStyle = color;
+      main.fillText(text, x, y);
+    };
     const awayIds = new Set(this.away.map((a) => a.id));
     const dot = (a: AgentSession, cx: number, y: number): void => {
       // a small square in the worker's own shirt colour, left of the name
@@ -466,18 +475,14 @@ export class OfficeRenderer {
       const lx = (s.ox + 24) * L.k;
       const ly = (s.oy + 42) * L.k;
       const guest = !!o.guests?.has(p.agent.id);
-      main.fillStyle = PAL.ink;
-      main.fillText(p.agent.name, lx + 1, ly + 1);
-      main.fillStyle = guest ? PAL.paper : PAL.white;
-      main.fillText(p.agent.name, lx, ly);
+      label(p.agent.name, lx, ly, guest ? PAL.paper : PAL.white);
       if (!guest) dot(p.agent, lx, ly);
       const act = guest ? o.guestLabel : (p.agent.activity?.target ?? p.agent.activity?.tool);
       if (act) {
-        main.fillStyle = guest ? PAL.orange : PAL.paper;
         let txt = act;
         const maxW = (s.w - 2) * L.k;
         while (txt.length > 3 && main.measureText(txt).width > maxW) txt = `…${txt.slice(-(txt.length - 2))}`;
-        main.fillText(txt, lx, ly + fs + 2);
+        label(txt, lx, ly + fs + 2, guest ? PAL.orange : PAL.paper);
       }
     }
     // Workers on a break carry their name with them.
@@ -486,10 +491,7 @@ export class OfficeRenderer {
       if (!p) continue;
       const lx = a.x * L.k;
       const ly = (a.y + 2) * L.k;
-      main.fillStyle = PAL.ink;
-      main.fillText(p.agent.name, lx + 1, ly + 1);
-      main.fillStyle = PAL.white;
-      main.fillText(p.agent.name, lx, ly);
+      label(p.agent.name, lx, ly, PAL.white);
       dot(p.agent, lx, ly);
     }
     main.restore();

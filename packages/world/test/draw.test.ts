@@ -43,6 +43,7 @@ describe('OfficeRenderer', () => {
   it('renders offscreen scene, walkers, bubbles, selection, and truncated activity text when document canvas is stubbed', () => {
     const fills: string[] = [];
     const texts: { text: string; x: number; y: number }[] = [];
+    const edges: string[] = [];
     const makeCtx = () => ({
       imageSmoothingEnabled: true,
       fillStyle: '',
@@ -60,6 +61,9 @@ describe('OfficeRenderer', () => {
         fills.push(this.fillStyle);
       },
       drawImage() {},
+      strokeText(text: string) {
+        edges.push(text);
+      },
       fillText(text: string, x: number, y: number) {
         texts.push({ text, x, y });
       },
@@ -98,6 +102,7 @@ describe('OfficeRenderer', () => {
       expect(fills.length).toBeGreaterThan(50);
       expect(texts.some((t) => t.text === 'A1')).toBe(true);
       expect(texts.some((t) => t.text.startsWith('…'))).toBe(true);
+      expect(edges).toEqual(texts.map((t) => t.text)); // every label has its dark edge, so it reads over a bubble too
     } finally {
       if (origDoc === undefined) delete (globalThis as { document?: unknown }).document;
       else (globalThis as { document?: unknown }).document = origDoc;
@@ -127,6 +132,7 @@ describe('guests (terminal sessions)', () => {
         fills.push({ style: this.fillStyle, alpha: this.globalAlpha });
       },
       drawImage() {},
+      strokeText() {},
       fillText(text: string) {
         texts.push({ text, style: this.fillStyle });
       },
