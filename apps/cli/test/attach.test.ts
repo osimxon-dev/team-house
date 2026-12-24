@@ -1,6 +1,6 @@
 import type { ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { main } from '../src/cli.js';
 import { DETACH, RESTORE, attach, workerForFolder } from '../src/attach.js';
 import type { Tty } from '../src/types.js';
@@ -55,28 +55,29 @@ const fakeTty = () => {
 };
 const posts = () =>
   rig.calls.filter((c) => c.method === 'POST').map((c) => [c.url.replace(A, 'A'), JSON.parse(c.body || '{}')]);
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sentTo = (what: string) =>
+  posts()
+    .filter(([u]) => u === `/v1/agents/A/${what}`)
+    .map(([, body]) => body);
+/** Waits for the text itself, not for a number of milliseconds: a busy machine needs longer than a quiet one. */
+const shown = (t: ReturnType<typeof fakeTty>, text: string) =>
+  vi.waitFor(() => expect(t.written.join('')).toContain(text), { timeout: 4000 });
 
 describe('attach', () => {
   it('shows the worker terminal, sends keys in order, and Ctrl+] gives the terminal back', async () => {
     const t = fakeTty();
     const done = attach(rig.env, t.tty, agents[0]!);
-    await wait(100);
-    expect(t.written.join('')).toContain('claude> ');
+    await shown(t, 'claude> ');
     expect(t.raw).toEqual([true]);
     t.key('hel');
     t.key('lo\r');
-    await wait(60);
+    await vi.waitFor(() => expect(sentTo('input')).toEqual([{ data: 'hello\r' }]));
+    await vi.waitFor(() => expect(sentTo('resize')).toHaveLength(2)); // the two at the start
     t.resize();
-    await wait(30);
+    await vi.waitFor(() => expect(sentTo('resize')).toHaveLength(3));
     t.key(`y${DETACH}ignored`);
     await done;
-    const sent = posts();
-    expect(sent.filter(([u]) => u === '/v1/agents/A/input').map(([, b]) => (b as { data: string }).data)).toEqual([
-      'hello\r',
-      'y',
-    ]);
-    expect(sent.filter(([u]) => u === '/v1/agents/A/resize').length).toBeGreaterThanOrEqual(3);
+    expect(sentTo('input')).toEqual([{ data: 'hello\r' }, { data: 'y' }]);
     expect(t.raw).toEqual([true, false]);
     expect(t.stopped()).toBe(true);
     expect(t.written.at(-1)).toBe(RESTORE);
@@ -85,7 +86,7 @@ describe('attach', () => {
   it('ends when the worker ends', async () => {
     const t = fakeTty();
     const done = attach(rig.env, t.tty, agents[0]!);
-    await wait(100);
+    await shown(t, 'claude> ');
     stream!.write('data: {"d":"bye\\r\\n"}\n\ndata: {"end":"closed"}\n\n');
     await done;
     expect(t.written.join('')).toContain('bye');
