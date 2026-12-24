@@ -32,7 +32,7 @@ export function demoVoice(command: string, params: URLSearchParams): AgentResult
     case 'voice.remove':
       return { ok: true, data: {} };
     case 'voice.transcribe':
-      return { ok: true, data: { text: 'demo matn' } };
+      return { ok: true, data: { text: 'demo text' } };
     default:
       return undefined;
   }

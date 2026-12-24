@@ -1,6 +1,6 @@
 // Demo data for running the UI without Electron or a real claude (browser, screenshots, tests).
 // Shape follows docs/roadmap/00-yagona-reja.md §6. Used only when `window.teamhouse` is absent.
-import type { AgentSession, AgentStatus, GuestSession, PlanInfo } from '@teamhouse/shared';
+import type { AgentSession, AgentStatus, PlanInfo } from '@teamhouse/shared';
 import type { ChatMsg } from '../chat/chatModel';
 
 const at = '2026-12-02T10:00:00.000Z';
@@ -16,11 +16,6 @@ export const DEMO_AGENTS: AgentSession[] = [
   mk(54, 'Sara', 'backend', 'worker-3', 'reading', { provider: 'codex', activity: { tool: 'Read', target: 'server/db.ts' } }),
   mk(55, 'Dilya', 'reviewer', 'worker-4', 'idle', { provider: 'gemini' }),
   mk(56, 'Omon', 'docs', 'worker-5', 'running', { provider: 'agy', activity: { tool: 'Bash', target: 'pnpm build' } }),
-];
-
-/** Terminal sessions seen by the demo office (`?guests=none` hides them). Times are relative, so "N min ago" reads right. */
-export const demoGuests = (now: number): GuestSession[] => [
-  { id: '7c2e9b14-5a3d-4f60-8e21-9d0c4b7a1e90', name: 'site', projectPath: '/home/demo/site', lastActiveAt: new Date(now - 2 * 60_000).toISOString() },
 ];
 
 type Step = { after: number; id: string; patch: Partial<AgentSession> };
@@ -39,8 +34,8 @@ export const DEMO_SCRIPT: Step[] = [
 ];
 
 export const DEMO_TASKS = [
-  { id: 't1', title: 'Landing sahifa', status: 'running' }, { id: 't2', title: 'API sxemasi', status: 'done' }, { id: 't3', title: 'Testlar', status: 'claimed' },
-  { id: 't4', title: 'Hujjat', status: 'proposed' }, { id: 't5', title: 'Xatolarni tuzatish', status: 'failed' }, { id: 't6', title: 'Tekshiruv', status: 'review' },
+  { id: 't1', title: 'Landing page', status: 'running' }, { id: 't2', title: 'API schema', status: 'done' }, { id: 't3', title: 'Tests', status: 'claimed' },
+  { id: 't4', title: 'Docs', status: 'proposed' }, { id: 't5', title: 'Bug fixes', status: 'failed' }, { id: 't6', title: 'Review', status: 'review' },
   { id: 't7', title: 'Deploy', status: 'blocked' }, { id: 't8', title: 'Logo', status: 'done' },
 ] as const;
 
@@ -67,16 +62,16 @@ export const DEMO_CHANGES = [
 
 // ---- Demo for the chat pane and the plan card (sample text only, kept in memory by the demo bridge) ----
 export const DEMO_MESSAGES: ChatMsg[] = [
-  { id: 'demo-msg-1', from: uuid(51), to: 'all', text: 'Salom. Men Nur, koordinatorman. Vazifani yozing, reja tuzaman.', at: '2026-12-03T09:00:00.000Z' },
-  { id: 'demo-msg-2', from: 'user', to: 'all', text: 'Landing sahifani tayyorlaylik.', at: '2026-12-03T09:01:00.000Z', kind: 'command' },
+  { id: 'demo-msg-1', from: uuid(51), to: 'all', text: 'Hello, I am Nur, the coordinator. Write a task and I will make a plan.', at: '2026-12-03T09:00:00.000Z' },
+  { id: 'demo-msg-2', from: 'user', to: 'all', text: 'Let’s build the landing page.', at: '2026-12-03T09:01:00.000Z', kind: 'command' },
   { id: 'demo-msg-3', from: uuid(52), to: 'all', text: 'The header is **done**. To see it:\n```sh\npnpm install && pnpm dev\nopen http://localhost:5173\n```\nThe colours are in `tokens.css`.', at: '2026-12-03T09:02:00.000Z' },
 ];
 
 export const DEMO_PLAN: PlanInfo = {
   id: 'demo-plan-1', status: 'proposed', at: '2026-12-03T09:02:00.000Z',
   tasks: [
-    { id: 'demo-task-1', key: 'layout', title: 'Sahifa tuzilmasi', brief: 'Bo‘limlar va navigatsiya.', acceptance: 'Kompyuterda va telefonda ochiladi.', dependsOn: [], status: 'proposed' },
-    { id: 'demo-task-2', key: 'content', title: 'Matn', brief: 'Uch tilda sarlavha va tavsif.', acceptance: 'uz, en, ru uchalasi to‘liq.', dependsOn: ['layout'], status: 'proposed' },
+    { id: 'demo-task-1', key: 'layout', title: 'Page structure', brief: 'Sections and navigation.', acceptance: 'It opens on a computer and on a phone.', dependsOn: [], status: 'proposed' },
+    { id: 'demo-task-2', key: 'content', title: 'Text', brief: 'A headline and a short description.', acceptance: 'Every section has its text.', dependsOn: ['layout'], status: 'proposed' },
   ],
 };
 
