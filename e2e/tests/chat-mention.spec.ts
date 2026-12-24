@@ -18,8 +18,19 @@ test('a leading @mention routes chat to one worker and labels the recipient', as
   await box.fill('@Nobody Test message');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.locator('[data-composer-error]')).toContainText('No active worker');
-  await box.fill('@Ada Test Run checks');
-  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  // The name comes from the list, so nobody has to type it right. Escape closes the list without a word.
+  await box.fill('');
+  await box.pressSequentially('@a');
+  const offered = page.getByRole('listbox', { name: 'Workers to write to' });
+  await expect(offered.getByRole('option')).toHaveText(/Ada Test/);
+  await page.screenshot({ path: info.outputPath('mention-list.png') });
+  await box.press('Escape');
+  await expect(offered).toBeHidden();
+  await box.pressSequentially('d');
+  await box.press('Enter');
+  await expect(box).toHaveValue('@Ada Test ');
+  await box.pressSequentially('Run checks');
+  await box.press('Enter');
   await expect(page.getByText('To Ada Test', { exact: true })).toBeVisible();
   const history = await page.evaluate(() => window.teamhouse!.agents.invoke('chat.history', {}));
   expect(history).toMatchObject({ ok: true, data: [{ to: worker.data.id, text: 'Run checks' }] });

@@ -6,6 +6,7 @@ import { errorText } from '../ipc/errors';
 import type { Who } from '../agents/avatar';
 import { t } from '../i18n';
 import { arrivedIds, mergeMessages, sendPayload, type ChatMode, type ChatMsg } from './chatModel';
+import { mountMentionList } from './mentionList';
 import { mountMessageList } from './messageList';
 import { mountPlanCard } from './planCard';
 import { mountVoice } from './voiceView';
@@ -103,8 +104,15 @@ export function mountChat(
     });
   });
 
+  // Only Claude, and Codex or Gemini with the team tools, get chat messages.
+  const mentionKey = mountMentionList(textarea, () =>
+    modeValue() === 'chat'
+      ? workers().filter((w) => w.status !== 'exited' && ((w.provider ?? 'claude') === 'claude' || w.teamTools))
+      : [],
+  );
   // Enter sends, Shift+Enter starts a new line. An Enter that only ends a word in an input method does not send.
   textarea.addEventListener('keydown', (e) => {
+    if (mentionKey(e)) return;
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     e.preventDefault();
     form.requestSubmit();
