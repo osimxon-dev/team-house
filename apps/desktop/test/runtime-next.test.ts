@@ -201,6 +201,24 @@ describe('A3 / B5: permissions center', () => {
     expect(await t.hook(pty, w.id, 'PermissionRequest', ask)).toEqual({});
     expect(of(t, 'chat.message').at(-1)!.payload.key).toBe('chat.system.waitsForAnswer');
   });
+  it('shows the whole request: the end of a long command, and everything an MCP tool gets', async () => {
+    const { t, w, pty } = await one();
+    const shownFor = async (tool_name: string, tool_input: Record<string, unknown>): Promise<string> => {
+      const held = t.hook(pty, w.id, 'PermissionRequest', { tool_name, tool_input });
+      await vi.waitFor(() => expect(t.manager.pendingPermissionEvents()).toHaveLength(1));
+      const { requestId, summary } = of(t, 'permission.requested').at(-1)!.payload;
+      await t.call('permission.answer', { requestId, allow: false });
+      await held;
+      return summary;
+    };
+    const command = `echo ${'a'.repeat(900)}\nrm -rf ~/important`;
+    expect(await shownFor('Bash', { command })).toBe(`Bash: ${command}`);
+    expect(await shownFor('mcp__files__write', { path: '/p/a.txt', content: 'secret plan' })).toContain('secret plan');
+    expect(await shownFor('Skill', {})).toBe('Skill');
+    const huge = await shownFor('Bash', { command: 'x'.repeat(30_000) });
+    expect(huge.length).toBeLessThanOrEqual(20_000);
+    expect(huge).toMatch(/ more characters are not shown here$/);
+  });
   it('deny: a message goes to Claude', async () => {
     const { t, w, pty } = await one();
     const held = t.hook(pty, w.id, 'PermissionRequest', { tool_name: 'Bash', tool_input: { command: 'rm -rf x' } });

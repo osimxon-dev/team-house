@@ -6,6 +6,7 @@ import { basename, join, resolve } from 'node:path';
 import {
   agentCommands,
   ASKING_TOOLS,
+  MAX_PERMISSION_TEXT,
   STARTUP_PROMPT_TOOL,
   statusForHook,
   type AgentCommandInput,
@@ -201,6 +202,20 @@ const short = (s: unknown, n = 200): string | undefined =>
 function targetOf(payload: HookPayload): string | undefined {
   const i = payload.tool_input ?? {};
   return short(i['file_path'] ?? i['path'] ?? i['command'] ?? i['pattern'] ?? i['url']);
+}
+
+/**
+ * What a permission request shows. The user decides by this text, so it is whole: the end of a long command must not
+ * stay hidden. A tool without a known main field (an MCP server's, for example) shows everything it gets.
+ */
+export function permissionText(tool: string, input: Record<string, unknown> = {}): string {
+  const main = input['file_path'] ?? input['path'] ?? input['command'] ?? input['pattern'] ?? input['url'];
+  const known = !tool.startsWith('mcp__') && typeof main === 'string' && main;
+  const what = known ? main : Object.keys(input).length > 0 ? JSON.stringify(input, null, 2) : '';
+  const text = what ? `${tool}: ${what}` : tool;
+  if (text.length <= MAX_PERMISSION_TEXT) return text;
+  const room = MAX_PERMISSION_TEXT - 60;
+  return `${text.slice(0, room)}\n… ${text.length - room} more characters are not shown here`;
 }
 
 export class AgentManager {
@@ -1170,12 +1185,11 @@ export class AgentManager {
     }
     const requestId = randomUUID();
     const tool = typeof payload.tool_name === 'string' ? payload.tool_name : 'tool';
-    const target = targetOf(payload);
     const ask = {
       requestId,
       sessionId,
       tool,
-      summary: (target ? `${tool}: ${target}` : tool).slice(0, 500),
+      summary: permissionText(tool, payload.tool_input),
       answerable: true,
       requestedAt: new Date().toISOString(),
     };
