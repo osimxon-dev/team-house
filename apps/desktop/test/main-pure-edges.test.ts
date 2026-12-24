@@ -65,7 +65,7 @@ describe('notifications edges', () => {
         },
         show: () => shown.push(c),
       }),
-      focusWindow: () => focused++,
+      open: () => focused++,
       ...(over.now ? { now: over.now } : {}),
     });
     return {
@@ -106,7 +106,7 @@ describe('notifications edges', () => {
       isFocused: () => focused,
       isEnabled: () => true,
       createNotification: (c) => ({ on: () => {}, show: () => shown.push(c) }),
-      focusWindow: () => {},
+      open: () => {},
       now: () => t,
     });
     expect(n.notify(ev('task_failed'))).toBe(false);

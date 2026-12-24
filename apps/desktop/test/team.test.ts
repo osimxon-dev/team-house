@@ -188,6 +188,7 @@ describe('G5: the plan flow with three fake workers and the real MCP script', ()
     await turn(t, pc, cora.id);
     expect((await cm.tool('team_task_claim')).isError).toBe(false);
     expect((await cm.tool('team_task_done', { id: 'c', result: 'SUMMARY' })).isError).toBe(false);
+    expect(t.notified.map((n) => n.kind)).toEqual(['plan_proposed', 'plan_done']); // the person hears of it twice, not at every task
     latest = t.events.filter((e) => e.type === 'plan.updated').at(-1)!.payload as typeof approved;
     expect(latest.status).toBe('done');
     // the coordinator is told everything finished and sees all results (as data), then posts the final summary

@@ -196,7 +196,10 @@ void app.whenReady().then(async () => {
     isFocused: () => BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isFocused()),
     isEnabled: () => store?.getSettings().notifications ?? true,
     createNotification: (opts) => new Notification(opts),
-    focusWindow: focusMainWindow,
+    open: (ev) => {
+      focusMainWindow();
+      manager?.notificationOpened(ev);
+    },
   });
   const m = new AgentManager({
     dataDir: join(app.getPath('userData'), 'sessions'),

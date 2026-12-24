@@ -38,6 +38,16 @@ Bir vaqtda ko'pi bilan **3 ta** ishchi ishlaydi, tejash rejimida **2 ta** ([07](
 - To'xtagan ishchilar **⋯ → History** da turadi. **Reopen** Claude ishchisining suhbatini davom ettiradi (faqat unga biror narsa yozilgan bo'lsa).
 - **Remove from history** ishchini unutadi. Loyihangiz fayllariga tegilmaydi.
 
+## Boshqa narsaga qarab tursangiz
+
+TeamHouse oynasi oldinda bo'lmaganda tizim bildirishnomasi aytadi:
+
+- ishchiga ruxsat kerak, u biror narsa so'rayapti yoki davom eta olmadi;
+- ishchi tugatdi (ishi yarim daqiqadan uzoq davom etgan bo'lsa);
+- reja sizni kutyapti yoki tugadi.
+
+Uni bossangiz, kerakli joy ochiladi: so'rovlar, ishchining terminali yoki chat. **⋯ → Settings → Notifications** ularni o'chiradi, **Sound cues** ovoz qo'shadi.
+
 ## Har ishchiga loyihaning alohida nusxasi
 
 Bitta papkadagi ishchilar bir-birining chala ishini ko'rib turadi. **Settings → A separate worktree per worker** yoqilsa, git repodagi har yangi ishchi o'z git worktree'si va branch'ini (`teamhouse/…`) oladi. Uning ishini branch birlashtirilgandan keyin ko'rasiz. Changes oynasidagi **Open PR** branch'ni push qilib, GitHub'da pull request ochadi (`gh` dasturi kerak, hammasini avval sizga ko'rsatadi).

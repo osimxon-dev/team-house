@@ -5,15 +5,18 @@ import {
   type NotificationContent,
   type NotificationLike,
   type NotifyKind,
+  viewFor,
 } from '../src/main/notify.js';
 import { SqliteStore } from '../src/main/store.js';
 
 const KINDS: NotifyKind[] = [
   'permission_requested',
   'question_asked',
+  'turn_done',
   'turn_failed',
   'not_started',
   'plan_proposed',
+  'plan_done',
   'task_failed',
 ];
 
@@ -48,16 +51,25 @@ describe('formatNotification', () => {
   });
 });
 
+it('leads to the place where the person can answer', () => {
+  const view = (kind: NotifyKind) => viewFor({ kind, workerId: 'w-1', workerName: 'Agent 1' });
+  expect(view('permission_requested')).toEqual({ view: 'permissions' });
+  for (const kind of ['plan_proposed', 'plan_done', 'task_failed'] as const)
+    expect(view(kind)).toEqual({ view: 'chat' });
+  for (const kind of ['question_asked', 'turn_done', 'turn_failed', 'not_started'] as const)
+    expect(view(kind)).toEqual({ view: 'terminal', sessionId: 'w-1' });
+});
+
 describe('createNotifier', () => {
-  it('shows notification when supported, unfocused, and enabled, and focuses window on click', () => {
+  it('shows notification when supported, unfocused, and enabled, and tells which one was clicked', () => {
     const { shown, createNotification } = makeMockNotificationFactory();
-    const focusWindow = vi.fn();
+    const open = vi.fn();
     const notifier = createNotifier({
       isSupported: () => true,
       isFocused: () => false,
       isEnabled: () => true,
       createNotification,
-      focusWindow,
+      open,
       now: () => 1_000,
     });
 
@@ -66,7 +78,9 @@ describe('createNotifier', () => {
     expect(shown[0]?.body).toContain('Agent 1');
 
     shown[0]?.click?.();
-    expect(focusWindow).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ kind: 'permission_requested', workerId: 'w-1' }),
+    );
   });
 
   it('does not show notification when window is focused', () => {
@@ -76,7 +90,7 @@ describe('createNotifier', () => {
       isFocused: () => true,
       isEnabled: () => true,
       createNotification,
-      focusWindow: vi.fn(),
+      open: vi.fn(),
     });
 
     expect(notifier.notify({ kind: 'plan_proposed', workerId: 'c-1', workerName: 'Coordinator' })).toBe(false);
@@ -90,7 +104,7 @@ describe('createNotifier', () => {
       isFocused: () => false,
       isEnabled: () => false,
       createNotification,
-      focusWindow: vi.fn(),
+      open: vi.fn(),
     });
 
     expect(notifier.notify({ kind: 'task_failed', workerId: 'w-2', workerName: 'Agent 2' })).toBe(false);
@@ -104,7 +118,7 @@ describe('createNotifier', () => {
       isFocused: () => false,
       isEnabled: () => true,
       createNotification,
-      focusWindow: vi.fn(),
+      open: vi.fn(),
     });
 
     expect(notifier.notify({ kind: 'not_started', workerId: 'w-1', workerName: 'Agent 1' })).toBe(false);
@@ -119,7 +133,7 @@ describe('createNotifier', () => {
       isFocused: () => false,
       isEnabled: () => true,
       createNotification,
-      focusWindow: vi.fn(),
+      open: vi.fn(),
       now: () => clock,
     });
 

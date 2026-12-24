@@ -34,7 +34,7 @@ import { ChangeError, ChangeTracker, type ChangeNotice } from './changes.js';
 import type { SqliteStore, StoredSession } from '../store.js';
 import type { PtyProc, SpawnPty } from './pty.js';
 import type { Logger } from '../log.js';
-import type { NotifyEvent } from '../notify.js';
+import { viewFor, type NotifyEvent } from '../notify.js';
 import {
   nudgeLine,
   startTeamServer,
@@ -138,6 +138,8 @@ interface Live {
   lastNudgeAt: number;
   /** The waiting nudge is about tasks/team updates (not only a chat message). */
   teamNudge: boolean;
+  /** When the running turn started. */
+  turnAt?: number;
   retry?: NodeJS.Timeout;
   /** Fires when SessionStart is late: see `startupPromptMs`. */
   startupTimer?: NodeJS.Timeout;
@@ -153,6 +155,7 @@ interface PendingPermission {
  * `startupPromptMs`: no SessionStart this long after launch means Claude is asking something in the terminal before it
  * starts (folder trust, first-run theme or login). No hook fires while those screens are up (checked with claude 2.1.337),
  * so the silence is the only signal. SessionStart normally comes in about 1 s.
+ * `longTurnMs`: after a shorter turn the person is probably still looking, so no notification says that it is over.
  */
 const DEFAULT_TIMING = {
   typingQuietMs: 3000,
@@ -161,6 +164,7 @@ const DEFAULT_TIMING = {
   turnTimeoutMs: 15_000,
   nudgeMinMs: LIMITS.nudgeMinMs as number,
   startupPromptMs: 8000,
+  longTurnMs: 30_000,
 };
 
 /** API errors (`StopFailure`) after which the same worker may simply go on. The others need the person: limit, sign-in, model. */
@@ -297,10 +301,10 @@ export class AgentManager {
             .map((a) => ({ id: a.id, name: a.name, isCoordinator: a.isCoordinator })),
         emitPlan: (plan) => {
           this.opts.emit(this.build('plan.updated', plan));
-          if (plan.status === 'proposed') {
+          if (plan.status === 'proposed' || plan.status === 'done') {
             const coord = this.list().find((a) => a.isCoordinator);
             this.opts.notify?.({
-              kind: 'plan_proposed',
+              kind: plan.status === 'done' ? 'plan_done' : 'plan_proposed',
               workerId: coord?.id ?? 'coordinator',
               workerName: coord?.name ?? 'Coordinator',
             });
@@ -1131,6 +1135,7 @@ export class AgentManager {
     }
     if (event === 'UserPromptSubmit') {
       entry.awaitingTurn = false;
+      entry.turnAt = Date.now();
       clearTimeout(entry.retry);
     }
     const toolDone = event === 'PostToolUse' || event === 'PostToolUseFailure';
@@ -1182,9 +1187,28 @@ export class AgentManager {
       await this.trackChange(async () => this.emitChanges(sessionId, await this.changes?.settle(sessionId)));
     if (event === 'SessionEnd') void this.remove(entry, entry.killRequested ? 'killed' : 'session_end');
     else if (event === 'StopFailure') this.turnFailed(entry, payload);
-    else this.tryDeliver(entry); // became idle / ready / answered a permission: send the waiting nudge
+    else {
+      if (event === 'Stop') this.turnDone(entry);
+      this.tryDeliver(entry); // became idle / ready / answered a permission: send the waiting nudge
+    }
     if (event === 'PermissionRequest') return this.askPermission(entry, payload);
     return {};
+  }
+
+  /**
+   * A long turn is over and the worker has nothing else to do. Not said while a plan runs (its end is told once, for all),
+   * nor when somebody watches this worker in their own terminal.
+   */
+  private turnDone(entry: Live): void {
+    const { id, name } = entry.session;
+    const took = Date.now() - (entry.turnAt ?? Date.now());
+    if (took < this.t.longTurnMs || entry.nudgeDue > 0 || this.attached.has(id) || this.opts.store?.openPlan()) return;
+    this.opts.notify?.({ kind: 'turn_done', workerId: id, workerName: name });
+  }
+
+  /** A click on a notification: the window shows what it was about. */
+  notificationOpened(event: NotifyEvent): void {
+    this.opts.emit(this.build('notification.opened', viewFor(event)));
   }
 
   /**

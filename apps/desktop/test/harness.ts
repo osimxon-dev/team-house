@@ -6,6 +6,7 @@ import { type AgentEvent } from '@teamhouse/shared';
 import { expect } from 'vitest';
 import { registerAgentIpc } from '../src/main/agents/ipc.js';
 import { AgentManager } from '../src/main/agents/manager.js';
+import type { NotifyEvent } from '../src/main/notify.js';
 import { SqliteStore } from '../src/main/store.js';
 import { fakeSpawner, type FakePty } from './fakes.js';
 
@@ -23,7 +24,7 @@ export const FAST = { typingQuietMs: 60, readySettleMs: 20, enterDelayMs: 10, tu
 export async function setup(
   db?: string,
   extra: {
-    timing?: Partial<typeof FAST & { startupPromptMs: number }>;
+    timing?: Partial<typeof FAST & { startupPromptMs: number; longTurnMs: number }>;
     maxWorkers?: number;
     permissionWaitMs?: number;
     gitCheck?: (cwd: string) => Promise<boolean>;
@@ -36,11 +37,13 @@ export async function setup(
   const store = new SqliteStore(db ?? join(root, 'teamhouse.db'));
   const sp = fakeSpawner();
   const events: AgentEvent[] = [];
+  const notified: NotifyEvent[] = [];
   const manager = new AgentManager({
     dataDir: join(root, 's'),
     spawnPty: sp.spawn,
     store,
     emit: (e) => events.push(e),
+    notify: (e) => notified.push(e),
     env: { PATH: '/bin', ...extra.env },
     transcriptExists: async () => true,
     claudeVersion: async () => '2.1.348 (Claude Code)',
@@ -97,7 +100,7 @@ export async function setup(
     };
     return mcpClient(cfg.command, cfg.args, { ...process.env, ...cfg.env });
   };
-  return { root, proj, store, sp, events, manager, call, hook, mcp };
+  return { root, proj, store, sp, events, notified, manager, call, hook, mcp };
 }
 
 export function mcpClient(cmd: string, args: string[], env: NodeJS.ProcessEnv) {
