@@ -28,6 +28,13 @@ describe('i18n locale files', () => {
       }
   });
 
+  it('no key is written twice (the second would silently win)', () => {
+    for (const l of LOCALES) {
+      const keys = [...readFileSync(join(dir, `${l}.json`), 'utf8').matchAll(/^\s*"([^"]+)":/gm)].map((m) => m[1]!);
+      expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
+    }
+  });
+
   it('t() uses the files as they are', () => {
     for (const l of LOCALES) expect(DICTS[l]).toEqual(read(l));
   });

@@ -58,7 +58,8 @@ export function applyLabels(
   $('#view-chat').textContent = t('tab.chat');
   chat.relabel();
   $('#stale-note').textContent = t('conn.stale');
-  $('#office').setAttribute('aria-label', t('office.label'));
+  // The canvas itself is hidden from screen readers: its tab says where the same is as text.
+  $('#pane-office').setAttribute('aria-description', t('office.label'));
   addDialog.relabel();
   panels.relabel();
   welcome.relabel();
