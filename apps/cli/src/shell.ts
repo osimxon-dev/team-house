@@ -1,7 +1,7 @@
 // `teamhouse` with no arguments: a terminal front to the running app. Plain text goes to the team, `@Name text` to one
 // worker, replies appear as they arrive. Permission requests are still answered only in the app.
 import { api, readControlFile } from './client.js';
-import { MAX_TEXT, add, open, status } from './commands.js';
+import { MAX_TEXT, add, open, status, stopWorker } from './commands.js';
 import { CliError, EXIT } from './errors.js';
 import { shortPath } from './format.js';
 import { splitAddress } from './resolve.js';
@@ -12,6 +12,7 @@ export const SHELL_HELP = `Type a message and press Enter: it goes to the whole 
   /workers            who is working on what
   /history            the last messages of the team chat
   /add <folder> [name] start a worker in a folder
+  /stop <worker>      end a worker
   /status             app and permission status
   /app                open the app window (permissions and folder trust are answered there)
   /help               this text
@@ -138,7 +139,8 @@ export class Shell {
         const [folder, ...name] = rest;
         await add(out, folder, { json: false, ...(name.length ? { name: name.join(' ') } : {}) });
         this.print('In a new folder Claude first asks whether you trust it: /app and answer in its terminal.');
-      } else if (word === '/status') await status(out, { json: false });
+      } else if (word === '/stop') await stopWorker(out, rest.join(' '));
+      else if (word === '/status') await status(out, { json: false });
       else if (word === '/app') await open(out);
       else this.print(`Unknown command ${oneLine(word ?? '')}. /help`);
     } catch (err) {

@@ -50,6 +50,14 @@ export async function sendMessage(e: Env, who: string | undefined, text: string 
   e.out(`Sent to ${w.name} (${w.id.slice(0, 8)}).`);
 }
 
+export async function stopWorker(e: Env, who: string | undefined): Promise<void> {
+  if (!who) throw new CliError(EXIT.usage, 'usage: teamhouse stop <worker>');
+  const { agents } = await api<{ agents: Worker[] }>(e, 'GET', '/v1/agents');
+  const w = resolveWorker(who, agents);
+  await api(e, 'POST', `/v1/agents/${w.id}/stop`, {});
+  e.out(`Stopped ${w.name} (${w.id.slice(0, 8)}).`);
+}
+
 /** `version`: this command's own. An app older than that is worth a word: the newest features need both. */
 export async function status(e: Env, o: Opts, version?: string): Promise<void> {
   const s = await api<StatusInfo>(e, 'GET', '/v1/status');

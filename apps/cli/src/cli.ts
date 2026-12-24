@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { add, list, open, sendMessage, status } from './commands.js';
+import { add, list, open, sendMessage, status, stopWorker } from './commands.js';
 import { installApp } from './install.js';
 import { CliError, EXIT } from './errors.js';
 import { runAttach } from './attach.js';
@@ -19,6 +19,7 @@ Usage:
   teamhouse list [--json]                    workers and their status
   teamhouse add <folder> [--name <n>] [--provider <claude|codex|gemini|agy>]  start a worker
   teamhouse send <worker> "<text>"           message a worker (id, id prefix or name)
+  teamhouse stop <worker>                    end a worker (id, id prefix or name)
   teamhouse status [--json]                  app version, worker counts, pending permissions
   teamhouse open                             open the app window
   teamhouse install | update                 download the latest app (Linux x64) into ~/Applications
@@ -99,6 +100,11 @@ export async function main(argv: string[], e: Env, version: string): Promise<num
         only(2, 'teamhouse send <worker> "<text>"');
         noFlags('json', 'name');
         await sendMessage(e, positionals[0], positionals[1]);
+        break;
+      case 'stop':
+        only(1, 'teamhouse stop <worker>');
+        noFlags('json', 'name');
+        await stopWorker(e, positionals[0]);
         break;
       case 'chat':
         only(0, 'teamhouse chat');

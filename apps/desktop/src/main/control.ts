@@ -34,6 +34,7 @@ export interface ControlDeps {
     AgentManager,
     | 'list'
     | 'spawn'
+    | 'kill'
     | 'sendChat'
     | 'chatHistory'
     | 'pendingPermissionEvents'
@@ -251,7 +252,7 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
       route.name = '/v1/quit';
       return send(res, 200, { quit: deps.quitIfHidden() });
     }
-    const term = /^\/v1\/agents\/([^/]+)\/(stream|input|resize)$/.exec(path);
+    const term = /^\/v1\/agents\/([^/]+)\/(stream|input|resize|stop)$/.exec(path);
     if (term) {
       const id = term[1] ?? '';
       const kind = term[2];
@@ -277,7 +278,8 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
           if (!body || typeof data !== 'string' || !data || data.length > MAX_INPUT)
             return fail(res, 400, 'validation', `expected {data} with 1..${MAX_INPUT} characters`);
           m.input(id, data);
-        } else {
+        } else if (kind === 'stop') m.kill(id);
+        else {
           const body = parseObject(raw, ['cols', 'rows']);
           const cols = body?.['cols'];
           const rows = body?.['rows'];
