@@ -9,11 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A notification when a worker has finished a long turn, and when a plan is over. A click on any notification opens the right place: the requests, the worker's terminal or the chat (#245).
+- A notification when a worker has finished a long turn, and when a plan is over. A click on any notification opens the right place: the requests, the worker's terminal or the chat (#245, #249).
 - Type `@` in the chat and choose the worker from a list (#236).
 - Code blocks in the chat, and a selection that stays when a new message arrives (#234).
 - `teamhouse stop <worker>`, and `/stop` in `teamhouse chat` (#233).
-- The app remembers the size and place of its window (#223), and asks before it quits while workers run (#224).
+- The app remembers the size and place of its window (#223), and asks before it quits while workers run, also with Ctrl+Q (#224, #249).
 - `teamhouse install` and `teamhouse update` go on with a broken download where it stopped (#231).
 - `teamhouse status` says when the app is older than the command (#232).
 
@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A permission request shows the whole command, not only its beginning (#219).
 - A question or a plan from Claude is no longer shown as something to allow or deny: the chat says who asks, and you answer in its terminal (#220).
-- A worker whose turn ended with an error from Claude's service, or at the usage limit, no longer looks as if it were thinking (#221).
+- A worker whose turn ended with an error from Claude's service, or at the usage limit, no longer looks as if it were thinking (#221, #249).
 - Changes can be reverted in a git project even when another worker's project has no git (#222).
 - **Stop worker** stops at once: nothing is typed into its terminal any more, and a tool that does not react is ended after 5 seconds (#228).
 - A finished plan is handed to each worker once, which saves tokens (#227).

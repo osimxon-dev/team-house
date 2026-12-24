@@ -51,3 +51,37 @@ it('a click tells the window what to show', async () => {
     payload: { view: 'terminal', sessionId: w.id },
   });
 });
+
+it('a proposal nobody has answered yet does not keep the other workers quiet; a running plan does', async () => {
+  const { t, turn } = await office();
+  t.store.savePlan({ id: 'p1', status: 'proposed', createdAt: new Date().toISOString() });
+  await turn(100);
+  expect(t.notified.map((n) => n.kind)).toEqual(['turn_done']);
+  t.store.savePlan({ id: 'p1', status: 'approved', createdAt: new Date().toISOString() });
+  await turn(100);
+  expect(t.notified).toHaveLength(1);
+});
+
+it('the turn that made the plan, and the one that finished it, are not told twice', async () => {
+  const { t, w, turn } = await office();
+  const cora = await t.manager.spawn({ projectPath: t.proj, name: 'Cora', role: 'coordinator' });
+  const pty = t.sp.ptys[1]!;
+  await idle(t, pty, cora.id);
+  await t.call('chat.send', { text: 'Build it', mode: 'command' });
+  const tasks = [{ key: 'a', title: 'A', brief: 'do a', acceptance: 'a done', assignee: 'Ada' }];
+  await t.hook(pty, cora.id, 'UserPromptSubmit');
+  expect((await (await t.mcp(pty)).tool('team_task_create', { tasks })).isError).toBe(false);
+  await wait(100);
+  await t.hook(pty, cora.id, 'Stop');
+  expect(t.notified.map((n) => n.kind)).toEqual(['plan_proposed']);
+
+  await t.call('plan.approve', { planId: t.store.openPlan()!.id });
+  const ada = await t.mcp(t.sp.ptys[0]!);
+  await turn(100, async () => {
+    await ada.tool('team_read');
+    await ada.tool('team_task_claim', { id: 'a' });
+    await ada.tool('team_task_done', { id: 'a', result: 'done' });
+  });
+  expect(t.notified.map((n) => n.kind)).toEqual(['plan_proposed', 'plan_done']);
+  expect(t.manager.list().find((a) => a.id === w.id)!.status).toBe('idle');
+});

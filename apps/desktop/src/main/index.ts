@@ -2,7 +2,18 @@
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { app, BrowserWindow, dialog, ipcMain, Notification, screen, session, shell, utilityProcess } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  Notification,
+  screen,
+  session,
+  shell,
+  utilityProcess,
+} from 'electron';
 import type { AgentEvent } from '@teamhouse/shared';
 import { AgentManager } from './agents/manager.js';
 import { broadcast, registerAgentIpc } from './agents/ipc.js';
@@ -100,26 +111,42 @@ function rememberWindow(window: BrowserWindow): void {
 /** Set by `before-quit`: the app is told to end (the CLI's /quit, the system), so nobody is asked. */
 let quitting = false;
 let asking = false;
-/** Closing the window ends the app and every worker with it (on macOS the app goes on). Asks when somebody still runs. */
-function askBeforeQuit(event: Electron.Event, window: BrowserWindow): void {
-  const running = manager?.list().filter((a) => a.status !== 'exited').length ?? 0;
-  if (quitting || process.platform === 'darwin' || running === 0) return;
-  event.preventDefault();
+const runningWorkers = (): number => manager?.list().filter((a) => a.status !== 'exited').length ?? 0;
+
+/** The person wants to end the app, and every worker with it. Asks when somebody still runs. */
+function quitByPerson(): void {
+  const running = runningWorkers();
+  if (running === 0) return app.quit();
   if (asking) return;
   asking = true;
-  void dialog
-    .showMessageBox(window, {
-      type: 'question',
-      message: `${running === 1 ? '1 worker is' : `${running} workers are`} still running. Quit TeamHouse?`,
-      detail: 'Quitting stops them. You can open Claude workers again from History, other tools start anew.',
-      buttons: ['Keep working', 'Quit'],
-      defaultId: 0,
-      cancelId: 0,
-    })
-    .then(({ response }) => {
-      asking = false;
-      if (response === 1) app.quit();
-    });
+  const options: Electron.MessageBoxOptions = {
+    type: 'question',
+    message: `${running === 1 ? '1 worker is' : `${running} workers are`} still running. Quit TeamHouse?`,
+    detail: 'Quitting stops them. You can open Claude workers again from History, other tools start anew.',
+    buttons: ['Keep working', 'Quit'],
+    defaultId: 0,
+    cancelId: 0,
+  };
+  const window = BrowserWindow.getAllWindows()[0]; // none on macOS after it was closed
+  void (window ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options)).then(({ response }) => {
+    asking = false;
+    if (response === 1) app.quit();
+  });
+}
+
+/** Electron's own menu, except that its Quit (Ctrl+Q, Cmd+Q) would end running workers without a question. */
+function setMenu(): void {
+  const quit = { label: 'Quit TeamHouse', accelerator: 'CommandOrControl+Q', click: quitByPerson };
+  const first: Electron.MenuItemConstructorOptions =
+    process.platform === 'darwin'
+      ? {
+          label: app.name,
+          submenu: [{ role: 'about' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, quit],
+        }
+      : { label: 'File', submenu: [quit] };
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([first, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]),
+  );
 }
 
 function createWindow(): BrowserWindow {
@@ -152,7 +179,10 @@ function createWindow(): BrowserWindow {
   }
   window.on('close', (event) => {
     rememberWindow(window);
-    askBeforeQuit(event, window);
+    // On macOS the app and its workers go on without a window.
+    if (quitting || process.platform === 'darwin' || runningWorkers() === 0) return;
+    event.preventDefault();
+    quitByPerson();
   });
 
   // No remote content and no new windows.
@@ -329,6 +359,7 @@ void app.whenReady().then(async () => {
       logger.warn('control', `not started: ${e instanceof Error ? e.message : 'error'}`);
     }
   }
+  setMenu();
   const openWindow = (): BrowserWindow => {
     const window = createWindow();
     window.webContents.on('did-finish-load', () => fillPage(window));

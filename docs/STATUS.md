@@ -1,6 +1,6 @@
 # Holat (STATUS)
 
-Asos — `main`, #247 gacha (2026-12-24). Oxirgi reliz — **1.1.0** (GitHub). Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
+Asos — `main`, #249 gacha (2026-12-24). Oxirgi reliz — **1.1.0** (GitHub). Eskirgan `promptlar/`, `spikes/`, `TOMORROWS-WORK.md`, `docs/ROADMAP.md`, `docs/archive/` (#33) va eski prompt zip'lari (#35) ishchi daraxtdan olib tashlangan (git tarixida saqlanadi).
 Bosqich kodlari (T, C3, C4, D2, C7, R, B, E1, K, F, E2, E3) egasining rejasidan olingan. Har birining ma'nosi pastdagi "Qolgan bosqichlar" jadvalida.
 
 ## Bosqichlar (PR #1–#36)
@@ -96,14 +96,14 @@ PR #6 (zaxira), #8, #10, #13, #18 hujjat/zaxira; #14 yopilgan (birlashtirilmagan
 | Ofis | Stol va mebelni sichqoncha yoki klaviatura bilan ko‘chirish, bo‘sh stolni yig‘ishtirish, rasmli tanlovlar (#195, #200–#203). |
 | UI tuzatishlari | Ishchi bo‘yicha inspektor, terminal qatori, menyu rasmlari, Stop tasdig‘i, 24 soatlik vaqt (#186, #204–#214). |
 
-## PR #217–#247 (1.1.0 dan keyin, hali relizga chiqmagan)
+## PR #217–#249 (1.1.0 dan keyin, hali relizga chiqmagan)
 
 | Yo‘nalish | Holat |
 | --- | --- |
 | Ruxsat va savollar | So‘rovda butun buyruq ko‘rinadi; savol va reja ushlab turilmaydi; API xatosi holati (#219–#221). |
 | Barqarorlik | Oyna o‘lchami, chiqishdan oldin so‘rash, takrorlanmas ismlar, Stop, worktree tozalash, jurnal (#223–#230). |
 | CLI | `teamhouse stop`, uzilgan yuklashni davom ettirish, bo‘sh joyli ismlar (#231–#233). |
-| Chat va bildirishnoma | Kod bloklari, `Enter` yuboradi, `@` ro‘yxati, ish tugaganini aytish, bosilganda kerakli joy (#234–#236, #245). |
+| Chat va bildirishnoma | Kod bloklari, `Enter` yuboradi, `@` ro‘yxati, ish tugaganini aytish, bosilganda kerakli joy (#234–#236, #245, #249). |
 | Ko‘rinish | Tor oynada sarlavha, stollar ostidagi yozuvlar, inglizcha demo (#238, #240, #241). |
 | Testlar va hujjatlar | Beqaror testlar, CI’da macOS, qo‘llanma uch tilda, ishlab chiquvchi hujjatlari (#217, #218, #225, #237, #239, #242–#244, #246, #247). |
 

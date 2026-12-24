@@ -63,7 +63,7 @@
   "chat.error": "Not sent: {msg}",
   "chat.system.asks": "{name} asks: {question} Open {name}'s terminal and answer there.",
   "chat.system.failed": "{name} stopped: Claude's service returned an error ({error}). Write to {name} again to go on.",
-  "chat.system.failedLimit": "{name} stopped: the usage limit is reached. Open {name}'s terminal, or wait until the limit resets.",
+  "chat.system.failedLimit": "{name} stopped: the usage limit is reached. When it resets, go on in {name}'s terminal.",
   "chat.system.failedAccount": "{name} stopped: Claude needs you ({error}). Open {name}'s terminal to fix it.",
   "chat.system.waitsForAnswer": "{name} is waiting for your answer. Open {name}'s terminal and answer there.",
   "chat.system.copyPrompt": "{name} has new team work. Open its terminal and paste the prompt from \"Copy team prompt\".",

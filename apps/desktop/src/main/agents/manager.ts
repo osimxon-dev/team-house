@@ -239,6 +239,8 @@ export class AgentManager {
   private team: TeamServer | null = null;
   private chat: TeamChat | null = null;
   private readonly pending = new Map<string, PendingPermission>();
+  /** When the person was last told that a plan is ready or over. */
+  private planToldAt = 0;
   /** Workers whose terminal a `teamhouse` CLI is attached to (how many). Their permission questions are answered there. */
   private readonly attached = new Map<string, number>();
   private changes: ChangeTracker | null = null;
@@ -302,6 +304,7 @@ export class AgentManager {
         emitPlan: (plan) => {
           this.opts.emit(this.build('plan.updated', plan));
           if (plan.status === 'proposed' || plan.status === 'done') {
+            this.planToldAt = Date.now();
             const coord = this.list().find((a) => a.isCoordinator);
             this.opts.notify?.({
               kind: plan.status === 'done' ? 'plan_done' : 'plan_proposed',
@@ -1196,14 +1199,16 @@ export class AgentManager {
   }
 
   /**
-   * A long turn is over and the worker has nothing else to do. Not said while a plan runs (its end is told once, for all),
-   * nor when somebody watches this worker in their own terminal.
+   * A long turn is over and the worker has nothing else to do. Not said while a plan runs, nor when somebody watches this
+   * worker in their own terminal, nor when this turn already brought the news that the plan is ready or over.
    */
   private turnDone(entry: Live): void {
-    const { id, name } = entry.session;
-    const took = Date.now() - (entry.turnAt ?? Date.now());
-    if (took < this.t.longTurnMs || entry.nudgeDue > 0 || this.attached.has(id) || this.opts.store?.openPlan()) return;
-    this.opts.notify?.({ kind: 'turn_done', workerId: id, workerName: name });
+    const { id, name, isCoordinator } = entry.session;
+    const startedAt = entry.turnAt ?? Date.now();
+    const plan = this.opts.store?.latestPlan()?.status;
+    const told = this.planToldAt >= startedAt && (plan === 'done' || isCoordinator);
+    if (Date.now() - startedAt < this.t.longTurnMs || entry.nudgeDue > 0 || this.attached.has(id)) return;
+    if (plan !== 'approved' && !told) this.opts.notify?.({ kind: 'turn_done', workerId: id, workerName: name });
   }
 
   /** A click on a notification: the window shows what it was about. */
@@ -1223,10 +1228,10 @@ export class AgentManager {
     const { id, name } = entry.session;
     this.opts.log?.warn('agent', `turn failed: ${error}`);
     if (error === 'rate_limit')
-      this.chat?.system(
-        `${name} stopped: the usage limit is reached. Open ${name}'s terminal, or wait until the limit resets.`,
-        { key: 'chat.system.failedLimit', params: { name } },
-      );
+      this.chat?.system(`${name} stopped: the usage limit is reached. When it resets, go on in ${name}'s terminal.`, {
+        key: 'chat.system.failedLimit',
+        params: { name },
+      });
     else if (passing)
       this.chat?.system(
         `${name} stopped: Claude's service returned an error (${error}). Write to ${name} again to go on.`,
