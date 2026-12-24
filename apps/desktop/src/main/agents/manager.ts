@@ -641,7 +641,8 @@ export class AgentManager {
     e.pty.write(e.teamNudge ? teamUpdateLine : nudgeLine(count));
     e.teamNudge = false;
     setTimeout(() => {
-      if (!e.removed) e.pty.write('\r');
+      // Stop pressed since the text was typed: no Enter, and the line is cleared (Ctrl+U) so it is not sent later either.
+      if (!e.removed) e.pty.write(e.awaitingTurn ? '\r' : '\x15');
     }, this.t.enterDelayMs);
     clearTimeout(e.retry);
     // If the turn never starts (text lost), allow another try later.

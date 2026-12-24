@@ -497,6 +497,18 @@ describe('G7: Stop', () => {
     expect((await t.call('chat.send', { text: 'new plan please', mode: 'command' })).ok).toBe(true);
   });
 
+  it('Stop between a typed nudge and its Enter: the Enter never comes, the line is cleared', async () => {
+    const t = await setup(undefined, { timing: { enterDelayMs: 120 } });
+    const w = await t.manager.spawn({ projectPath: t.proj, name: 'Wes' });
+    const pty = t.sp.ptys[0]!;
+    await idle(t, pty, w.id);
+    await t.call('chat.send', { text: 'go', mode: 'chat' });
+    await vi.waitFor(() => expect(nudges(pty)).toHaveLength(1));
+    await t.call('team.stop', {});
+    await vi.waitFor(() => expect(pty.written.at(-1)).toBe('\x15'));
+    expect(pty.written).not.toContain('\r');
+  });
+
   it('Stop with kill ends the processes but keeps the workers in the list as exited (resumable)', async () => {
     const { t, wes, wen, cora, pc, pw, pn } = await team();
     expect((await t.call('team.stop', { kill: true })).ok).toBe(true);

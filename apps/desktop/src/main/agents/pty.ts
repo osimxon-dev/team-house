@@ -17,6 +17,9 @@ export interface PtySpawnOptions {
 }
 export type SpawnPty = (file: string, args: string[], opts: PtySpawnOptions) => PtyProc;
 
+/** How long a stopped tool may take to end by itself. */
+const KILL_AFTER_MS = 5000;
+
 /** node-pty is built for Electron's ABI (scripts/rebuild-pty.mjs), so it only loads inside Electron. */
 export function nodePtySpawn(): SpawnPty {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -34,11 +37,17 @@ export function nodePtySpawn(): SpawnPty {
       cwd: opts.cwd,
       env: opts.env,
     });
+    let hard: NodeJS.Timeout | undefined;
+    p.onExit(() => clearTimeout(hard));
     return {
       pid: p.pid,
       write: (d) => p.write(d),
       resize: (c, r) => p.resize(c, r),
-      kill: () => p.kill(),
+      kill: () => {
+        p.kill();
+        // A tool that ignores the hang-up would stay in the list for ever. Windows knows no signals: it is over there already.
+        if (process.platform !== 'win32') hard ??= setTimeout(() => p.kill('SIGKILL'), KILL_AFTER_MS);
+      },
       onData: (cb) => {
         p.onData(cb);
       },
