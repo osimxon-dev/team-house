@@ -36,6 +36,8 @@ function fromApi(status: number, body: unknown): CliError {
   const er = (body as { error?: { code?: string; message?: string; reason?: string } } | null)?.error;
   const message = er?.message ?? `the app answered ${status}`;
   const reason = er?.reason;
+  if (status === 404 && message === 'no such route')
+    return new CliError(EXIT.error, 'this TeamHouse app is too old for this command. Update the app.');
   if (reason === 'folder_not_found' || er?.code === 'validation') return new CliError(EXIT.usage, message);
   if (reason === 'agent_gone') return new CliError(EXIT.notFound, message);
   if (status === 409 || status === 429) return new CliError(EXIT.refused, message);
@@ -89,7 +91,5 @@ export async function openStream(e: Env, path: string, signal: AbortSignal): Pro
   } catch {
     /* not JSON */
   }
-  if (res.status === 404 && (body as { error?: { message?: string } } | null)?.error?.message === 'no such route')
-    throw new CliError(EXIT.error, 'this TeamHouse app is too old for the terminal view. Update the app.');
   throw fromApi(res.status, body);
 }

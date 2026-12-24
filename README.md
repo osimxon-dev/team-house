@@ -125,6 +125,7 @@ teamhouse attach api              # the terminal of the worker named api
 teamhouse chat                    # the team chat
 teamhouse add ~/projects/api --name api --provider codex   # start a worker in the background
 teamhouse send api "run the tests"                         # queue a chat message for a Claude worker
+teamhouse stop api                # end the worker named api
 teamhouse list                    # workers and their state (--json for machine-readable output)
 teamhouse status                  # app version, worker count, pending permissions
 teamhouse open                    # open the app window

@@ -213,6 +213,30 @@ describe('send', () => {
   });
 });
 
+describe('stop', () => {
+  it('ends the worker with that name', async () => {
+    await rig.writeControl();
+    const a = worker('3f6c1a52-8d0e-4b7a-9c11-0a1b2c3d4e51', 'Agent 1');
+    rig.setHandler((req, _b, res) => json(res, 200, req.method === 'GET' ? { agents: [a] } : {}));
+    expect(await run('stop', 'agent 1')).toBe(0);
+    expect(rig.calls.at(-1)).toMatchObject({ method: 'POST', url: `/v1/agents/${a.id}/stop` });
+    expect(rig.out).toEqual(['Stopped Agent 1 (3f6c1a52).']);
+    expect(await run('stop')).toBe(2);
+    expect(await run('stop', 'nobody')).toBe(4);
+  });
+  it('an app without this route is too old, and says so', async () => {
+    await rig.writeControl();
+    const a = worker('3f6c1a52-8d0e-4b7a-9c11-0a1b2c3d4e51', 'Mira');
+    rig.setHandler((req, _b, res) =>
+      req.method === 'GET'
+        ? json(res, 200, { agents: [a] })
+        : json(res, 404, { error: { code: 'not_found', message: 'no such route' } }),
+    );
+    expect(await run('stop', 'mira')).toBe(1);
+    expect(rig.err[0]).toContain('too old for this command');
+  });
+});
+
 describe('status', () => {
   const info = {
     apiVersion: 1,

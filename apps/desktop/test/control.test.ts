@@ -42,6 +42,7 @@ let spawnError: Error | null;
 let typed: { id: string; data: string }[];
 let resized: { id: string; cols: number; rows: number }[];
 let attachedNow: number;
+let stopped: string[];
 let listeners: Set<(e: AgentEvent) => void>;
 const emit = (e: AgentEvent): void => listeners.forEach((l) => l(e));
 
@@ -54,6 +55,7 @@ async function start(): Promise<void> {
         spawned.push(input);
         return session('aaaaaaaa-1111-4222-8333-444455556666', 'starting');
       },
+      kill: (id) => void stopped.push(id),
       sendChat: (text, to, mode) => {
         chats.push({ text, to, mode });
         return { id: 'm', from: 'user', to, text, at: '2026-12-09T10:00:00.000Z' };
@@ -95,6 +97,7 @@ beforeEach(async () => {
   typed = [];
   resized = [];
   attachedNow = 0;
+  stopped = [];
   listeners = new Set();
   await start();
 });
@@ -289,6 +292,19 @@ describe('rate limit', () => {
     expect((await call('GET', '/v1/agents')).status).toBe(200); // reads are not limited
     clock += RATE_WINDOW_MS + 1;
     expect((await call('POST', `/v1/agents/${A}/send`, { body: { text: 'x' } })).status).toBe(200);
+  });
+});
+
+describe('stop', () => {
+  it('ends one running worker, and says why it cannot', async () => {
+    expect((await call('POST', `/v1/agents/${A}/stop`, { body: {} })).status).toBe(200);
+    expect(stopped).toEqual([A]);
+    expect((await call('GET', `/v1/agents/${A}/stop`)).status).toBe(405);
+    expect((await call('POST', `/v1/agents/${B}/stop`, { body: {} })).status).toBe(409); // it is not running
+    const nobody = A.replace(/^./, 'f');
+    expect((await call('POST', `/v1/agents/${nobody}/stop`, { body: {} })).body.error?.reason).toBe('agent_gone');
+    expect((await call('POST', `/v1/agents/${A}/stop`, { body: {}, token: 'wrong' })).status).toBe(401);
+    expect(stopped).toEqual([A]);
   });
 });
 
