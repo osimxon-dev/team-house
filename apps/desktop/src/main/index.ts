@@ -97,6 +97,31 @@ function rememberWindow(window: BrowserWindow): void {
   store?.setWindowState({ ...window.getNormalBounds(), maximized: window.isMaximized() });
 }
 
+/** Set by `before-quit`: the app is told to end (the CLI's /quit, the system), so nobody is asked. */
+let quitting = false;
+let asking = false;
+/** Closing the window ends the app and every worker with it (on macOS the app goes on). Asks when somebody still runs. */
+function askBeforeQuit(event: Electron.Event, window: BrowserWindow): void {
+  const running = manager?.list().filter((a) => a.status !== 'exited').length ?? 0;
+  if (quitting || process.platform === 'darwin' || running === 0) return;
+  event.preventDefault();
+  if (asking) return;
+  asking = true;
+  void dialog
+    .showMessageBox(window, {
+      type: 'question',
+      message: `${running === 1 ? '1 worker is' : `${running} workers are`} still running. Quit TeamHouse?`,
+      detail: 'Quitting stops them. You can open Claude workers again from History, other tools start anew.',
+      buttons: ['Keep working', 'Quit'],
+      defaultId: 0,
+      cancelId: 0,
+    })
+    .then(({ response }) => {
+      asking = false;
+      if (response === 1) app.quit();
+    });
+}
+
 function createWindow(): BrowserWindow {
   const saved = store?.getWindowState();
   const window = new BrowserWindow({
@@ -125,7 +150,10 @@ function createWindow(): BrowserWindow {
     if (windowShown) window.maximize();
     else window.once('show', () => window.maximize());
   }
-  window.on('close', () => rememberWindow(window));
+  window.on('close', (event) => {
+    rememberWindow(window);
+    askBeforeQuit(event, window);
+  });
 
   // No remote content and no new windows.
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -365,6 +393,7 @@ void app.whenReady().then(async () => {
 });
 
 app.on('before-quit', () => {
+  quitting = true;
   if (control) {
     removeControlFile(app.getPath('userData'), control.token);
     void control.close();
