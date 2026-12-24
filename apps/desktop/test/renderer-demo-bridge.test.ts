@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 describe('ipc/demoBridge', () => {
-  it('emits initial snapshot, subagents, guests, plan, tasks, permissions, and usage on subscribe', async () => {
+  it('emits initial snapshot, subagents, plan, tasks, permissions, and usage on subscribe', async () => {
     vi.stubGlobal('location', { search: '?still' });
     const bridge = createDemoBridge();
     expect(bridge.demo).toBe(true);
@@ -20,7 +20,8 @@ describe('ipc/demoBridge', () => {
     const types = new Set(events.map((e) => e.type));
     expect(types.has('agents.snapshot')).toBe(true);
     expect(types.has('subagents.updated')).toBe(true);
-    expect(types.has('guests.updated')).toBe(true);
+    // The app shows only the workers it started (#166), so its demo does too.
+    expect(types.has('guests.updated')).toBe(false);
     expect(types.has('plan.updated')).toBe(true);
     expect(types.has('task.updated')).toBe(true);
     expect(types.has('permission.requested')).toBe(true);
@@ -28,8 +29,8 @@ describe('ipc/demoBridge', () => {
     unsub();
   });
 
-  it('respects ?subagents=none, ?guests=none, ?perms=none, and ?nolimit', async () => {
-    vi.stubGlobal('location', { search: '?still&subagents=none&guests=none&perms=none&nolimit' });
+  it('respects ?subagents=none, ?perms=none, and ?nolimit', async () => {
+    vi.stubGlobal('location', { search: '?still&subagents=none&perms=none&nolimit' });
     const bridge = createDemoBridge();
     const events: AgentEvent[] = [];
     const unsub = bridge.onEvent((e) => events.push(e));
@@ -37,7 +38,6 @@ describe('ipc/demoBridge', () => {
 
     const types = new Set(events.map((e) => e.type));
     expect(types.has('subagents.updated')).toBe(false);
-    expect(types.has('guests.updated')).toBe(false);
     expect(types.has('permission.requested')).toBe(false);
 
     const usage = events.find((e) => e.type === 'usage.updated');

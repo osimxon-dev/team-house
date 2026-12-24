@@ -1,6 +1,6 @@
 // Demo bridge: plays the fixtures when the page runs without Electron (browser, screenshots, tests).
 import type { AgentCommand, AgentCommandInput, AgentCommandOutput, AgentEvent, AgentResult, AgentSession, HistoryEntry, LimitWindow, PlanInfo } from '@teamhouse/shared';
-import { demoGuests, DEMO_AGENTS, DEMO_CHANGES, DEMO_DOCTOR, DEMO_MESSAGES, DEMO_PERMISSIONS, DEMO_PLAN, DEMO_SCRIPT, DEMO_TASKS, DEMO_TERMINAL } from '../fixtures/demo';
+import { DEMO_AGENTS, DEMO_CHANGES, DEMO_DOCTOR, DEMO_MESSAGES, DEMO_PERMISSIONS, DEMO_PLAN, DEMO_SCRIPT, DEMO_TASKS, DEMO_TERMINAL } from '../fixtures/demo';
 import type { ChatMsg } from '../chat/chatModel';
 import type { Bridge } from './bridge';
 import { demoSubagents } from '../agents/subagents';
@@ -171,7 +171,6 @@ export function createDemoBridge(): Bridge {
       queueMicrotask(() => {
         l({ v: 1, seq: ++seq, ts: ts(), type: 'agents.snapshot', payload: { agents } });
         if (!empty && params.get('subagents') !== 'none') for (const list of demoSubagents({ many: agents[1]!.id, one: agents[3]!.id, two: agents[0]!.id })) l({ v: 1, seq: ++seq, ts: ts(), type: 'subagents.updated', payload: { parentId: list[0]!.parentId, subagents: list } });
-        if (!empty && params.get('guests') !== 'none') l({ v: 1, seq: ++seq, ts: ts(), type: 'guests.updated', payload: { guests: demoGuests(Date.now()) } });
         if (plan) l({ v: 1, seq: ++seq, ts: ts(), type: 'plan.updated', payload: plan } as AgentEvent);
         for (const t of empty ? [] : DEMO_TASKS) {
           const assigneeId = ({ t1: agents[1]?.id, t3: agents[2]?.id, t6: agents[4]?.id } as Record<string, string | undefined>)[t.id];
