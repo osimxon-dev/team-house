@@ -48,4 +48,17 @@ describe('i18n locale files', () => {
       if (!(m[1]! in uz)) missing.push(`index.html: ${m[1]}`);
     expect(missing).toEqual([]);
   });
+
+  it('has no text that nothing shows', () => {
+    const code = [
+      ...sources(join(renderer, '..')).map((f) => readFileSync(f, 'utf8')), // main too: it sends chat lines as keys
+      readFileSync(join(renderer, 'index.html'), 'utf8'),
+    ].join('\n');
+    // Keys built from a part that changes, like t(`status.${s}`): everything under that start counts as used.
+    const built = [...code.matchAll(/`([\w.]+\.)\$\{/g)].map((m) => m[1]!);
+    const unused = Object.keys(read('en')).filter(
+      (k) => !new RegExp(`['"\`]${k.replaceAll('.', '\\.')}['"\`]`).test(code) && !built.some((b) => k.startsWith(b)),
+    );
+    expect(unused).toEqual([]);
+  });
 });
