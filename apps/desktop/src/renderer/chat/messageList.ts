@@ -5,7 +5,7 @@ import { clockText } from '../agents/guests';
 import { LOCALE_TAG } from '../agents/limits';
 import { getLocale, t } from '../i18n';
 import { el } from '../utils/dom';
-import { dayOf, formatChatMessageText, sameTurn, type ChatMsg } from './chatModel';
+import { dayOf, formatChatMessageText, sameTurn, textParts, type ChatMsg, type TextPart } from './chatModel';
 
 function dayLabel(at: string): string {
   const now = new Date();
@@ -14,13 +14,10 @@ function dayLabel(at: string): string {
   return new Intl.DateTimeFormat(LOCALE_TAG[getLocale()], { day: 'numeric', month: 'long' }).format(new Date(at));
 }
 
-/** `code` and **bold** become elements; everything else stays text (workers' messages are data, never markup). */
-function richText(text: string): (string | HTMLElement)[] {
-  return text.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((part, i) => {
-    if (i % 2 === 0) return part;
-    return part.startsWith('`') ? el('code', undefined, part.slice(1, -1)) : el('strong', undefined, part.slice(2, -2));
-  });
-}
+const partNode = ({ kind, text }: TextPart): string | HTMLElement => {
+  if (kind === 'text') return text;
+  return kind === 'bold' ? el('strong', undefined, text) : el('code', kind === 'block' ? 'chat-code' : undefined, text);
+};
 
 export function mountMessageList(
   root: HTMLElement,
@@ -30,6 +27,7 @@ export function mountMessageList(
   /** Follow the newest message again (after the user sent one). */
   follow(): void;
 } {
+  const drawn: { key: string; nodes: HTMLElement[] }[] = [];
   // At the newest message it follows new ones; scrolled up to read, it stays where the reader is.
   let following = true;
   let top = 0;
@@ -59,7 +57,7 @@ export function mountMessageList(
     if (m.to !== 'all' && m.kind !== 'command')
       head.append(el('span', 'chat-kind', t('chat.recipient', { name: whoOf(m.to).name })));
     const body = el('p', 'chat-text');
-    body.append(...richText(formatChatMessageText(m, t)));
+    body.append(...textParts(formatChatMessageText(m, t)).map(partNode));
     if (who && !continued) li.append(avatar(who));
     li.append(head, body);
     return li;
@@ -67,13 +65,21 @@ export function mountMessageList(
 
   return {
     render(messages, fresh) {
-      const rows: HTMLElement[] = [];
-      messages.forEach((m, i) => {
+      const next = messages.map((m, i) => {
         const prev = messages[i - 1];
-        if (!prev || dayOf(prev.at) !== dayOf(m.at)) rows.push(el('li', 'chat-day', dayLabel(m.at)));
-        rows.push(row(m, sameTurn(prev, m), fresh.has(m.id)));
+        const day = !prev || dayOf(prev.at) !== dayOf(m.at) ? dayLabel(m.at) : '';
+        const continued = sameTurn(prev, m);
+        return { m, day, continued, key: JSON.stringify([m.id, day, continued, whoOf(m.from).name, whoOf(m.to).name]) };
       });
-      root.replaceChildren(...rows);
+      // Rows that would look the same stay in the page: text selected in them stays selected when a message arrives.
+      let same = 0;
+      while (same < drawn.length && drawn[same]!.key === next[same]?.key) same++;
+      for (const old of drawn.splice(same)) for (const node of old.nodes) node.remove();
+      for (const { m, day, continued, key } of next.slice(same)) {
+        const nodes = [...(day ? [el('li', 'chat-day', day)] : []), row(m, continued, fresh.has(m.id))];
+        root.append(...nodes);
+        drawn.push({ key, nodes });
+      }
       place();
     },
     follow() {
