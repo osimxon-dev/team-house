@@ -62,6 +62,8 @@
   "chat.mentionAmbiguous": "More than one worker has this name. Use the worker’s terminal.",
   "chat.mentionEmpty": "Write a message after the worker’s name.",
   "chat.error": "Not sent: {msg}",
+  "chat.system.asks": "{name} asks: {question} Open {name}'s terminal and answer there.",
+  "chat.system.waitsForAnswer": "{name} is waiting for your answer. Open {name}'s terminal and answer there.",
   "chat.system.copyPrompt": "{name} has new team work. Open its terminal and paste the prompt from \"Copy team prompt\".",
   "chat.system.noWorktree": "{name} is running in the original folder with your approval.",
   "chat.system.notStarted": "{name} has not started yet: Claude is asking something in {name}'s terminal (for example whether to trust the folder). Open {name}'s terminal and answer there.",

@@ -8,7 +8,7 @@ import { agentEvent, type AgentEvent } from '@teamhouse/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runDoctor, type DoctorDeps } from '../src/main/doctor.js';
 import type { FakePty } from './fakes.js';
-import { idle, runCleanups, setup, wait } from './harness.js';
+import { idle, nudges, runCleanups, setup, wait } from './harness.js';
 
 afterEach(runCleanups);
 type T = Awaited<ReturnType<typeof setup>>;
@@ -172,6 +172,34 @@ describe('A3 / B5: permissions center', () => {
     expect((await t.call('permission.answer', { requestId: ask.payload.requestId, allow: true })).error?.code).toBe(
       'not_found',
     ); // only once
+  });
+  it('a question is not held: Claude asks in its terminal, the chat says so, and nothing is typed over it', async () => {
+    const { t, w, pty } = await one();
+    await idle(t, pty, w.id);
+    await t.hook(pty, w.id, 'UserPromptSubmit');
+    const questions = [{ question: 'Which database?', options: [{ label: 'SQLite' }, { label: 'Postgres' }] }];
+    const ask = { tool_name: 'AskUserQuestion', tool_input: { questions } };
+    expect(await t.hook(pty, w.id, 'PermissionRequest', ask)).toEqual({});
+    expect(of(t, 'permission.requested')).toEqual([]);
+    expect(t.manager.list()[0]!.status).toBe('waiting_input');
+    expect(of(t, 'chat.message').at(-1)!.payload).toMatchObject({
+      from: 'system',
+      key: 'chat.system.asks',
+      params: { question: 'Which database?' },
+    });
+    // A chat message waits: typed into the dialog it would choose an answer.
+    await t.call('chat.send', { text: 'hello', mode: 'chat' });
+    await wait(150);
+    expect(nudges(pty)).toEqual([]);
+    await t.hook(pty, w.id, 'PostToolUse', { tool_name: 'AskUserQuestion' });
+    await t.hook(pty, w.id, 'Stop');
+    await vi.waitFor(() => expect(nudges(pty)).toHaveLength(1));
+  });
+  it('a plan waiting for approval in the terminal is not held either', async () => {
+    const { t, w, pty } = await one();
+    const ask = { tool_name: 'ExitPlanMode', tool_input: { plan: 'Do it' } };
+    expect(await t.hook(pty, w.id, 'PermissionRequest', ask)).toEqual({});
+    expect(of(t, 'chat.message').at(-1)!.payload.key).toBe('chat.system.waitsForAnswer');
   });
   it('shows the whole request: the end of a long command, and everything an MCP tool gets', async () => {
     const { t, w, pty } = await one();

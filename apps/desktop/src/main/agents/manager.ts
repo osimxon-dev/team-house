@@ -5,6 +5,7 @@ import { homedir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import {
   agentCommands,
+  ASKING_TOOLS,
   MAX_PERMISSION_TEXT,
   STARTUP_PROMPT_TOOL,
   statusForHook,
@@ -128,6 +129,8 @@ interface Live {
   nudgeDue: number;
   /** A nudge was typed and the worker has not started that turn yet. */
   awaitingTurn: boolean;
+  /** Claude shows a dialog with a question: text typed now would pick an answer. */
+  asking: boolean;
   lastInputAt: number;
   readyAt: number;
   lastNudgeAt: number;
@@ -599,6 +602,7 @@ export class AgentManager {
       !e.removed &&
       e.ready &&
       !e.awaitingTurn &&
+      !e.asking &&
       ['starting', 'idle', 'waiting_input'].includes(e.session.status)
     );
   }
@@ -872,6 +876,7 @@ export class AgentManager {
       ready: false,
       nudgeDue: 0,
       awaitingTurn: false,
+      asking: false,
       lastInputAt: 0,
       readyAt: 0,
       lastNudgeAt: 0,
@@ -1103,8 +1108,11 @@ export class AgentManager {
       event !== 'Notification' &&
       event !== 'SubagentStart' &&
       event !== 'SubagentStop'
-    )
+    ) {
+      entry.asking = false;
       this.resolveFor(sessionId, event === 'PostToolUse' ? 'allow' : 'none', 'terminal');
+    }
+    if (event === 'PermissionRequest' && ASKING_TOOLS.has(payload.tool_name ?? '')) entry.asking = true;
     const status = statusForHook(event, payload);
     const patch: Partial<Omit<AgentSession, 'id'>> = {};
     if (status && status !== entry.session.status) patch.status = status as AgentStatus;
@@ -1171,6 +1179,10 @@ export class AgentManager {
     const sessionId = entry.session.id;
     if (this.attached.has(sessionId)) return Promise.resolve({}); // Claude asks in the attached terminal itself
     this.resolveFor(sessionId, 'none', 'terminal'); // a new request replaces a stale one of the same worker
+    if (entry.asking) {
+      this.tellQuestion(entry, payload);
+      return Promise.resolve({});
+    }
     const requestId = randomUUID();
     const tool = typeof payload.tool_name === 'string' ? payload.tool_name : 'tool';
     const ask = {
@@ -1215,6 +1227,22 @@ export class AgentManager {
       this.opts.emit(this.build('permission.requested', ask));
       this.opts.notify?.({ kind: 'permission_requested', workerId: sessionId, workerName: entry.session.name });
     });
+  }
+
+  /** The worker asks the person something. Holding it would hide the question, and "allow" is not an answer: Claude's own dialog takes it. */
+  private tellQuestion(entry: Live, payload: HookPayload): void {
+    const { id, name } = entry.session;
+    const first = (payload.tool_input?.['questions'] as { question?: unknown }[] | undefined)?.[0];
+    const question = short(first?.question, 300);
+    this.chat?.system(
+      question
+        ? `${name} asks: ${question} Open ${name}'s terminal and answer there.`
+        : `${name} is waiting for your answer. Open ${name}'s terminal and answer there.`,
+      question
+        ? { key: 'chat.system.asks', params: { name, question } }
+        : { key: 'chat.system.waitsForAnswer', params: { name } },
+    );
+    this.opts.notify?.({ kind: 'question_asked', workerId: id, workerName: name });
   }
 
   /** Closes this worker's open request(s) without a decision from TeamHouse (the answer came from the terminal, or the worker is gone). */
