@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   DEFAULT_PERMISSION_WAIT_MS,
   HOOK_EVENTS,
+  hooksFor,
   PERMISSION_CURL_MAX_S,
   PERMISSION_HOOK_TIMEOUT_S,
   removeSessionDir,
@@ -228,7 +229,8 @@ describe('session settings file', () => {
     expect(DEFAULT_PERMISSION_WAIT_MS / 1000).toBeLessThan(PERMISSION_CURL_MAX_S);
     expect(PERMISSION_CURL_MAX_S).toBeLessThan(PERMISSION_HOOK_TIMEOUT_S);
     const dir = await mkdtemp(join(tmpdir(), 'teamhouse-hooks-'));
-    const { settingsPath } = await writeSessionSettings({ dir, sessionId: SID, port: 4567, token: 't' });
+    const claudeVersion = '2.1.348 (Claude Code)';
+    const { settingsPath } = await writeSessionSettings({ dir, sessionId: SID, port: 4567, token: 't', claudeVersion });
     const json = await read(settingsPath);
     for (const ev of HOOK_EVENTS) {
       const h = json.hooks[ev]![0]!.hooks[0]!;
@@ -246,6 +248,19 @@ describe('session settings file', () => {
     expect(json.statusLine.command).toContain(`http://127.0.0.1:4567/${SID}/StatusLine`);
     expect(json.statusLine.command).toMatch(/>\/dev\/null 2>&1; true$/);
     expect(json.statusLine.command).toContain('-m 4 ');
+  });
+
+  it('an older Claude never sees a hook name it does not know: it would drop the whole file or stop with a dialog', () => {
+    const late = (v: string | undefined): string[] =>
+      hooksFor(v).filter((e) => ['PostToolUseFailure', 'StopFailure', 'Interrupt'].includes(e));
+    expect(late('2.1.348 (Claude Code)')).toEqual(['PostToolUseFailure', 'StopFailure', 'Interrupt']);
+    expect(late('2.1.335')).toContain('Interrupt');
+    expect(late('2.1.334 (Claude Code)')).toEqual(['PostToolUseFailure', 'StopFailure']);
+    expect(late('2.1.78')).toEqual(['StopFailure']);
+    for (const old of ['2.1.77 (Claude Code)', '1.0.61', '', 'claude: not found', undefined]) {
+      expect(late(old)).toEqual([]);
+      expect(hooksFor(old)).toContain('Stop');
+    }
   });
 
   it('a data folder with spaces, quotes and $ is quoted, so the shell sees one header path', async () => {

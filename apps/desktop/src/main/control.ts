@@ -127,7 +127,8 @@ function parseObject(raw: string, allowed: readonly string[]): Record<string, un
   }
 }
 
-const isRunning = (a: AgentSession): boolean => a.status !== 'exited' && a.status !== 'error';
+/** `error` is a worker whose last turn failed: its terminal is open and waits for the person. */
+const isRunning = (a: AgentSession): boolean => a.status !== 'exited';
 
 export async function startControlServer(deps: ControlDeps): Promise<ControlServer> {
   const token = randomBytes(24).toString('hex');
@@ -258,8 +259,7 @@ export async function startControlServer(deps: ControlDeps): Promise<ControlServ
       if (!UUID.test(id)) return fail(res, 400, 'validation', 'bad worker id');
       const target = m.list().find((a) => a.id === id);
       if (!target) return fail(res, 404, 'not_found', 'no such worker', 'agent_gone');
-      if (!isRunning(target) || target.status === 'exited')
-        return fail(res, 409, 'conflict', 'that worker is not running', 'agent_stopped');
+      if (!isRunning(target)) return fail(res, 409, 'conflict', 'that worker is not running', 'agent_stopped');
       if (kind === 'stream') {
         if (method !== 'GET') return fail(res, 405, 'validation', 'use GET');
         return stream(res, id);

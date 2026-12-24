@@ -21,25 +21,30 @@ TeamHouse ishchining terminal matnini regex bilan o'qishga tayanmaydi (spike sin
 
 Manba: `packages/shared/src/agents.ts` (`statusForHook`).
 
-| Hook hodisasi       | Shart / `tool_name`                          | `AgentStatus`        | Ofisdagi ko'rinish                                                   |
-| ------------------- | -------------------------------------------- | -------------------- | -------------------------------------------------------------------- |
-| `SessionStart`      | —                                            | `starting`           | Personaj eshikdan kiradi                                             |
-| `UserPromptSubmit`  | —                                            | `thinking`           | O'ylash pufagi, stolida                                              |
-| `PostToolUse`       | —                                            | `thinking`           | O'ylash holatiga qaytadi                                             |
-| `PreToolUse`        | `Edit`, `Write`, `MultiEdit`, `NotebookEdit` | `typing`             | Yozish animatsiyasi                                                  |
-| `PreToolUse`        | `Read`, `Grep`, `Glob`, `LS`                 | `reading`            | O'qish animatsiyasi                                                  |
-| `PreToolUse`        | `Bash`                                       | `running`            | Buyruq pufagi                                                        |
-| `PreToolUse`        | Boshqa asboblar                              | `thinking`           | O'ylash holati                                                       |
-| `PermissionRequest` | —                                            | `waiting_permission` | Ruxsat pufagi                                                        |
-| `Notification`      | `notification_type === 'idle_prompt'`        | `waiting_input`      | Savol pufagi                                                         |
-| `Stop`              | —                                            | `idle`               | Dam oladi (pufak yo'q)                                               |
-| `SubagentStart`     | —                                            | `null` (o'zgarmaydi) | Ishchi yonida kichik sub-agent chiqadi (pastdagi bo'lim)             |
-| `SubagentStop`      | —                                            | `null` (o'zgarmaydi) | Spike topilmasi: sub-agent to'xtashi asosiy agent `idle` degani emas |
-| `SessionEnd`        | —                                            | `exited`             | Ishchi ro'yxatdan o'chiriladi (`agent.removed`)                      |
+| Hook hodisasi        | Shart / `tool_name`                          | `AgentStatus`        | Ofisdagi ko'rinish                                                     |
+| -------------------- | -------------------------------------------- | -------------------- | ---------------------------------------------------------------------- |
+| `SessionStart`       | —                                            | `starting`           | Personaj eshikdan kiradi                                               |
+| `UserPromptSubmit`   | —                                            | `thinking`           | O'ylash pufagi, stolida                                                |
+| `PostToolUse`        | —                                            | `thinking`           | O'ylash holatiga qaytadi                                               |
+| `PostToolUseFailure` | — (2.1.119 dan)                              | `thinking`           | Asbob xato bilan tugadi, ishchi davom etadi                            |
+| `PreToolUse`         | `Edit`, `Write`, `MultiEdit`, `NotebookEdit` | `typing`             | Yozish animatsiyasi                                                    |
+| `PreToolUse`         | `Read`, `Grep`, `Glob`, `LS`                 | `reading`            | O'qish animatsiyasi                                                    |
+| `PreToolUse`         | `Bash`                                       | `running`            | Buyruq pufagi                                                          |
+| `PreToolUse`         | Boshqa asboblar                              | `thinking`           | O'ylash holati                                                         |
+| `PermissionRequest`  | —                                            | `waiting_permission` | Ruxsat pufagi                                                          |
+| `PermissionRequest`  | `AskUserQuestion`, `ExitPlanMode`            | `waiting_input`      | Savol pufagi. Ushlanmaydi: javobni faqat Claude'ning o'z dialogi oladi |
+| `Notification`       | `notification_type === 'idle_prompt'`        | `waiting_input`      | Savol pufagi                                                           |
+| `Stop`               | —                                            | `idle`               | Dam oladi (pufak yo'q)                                                 |
+| `StopFailure`        | — (2.1.78 dan)                               | `error`              | API xatosi yoki limit: `Stop` o'rniga keladi. Chatda sababi yoziladi   |
+| `Interrupt`          | — (2.1.335 dan)                              | `idle`               | Navbatni odam to'xtatdi (Esc, "Stop team"): bunda `Stop` kelmaydi      |
+| `SubagentStart`      | —                                            | `null` (o'zgarmaydi) | Ishchi yonida kichik sub-agent chiqadi (pastdagi bo'lim)               |
+| `SubagentStop`       | —                                            | `null` (o'zgarmaydi) | Spike topilmasi: sub-agent to'xtashi asosiy agent `idle` degani emas   |
+| `SessionEnd`         | —                                            | `exited`             | Ishchi ro'yxatdan o'chiriladi (`agent.removed`)                        |
 
 Qo'shimcha holatlar:
 
-- `error` — xato holati (ofisda ogohlantirish pufagi);
+- `error` — oxirgi navbat xato bilan tugadi (ofisda ogohlantirish pufagi). Jarayon tirik: terminali ochiq, yangi xabar bilan davom etadi;
+- keyin qo'shilgan hook'lar faqat ularni biladigan Claude uchun yoziladi (`hooks.ts`, `SINCE`; versiya `claude --version` dan). Eski Claude noma'lum nomni ko'rsa butun faylni tashlab yuboradi (2.1.101 gacha) yoki boshida dialog ochadi (2.1.331 gacha);
 - PTY yopilsa (`onExit`) — jonli ro'yxatdan o'chiriladi (`killed` yoki `terminal_closed`); ilova yopilganda esa keyingi ochilishda `exited` holatida snapshot'da qaytadi.
 
 ## `PermissionRequest` hook'ini ushlab turish

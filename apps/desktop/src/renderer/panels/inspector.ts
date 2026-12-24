@@ -77,8 +77,7 @@ export function createInspectorView(ctx: PanelContext, back: () => void) {
             other.projectPath === worker.projectPath &&
             other.role === 'reviewer' &&
             (other.provider ?? 'claude') === 'claude' &&
-            other.status !== 'exited' &&
-            other.status !== 'error',
+            other.status !== 'exited',
         );
       if (reviewers.length) {
         wrap.append(el('h3', undefined, t('review.title')));

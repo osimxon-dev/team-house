@@ -110,6 +110,7 @@ export function statusForHook(
       return 'starting';
     case 'UserPromptSubmit':
     case 'PostToolUse':
+    case 'PostToolUseFailure':
       return 'thinking';
     case 'PreToolUse': {
       const tool = payload.tool_name ?? '';
@@ -123,7 +124,10 @@ export function statusForHook(
     case 'Notification':
       return payload.notification_type === 'idle_prompt' ? 'waiting_input' : null;
     case 'Stop':
+    case 'Interrupt': // the person stopped the turn: Claude sends no Stop then
       return 'idle';
+    case 'StopFailure': // an API error ended the turn: this comes instead of Stop
+      return 'error';
     case 'SessionEnd':
       return 'exited';
     default:

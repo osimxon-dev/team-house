@@ -76,7 +76,7 @@ export function mountChat(
     const payload = sendPayload(
       textarea.value,
       modeValue(),
-      workers().filter((w) => w.status !== 'error' && w.status !== 'exited'),
+      workers().filter((w) => w.status !== 'exited'),
     );
     if ('error' in payload && payload.error) {
       composerErr.textContent = t(payload.error);

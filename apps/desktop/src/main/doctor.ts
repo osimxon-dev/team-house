@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { versionAtLeast } from './agents/claudeVersion.js';
 import { resolveLaunch } from './agents/command.js';
 
 export interface DoctorCheck {
@@ -26,16 +27,6 @@ export interface DoctorDeps {
 
 /** The first Claude Code that can run a hook without a shell (`args`), which the Windows hooks need. */
 const WINDOWS_MIN_CLAUDE = [2, 1, 139] as const;
-
-function olderThanWindowsMin(version: string): boolean {
-  const m = /(\d+)\.(\d+)\.(\d+)/.exec(version);
-  if (!m) return false; // an unknown version line is not proof of an old one
-  for (const [i, min] of WINDOWS_MIN_CLAUDE.entries()) {
-    const n = Number(m[i + 1]);
-    if (n !== min) return n < min;
-  }
-  return false;
-}
 
 /** execFile without a shell, small timeout, output capped. */
 export const realExec: Exec = (file, args, timeoutMs) =>
@@ -61,7 +52,8 @@ export async function runDoctor(d: DoctorDeps): Promise<DoctorCheck[]> {
   const v = version.stdout.trim().split('\n')[0] ?? '';
   // Exit 0 with no version line is not a working install: both checks below use this one answer, so they never disagree.
   const installed = version.ok && v !== '';
-  const tooOld = installed && (d.platform ?? process.platform) === 'win32' && olderThanWindowsMin(v);
+  const tooOld =
+    installed && (d.platform ?? process.platform) === 'win32' && versionAtLeast(v, WINDOWS_MIN_CLAUDE) === false; // an unknown version line is not proof of an old one
   out.push(
     tooOld
       ? {

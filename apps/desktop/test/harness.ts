@@ -43,6 +43,7 @@ export async function setup(
     emit: (e) => events.push(e),
     env: { PATH: '/bin', ...extra.env },
     transcriptExists: async () => true,
+    claudeVersion: async () => '2.1.348 (Claude Code)',
     teamMcpPath: MCP,
     mcpCommand: process.execPath,
     timing: { ...FAST, ...extra.timing },

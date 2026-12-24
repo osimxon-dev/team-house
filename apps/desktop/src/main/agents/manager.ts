@@ -102,6 +102,8 @@ export interface ManagerOptions {
   /** Is this folder inside a git repository? (tests replace it; revert is only allowed in a git project) */
   gitCheck?: (cwd: string) => Promise<boolean>;
   claudeBin?: string;
+  /** The line `claude --version` prints: which hooks the installed Claude knows (hooks.ts). Absent = only the old ones. */
+  claudeVersion?: () => Promise<string>;
   /** `--permission-mode` for workers when there is no store (tests). With a store, its `permissionMode` setting wins. Default `default`. */
   permissionMode?: WorkerPermissionMode;
   env?: NodeJS.ProcessEnv;
@@ -129,7 +131,7 @@ interface Live {
   nudgeDue: number;
   /** A nudge was typed and the worker has not started that turn yet. */
   awaitingTurn: boolean;
-  /** Claude shows a dialog with a question: text typed now would pick an answer. */
+  /** Claude shows (or may show) a dialog: text typed now would pick an answer in it. */
   asking: boolean;
   lastInputAt: number;
   readyAt: number;
@@ -161,6 +163,8 @@ const DEFAULT_TIMING = {
   startupPromptMs: 8000,
 };
 
+/** API errors (`StopFailure`) after which the same worker may simply go on. The others need the person: limit, sign-in, model. */
+const PASSING_ERRORS = new Set(['server_error', 'max_output_tokens', 'invalid_request', 'unknown']);
 const REPLAY_LIMIT = 200_000;
 const SPRITES = ['worker-1', 'worker-2', 'worker-3', 'worker-4'];
 
@@ -256,6 +260,8 @@ export class AgentManager {
   /** Sub-agents (Agent tool) of live workers, shown next to them in the office (`subagents.updated`). */
   private readonly subagents = new SubagentTracker();
 
+  private claudeVersion: Promise<string | undefined> = Promise.resolve(undefined);
+
   private readonly t: typeof DEFAULT_TIMING;
   constructor(private readonly opts: ManagerOptions) {
     this.t = { ...DEFAULT_TIMING, ...opts.timing };
@@ -264,6 +270,7 @@ export class AgentManager {
   async start(): Promise<void> {
     if (this.hook) return;
     this.hook = await startHookServer((id, event, payload) => this.onHook(id, event, payload));
+    if (this.opts.claudeVersion) this.claudeVersion = this.opts.claudeVersion().catch(() => undefined);
     // New default names continue after the saved ones ("Agent 3" is never reused).
     this.count = this.opts.store?.sessionCount() ?? 0;
     if (this.opts.store) {
@@ -603,7 +610,7 @@ export class AgentManager {
       e.ready &&
       !e.awaitingTurn &&
       !e.asking &&
-      ['starting', 'idle', 'waiting_input'].includes(e.session.status)
+      ['starting', 'idle', 'waiting_input', 'error'].includes(e.session.status)
     );
   }
 
@@ -780,6 +787,7 @@ export class AgentManager {
       sessionId: id,
       port: hook.port,
       token: hook.token,
+      claudeVersion: await this.claudeVersion,
     });
     // No shell and no user text in a command line except as separate argv items. The only permission flag is
     // `--permission-mode` with a mode in which Claude still asks (owner's decision: `default`). Nothing that skips
@@ -1101,6 +1109,8 @@ export class AgentManager {
       entry.awaitingTurn = false;
       clearTimeout(entry.retry);
     }
+    const toolDone = event === 'PostToolUse' || event === 'PostToolUseFailure';
+    const turnDone = event === 'Stop' || event === 'StopFailure' || event === 'Interrupt';
     // Anything but a new permission request means the worker moved on: an open request was answered in the terminal.
     // Sub-agent start/stop is not an answer: a parallel sub-agent may start while another one waits for permission.
     if (
@@ -1110,7 +1120,7 @@ export class AgentManager {
       event !== 'SubagentStop'
     ) {
       entry.asking = false;
-      this.resolveFor(sessionId, event === 'PostToolUse' ? 'allow' : 'none', 'terminal');
+      this.resolveFor(sessionId, toolDone ? 'allow' : 'none', 'terminal');
     }
     if (event === 'PermissionRequest' && ASKING_TOOLS.has(payload.tool_name ?? '')) entry.asking = true;
     const status = statusForHook(event, payload);
@@ -1119,7 +1129,7 @@ export class AgentManager {
     if (event === 'PreToolUse' && typeof payload.tool_name === 'string') {
       const target = targetOf(payload);
       patch.activity = target ? { tool: payload.tool_name, target } : { tool: payload.tool_name };
-    } else if (event === 'Stop' || event === 'UserPromptSubmit' || event === 'SessionEnd' || event === 'SessionStart') {
+    } else if (turnDone || event === 'UserPromptSubmit' || event === 'SessionEnd' || event === 'SessionStart') {
       if (entry.session.activity) patch.activity = undefined;
     }
     if (Object.keys(patch).length > 0) {
@@ -1136,20 +1146,50 @@ export class AgentManager {
     const toolUseId = typeof payload['tool_use_id'] === 'string' ? payload['tool_use_id'] : undefined;
     if (event === 'PreToolUse')
       await this.trackChange(() => this.changes?.before(sessionId, payload.tool_name, payload.tool_input, toolUseId));
-    if (event === 'PostToolUse')
+    if (toolDone)
       await this.trackChange(async () =>
         this.emitChanges(
           sessionId,
           await this.changes?.after(sessionId, payload.tool_name, payload.tool_input, toolUseId),
         ),
       );
-    // A Bash command whose PostToolUse never came (it failed, or was interrupted) is compared when the worker stops.
-    if (event === 'Stop' || event === 'SessionEnd')
+    // A Bash command whose end never came (interrupted, or an older Claude) is compared when the worker stops.
+    if (turnDone || event === 'SessionEnd')
       await this.trackChange(async () => this.emitChanges(sessionId, await this.changes?.settle(sessionId)));
     if (event === 'SessionEnd') void this.remove(entry, entry.killRequested ? 'killed' : 'session_end');
+    else if (event === 'StopFailure') this.turnFailed(entry, payload);
     else this.tryDeliver(entry); // became idle / ready / answered a permission: send the waiting nudge
     if (event === 'PermissionRequest') return this.askPermission(entry, payload);
     return {};
+  }
+
+  /**
+   * The turn ended with an API error instead of an answer. The person hears why. A waiting nudge is not typed now (it would
+   * fail the same way, again and again): the next message brings it, unless Claude first needs the person in its terminal.
+   */
+  private turnFailed(entry: Live, payload: HookPayload): void {
+    const raw = payload['error'];
+    const error = typeof raw === 'string' && /^[a-z_]{1,40}$/.test(raw) ? raw : 'unknown';
+    const passing = PASSING_ERRORS.has(error);
+    entry.asking = !passing;
+    const { id, name } = entry.session;
+    this.opts.log?.warn('agent', `turn failed: ${error}`);
+    if (error === 'rate_limit')
+      this.chat?.system(
+        `${name} stopped: the usage limit is reached. Open ${name}'s terminal, or wait until the limit resets.`,
+        { key: 'chat.system.failedLimit', params: { name } },
+      );
+    else if (passing)
+      this.chat?.system(
+        `${name} stopped: Claude's service returned an error (${error}). Write to ${name} again to go on.`,
+        { key: 'chat.system.failed', params: { name, error } },
+      );
+    else
+      this.chat?.system(`${name} stopped: Claude needs you (${error}). Open ${name}'s terminal to fix it.`, {
+        key: 'chat.system.failedAccount',
+        params: { name, error },
+      });
+    this.opts.notify?.({ kind: 'turn_failed', workerId: id, workerName: name });
   }
 
   private emitChanges(sessionId: string, done: ChangeNotice[] | undefined): void {

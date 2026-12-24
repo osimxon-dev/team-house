@@ -33,11 +33,12 @@ export function subagentSignal(event: string, payload: unknown): SubagentSignal 
   const p = payload as Record<string, unknown>;
   switch (event) {
     case 'PreToolUse':
-    case 'PostToolUse': {
+    case 'PostToolUse':
+    case 'PostToolUseFailure': {
       if (typeof p['tool_name'] !== 'string' || !SUBAGENT_TOOLS.has(p['tool_name'])) return null;
       const toolUseId = str(p['tool_use_id']);
       if (!toolUseId) return null;
-      if (event === 'PostToolUse') return { kind: 'toolDone', toolUseId };
+      if (event !== 'PreToolUse') return { kind: 'toolDone', toolUseId };
       const input = p['tool_input'];
       const i =
         input !== null && typeof input === 'object' && !Array.isArray(input) ? (input as Record<string, unknown>) : {};
@@ -54,6 +55,8 @@ export function subagentSignal(event: string, payload: unknown): SubagentSignal 
       return { kind: 'start', agentId, ...(agentType ? { agentType } : {}) };
     }
     case 'Stop':
+    case 'StopFailure':
+    case 'Interrupt':
       return { kind: 'turnEnd' };
     default:
       return null;

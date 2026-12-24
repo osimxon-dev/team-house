@@ -21,9 +21,7 @@ export async function list(e: Env, o: Opts): Promise<void> {
   if (o.json) return e.out(JSON.stringify(agents, null, 2));
   if (agents.length === 0) return e.out('No workers. Add one: teamhouse add <folder>');
   for (const line of workersTable(agents, e.home)) e.out(line);
-  e.out(
-    `${agents.length} workers (${agents.filter((w) => w.status !== 'exited' && w.status !== 'error').length} running)`,
-  );
+  e.out(`${agents.length} workers (${agents.filter((w) => w.status !== 'exited').length} running)`);
 }
 
 export async function add(e: Env, folder: string | undefined, o: Opts): Promise<void> {
@@ -62,7 +60,7 @@ export async function status(e: Env, o: Opts): Promise<void> {
   if (o.json) return e.out(JSON.stringify(s, null, 2));
   e.out(`TeamHouse ${s.version} (pid ${s.pid}), up ${uptime(s.uptimeSeconds)}`);
   const parts = Object.entries(s.workers.byStatus)
-    .filter(([k]) => k !== 'exited' && k !== 'error')
+    .filter(([k]) => k !== 'exited')
     .map(([k, n]) => `${n} ${k}`);
   e.out(
     `Workers: ${s.workers.total} total, ${s.workers.running} running${parts.length ? ` (${parts.join(', ')})` : ''}`,

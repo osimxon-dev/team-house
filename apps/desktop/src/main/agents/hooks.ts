@@ -5,20 +5,36 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { versionAtLeast, type Version } from './claudeVersion.js';
 
 export const HOOK_EVENTS = [
   'SessionStart',
   'UserPromptSubmit',
   'PreToolUse',
   'PostToolUse',
+  'PostToolUseFailure',
   'PermissionRequest',
   'Notification',
   'Stop',
+  'StopFailure',
+  'Interrupt',
   'SubagentStart',
   'SubagentStop',
   'SessionEnd',
 ] as const;
 export type HookEvent = (typeof HOOK_EVENTS)[number];
+/**
+ * Events Claude learned later, and the first version that has them. An older Claude ignores the whole settings file for a
+ * name it does not know (before 2.1.101) or opens a dialog at start (up to 2.1.331), so it must never see one.
+ */
+const SINCE: Partial<Record<HookEvent, Version>> = {
+  PostToolUseFailure: [2, 1, 119],
+  StopFailure: [2, 1, 78],
+  Interrupt: [2, 1, 335],
+};
+/** The hooks this Claude knows. A version we cannot read gets only the old ones. */
+export const hooksFor = (claudeVersion: string | undefined): HookEvent[] =>
+  HOOK_EVENTS.filter((e) => !SINCE[e] || versionAtLeast(claudeVersion, SINCE[e]) === true);
 /** Not a hook but the same channel: Claude's status line command posts its JSON (context size, usage, rate limits) here. */
 export const STATUS_ENDPOINT = 'StatusLine';
 /** Seconds between status line runs of an idle worker (see `writeSessionSettings`). */
@@ -135,6 +151,8 @@ export async function writeSessionSettings(opts: {
   sessionId: string;
   port: number;
   token: string;
+  /** The line `claude --version` prints: which hooks may be written. */
+  claudeVersion?: string | undefined;
   platform?: NodeJS.Platform;
 }): Promise<{ settingsPath: string; dir: string }> {
   const windows = (opts.platform ?? process.platform) === 'win32';
@@ -151,7 +169,7 @@ export async function writeSessionSettings(opts: {
   // Windows: Claude may use Git Bash or PowerShell, so hooks skip the shell (`args`, Claude Code 2.1.139 or newer) and
   // the status line, which has no such form, is written to parse in both. The full path avoids PowerShell's `curl` alias.
   const winCurl = `${(process.env['SystemRoot'] ?? 'C:\\Windows').replaceAll('\\', '/')}/System32/curl.exe`;
-  for (const event of HOOK_EVENTS) {
+  for (const event of hooksFor(opts.claudeVersion)) {
     const wait = event === 'PermissionRequest'; // this one is held until the user answers
     hooks[event] = [
       {

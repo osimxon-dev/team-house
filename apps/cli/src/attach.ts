@@ -21,7 +21,7 @@ const norm = (p: string, platform: NodeJS.Platform): string => {
   const s = p.replace(/[\\/]+$/, '');
   return platform === 'win32' ? s.toLowerCase().replaceAll('\\', '/') : s;
 };
-const alive = (w: Worker): boolean => w.status !== 'exited' && w.status !== 'error';
+const alive = (w: Worker): boolean => w.status !== 'exited';
 
 /** The running worker of this folder with this AI tool (Claude when none is named), or a new one. */
 export async function workerForFolder(e: Env, folder: string, provider = 'claude'): Promise<Worker> {
