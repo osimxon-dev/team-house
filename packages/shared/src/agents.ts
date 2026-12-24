@@ -99,6 +99,8 @@ export type SubAgent = z.infer<typeof subAgent>;
 /** Hook event -> status (table in 00-yagona-reja.md §6). `null` = no change. */
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 const READ_TOOLS = new Set(['Read', 'Grep', 'Glob', 'LS']);
+/** Tools whose "permission" is the person's own answer: only Claude's dialog in the terminal can take it. */
+export const ASKING_TOOLS: ReadonlySet<string> = new Set(['AskUserQuestion', 'ExitPlanMode']);
 export function statusForHook(
   event: string,
   payload: { tool_name?: string; notification_type?: string } = {},
@@ -117,7 +119,7 @@ export function statusForHook(
       return 'thinking';
     }
     case 'PermissionRequest':
-      return 'waiting_permission';
+      return ASKING_TOOLS.has(payload.tool_name ?? '') ? 'waiting_input' : 'waiting_permission';
     case 'Notification':
       return payload.notification_type === 'idle_prompt' ? 'waiting_input' : null;
     case 'Stop':

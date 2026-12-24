@@ -40,6 +40,8 @@ describe('statusForHook (table in 00-yagona-reja.md §6)', () => {
     ['PreToolUse', { tool_name: 'Glob' }, 'reading'],
     ['PreToolUse', { tool_name: 'Bash' }, 'running'],
     ['PermissionRequest', {}, 'waiting_permission'],
+    ['PermissionRequest', { tool_name: 'AskUserQuestion' }, 'waiting_input'],
+    ['PermissionRequest', { tool_name: 'ExitPlanMode' }, 'waiting_input'],
     ['Notification', { notification_type: 'idle_prompt' }, 'waiting_input'],
     ['Stop', {}, 'idle'],
     ['SessionEnd', {}, 'exited'],

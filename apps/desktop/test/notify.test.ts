@@ -8,7 +8,7 @@ import {
 } from '../src/main/notify.js';
 import { SqliteStore } from '../src/main/store.js';
 
-const KINDS: NotifyKind[] = ['permission_requested', 'not_started', 'plan_proposed', 'task_failed'];
+const KINDS: NotifyKind[] = ['permission_requested', 'question_asked', 'not_started', 'plan_proposed', 'task_failed'];
 
 function makeMockNotificationFactory() {
   const shown: Array<NotificationContent & { click?: () => void }> = [];
@@ -27,7 +27,7 @@ function makeMockNotificationFactory() {
 }
 
 describe('formatNotification', () => {
-  it('formats all 4 events in English with only worker name and short reason', () => {
+  it('formats every event in English with only worker name and short reason', () => {
     for (const kind of KINDS) {
       const res = formatNotification({ kind, workerId: 'w-1', workerName: 'Agent 1' });
       expect(res).not.toBeNull();
