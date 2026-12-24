@@ -294,6 +294,11 @@ export const agentEvent = z.discriminatedUnion('type', [
   ev('guests.updated', z.object({ guests: z.array(guestSession) })),
   /** Every sub-agent of one worker, full list each time (empty = none left). Sent again with `[]` when the worker stops. */
   ev('subagents.updated', z.object({ parentId: sessionId, subagents: z.array(subAgent) })),
+  /** The person clicked a notification: the window shows what it was about. `sessionId` comes with `terminal`. */
+  ev(
+    'notification.opened',
+    z.object({ view: z.enum(['permissions', 'terminal', 'chat']), sessionId: sessionId.optional() }),
+  ),
 ]);
 export type AgentEvent = z.infer<typeof agentEvent>;
 

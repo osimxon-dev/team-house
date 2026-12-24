@@ -45,24 +45,26 @@ Renderer bundle'ida `zod` kutubxonasi bo'lmasligi uchun renderer `@teamhouse/sha
 
 Har bir hodisa `{ v: 1, seq, ts, type, payload }` ko'rinishida yuboriladi. `seq` har hodisada o'sib boruvchi musbat butun son.
 
-| Hodisa turi (`type`)   | Payload mazmuni                                                            | Qachon yuboriladi                                                                                         |
-| ---------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `agents.snapshot`      | `{ agents: AgentSession[] }`                                               | Har `did-finish-load` da (jonli + `exited` ishchilar)                                                     |
-| `agent.added`          | `AgentSession`                                                             | Yangi ishchi spawn yoki resume qilinganda                                                                 |
-| `agent.updated`        | `{ id, patch }`                                                            | Holat, faoliyat (`activity`) yoki `contextLeftPct` o'zgarganda                                            |
-| `agent.removed`        | `{ id, reason }`                                                           | `terminal_closed`, `killed`, `session_end`, `error` sabab o'chirilganda                                   |
-| `terminal.data`        | `{ id, data }`                                                             | PTY'dan kelgan xom terminal chiqishi                                                                      |
-| `permission.requested` | `permissionAsk`                                                            | Claude `PermissionRequest` hook'ini yuborganda                                                            |
-| `permission.resolved`  | `{ requestId, allowed, by }`                                               | Ruxsat hal bo'lganda (`user`, `terminal`, `timeout`)                                                      |
-| `chat.message`         | `chatMessage`                                                              | Foydalanuvchi, ishchi (`team_post`) yoki `system` xabar yozilganda                                        |
-| `task.updated`         | `agentTask`                                                                | Vazifa holati (`claim`, `done`, `failed`, `cancelled`...) o'zgarganda                                     |
-| `plan.updated`         | `planInfo`                                                                 | Reja yaratilganda, taklif qilinganda, tasdiqlanganda, tugaganda                                           |
-| `team.notice`          | `{ kind, text, at }`                                                       | Limit, tsikl, savol chuqurligi, `parallel_wait`, `plan_problem` yoki `stopped`                            |
-| `file.changed`         | `{ sessionId, path, kind, at }`                                            | `PostToolUse` da tahrir qayd etilganda                                                                    |
-| `conflict.detected`    | `{ path, sessionIds, at }`                                                 | Bir nechta ishchi ayni bir faylga teggani aniqlanganda                                                    |
-| `usage.updated`        | `{ sessionId?, inputTokens, outputTokens, limitLeftPct?, limits? }`        | `StatusLine` dan yangi token yoki limit ma'lumoti kelganda                                                |
-| `doctor.result`        | `{ checks }`                                                               | Sahifa yuklanganda avtomatik tekshiruv yakunlangach                                                       |
-| `guests.updated`       | `{ guests: GuestSession[] }` (`id`, `name`, `projectPath`, `lastActiveAt`) | Har `did-finish-load` da va terminal sessiyalari ro'yxati o'zgarganda (10 s taymer yoki papka o'zgarishi) |
+| Hodisa turi (`type`)   | Payload mazmuni                                                     | Qachon yuboriladi                                                                            |
+| ---------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `agents.snapshot`      | `{ agents: AgentSession[] }`                                        | Har `did-finish-load` da (jonli + `exited` ishchilar)                                        |
+| `agent.added`          | `AgentSession`                                                      | Yangi ishchi spawn yoki resume qilinganda                                                    |
+| `agent.updated`        | `{ id, patch }`                                                     | Holat, faoliyat (`activity`) yoki `contextLeftPct` o'zgarganda                               |
+| `agent.removed`        | `{ id, reason }`                                                    | `terminal_closed`, `killed`, `session_end`, `error` sabab o'chirilganda                      |
+| `terminal.data`        | `{ id, data }`                                                      | PTY'dan kelgan xom terminal chiqishi                                                         |
+| `permission.requested` | `permissionAsk`                                                     | Claude `PermissionRequest` hook'ini yuborganda                                               |
+| `permission.resolved`  | `{ requestId, allowed, by }`                                        | Ruxsat hal bo'lganda (`user`, `terminal`, `timeout`)                                         |
+| `chat.message`         | `chatMessage`                                                       | Foydalanuvchi, ishchi (`team_post`) yoki `system` xabar yozilganda                           |
+| `task.updated`         | `agentTask`                                                         | Vazifa holati (`claim`, `done`, `failed`, `cancelled`...) o'zgarganda                        |
+| `plan.updated`         | `planInfo`                                                          | Reja yaratilganda, taklif qilinganda, tasdiqlanganda, tugaganda                              |
+| `team.notice`          | `{ kind, text, at }`                                                | Limit, tsikl, savol chuqurligi, `parallel_wait`, `plan_problem` yoki `stopped`               |
+| `file.changed`         | `{ sessionId, path, kind, at }`                                     | `PostToolUse` da tahrir qayd etilganda                                                       |
+| `conflict.detected`    | `{ path, sessionIds, at }`                                          | Bir nechta ishchi ayni bir faylga teggani aniqlanganda                                       |
+| `usage.updated`        | `{ sessionId?, inputTokens, outputTokens, limitLeftPct?, limits? }` | `StatusLine` dan yangi token yoki limit ma'lumoti kelganda                                   |
+| `doctor.result`        | `{ checks }`                                                        | Sahifa yuklanganda avtomatik tekshiruv yakunlangach                                          |
+| `guests.updated`       | `{ guests: GuestSession[] }`                                        | Hozir yuborilmaydi: tashqi sessiyalar #166 dan beri ko'rsatilmaydi                           |
+| `subagents.updated`    | `{ parentId, subagents }`                                           | Ishchining yordamchilari ro'yxati o'zgarganda (bo'sh ro'yxat = qolmadi)                      |
+| `notification.opened`  | `{ view, sessionId? }`                                              | Bildirishnoma bosilganda: `permissions`, `terminal` (`sessionId` bilan) yoki `chat` ochiladi |
 
 ## Xato kodlari va sabablari
 

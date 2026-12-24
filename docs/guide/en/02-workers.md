@@ -38,6 +38,16 @@ At most **3** workers run at the same time, **2** in saving mode ([07](07-limits
 - Stopped workers are under **⋯ → History**. **Reopen** continues a Claude worker's conversation (only if something was ever said to it).
 - **Remove from history** forgets the worker. Your project files are not touched.
 
+## When you look away
+
+While the TeamHouse window is not in front, a system notification tells you that a worker:
+
+- needs a permission, asks something, or could not go on;
+- has finished, if the turn took longer than half a minute;
+- has a plan ready for you, or that the plan is over.
+
+A click on it opens the right place: the requests, the worker's terminal or the chat. **⋯ → Settings → Notifications** turns them off, **Sound cues** adds sounds.
+
 ## A separate copy of the project for each worker
 
 Workers in the same folder see each other's half-finished work. With **Settings → A separate worktree per worker** every new worker in a git repository gets its own git worktree and branch (`teamhouse/…`). You see its work after its branch is merged; **Open PR** in the Changes window pushes the branch and opens a pull request on GitHub (it needs the `gh` tool and shows you everything first).

@@ -156,6 +156,7 @@ setInterval(() => { if (store.guests().length > 0) paint(); }, 30_000); // keeps
 const statusBefore = new Map<string, string>();
 function onEvent(e: AgentEvent): void {
   if (e.type === 'terminal.data') { store.track(e.seq); term.handleEvent(e); return; }
+  if (e.type === 'notification.opened') { store.track(e.seq); const { view, sessionId } = e.payload; if (view === 'permissions') panels.open(view); else if (sessionId) select(sessionId); else tabs.setTab('chat'); return; }
   sound.handleEvent(e);
   chat.handleEvent(e);
   panels.handleEvent(e);

@@ -47,18 +47,23 @@ default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src
 
 Renderer uchun `setPermissionRequestHandler` bildirishnoma ruxsatini rad etishda davom etadi; ish stoli bildirishnomalari faqat Electron Main jarayonidan `Notification` orqali ko'rsatiladi.
 
-- **Qachon chiqadi:** faqat uchta shart birga bajarilganda — `Notification.isSupported()` rost bo'lsa, ilova oynasi fokusda bo'lmasa (`!isFocused()`), va sozlamada bildirishnomalar yoqilgan bo'lsa (`settings.notifications !== false`). Quyidagi 4 hodisada chiqadi:
-  1. ishchi ruxsat so'raganda (`PermissionRequest`);
-  2. ishchi hali ishga tushmay terminalda savol kutayotganda (`not_started`);
-  3. koordinator reja taklif qilganda (`plan.status === 'proposed'`);
-  4. vazifa bajarilmaganda (`task.status === 'failed'`).
-     Bir xil hodisa bitta ishchi uchun 30 soniyada bir martadan ko'p ko'rsatilmaydi; bildirishnoma bosilganda oyna ochiladi va fokusga chiqariladi.
-- **Qanday o'chiriladi:** yuqori o'ngdagi `⋯` menyusidagi «Bildirishnomalar» belgilash katakchasi orqali (`settings.set` → SQLite `settings` jadvalidagi `notifications` qiymati `false` ga saqlanadi).
-- **Ichida qanday ma'lumot bo'lmaydi:** matnda faqat ishchi nomi va qisqa sabab ko'rsatiladi (`uz` / `en` / `ru`). Buyruq matni, fayl yo'li, ruxsat tafsilotlari, chat xabari yoki tizim yo'llari bildirishnomaga kiritilmaydi.
+- **Qachon chiqadi:** faqat uchta shart birga bajarilganda — `Notification.isSupported()` rost bo'lsa, ilova oynasi fokusda bo'lmasa (`!isFocused()`), va sozlamada bildirishnomalar yoqilgan bo'lsa (`settings.notifications !== false`). Bildirishnoma turlari (`NotifyKind`):
+  1. ishchi ruxsat so'raganda (`permission_requested`) yoki savol berganda (`question_asked`, `not_started`);
+  2. ishchi xato bilan to'xtaganda (`turn_failed`);
+  3. ishchi 30 soniyadan uzoq ishini tugatganda (`turn_done`): ochiq reja bo'lsa, navbatdagi xabar kutib tursa yoki terminaliga kimdir ulangan bo'lsa aytilmaydi;
+  4. reja tasdiq kutganda (`plan_proposed`), tugaganda (`plan_done`) va vazifa bajarilmaganda (`task_failed`).
+
+  Bir xil hodisa bitta ishchi uchun 30 soniyada bir martadan ko'p ko'rsatilmaydi.
+
+- **Bosilganda:** oyna oldinga chiqadi va `notification.opened` hodisasi kerakli joyni ochadi: ruxsatlar oynasi, ishchining terminali yoki chat (`viewFor`).
+- **Qanday o'chiriladi:** **⋯ → Settings → Notifications** katakchasi orqali (`settings.set` → SQLite `settings` jadvalidagi `notifications` qiymati `false` ga saqlanadi).
+- **Ichida qanday ma'lumot bo'lmaydi:** matnda faqat ishchi nomi va qisqa sabab bo'ladi (inglizcha). Buyruq matni, fayl yo'li, ruxsat tafsilotlari, chat xabari yoki tizim yo'llari bildirishnomaga kiritilmaydi.
 
 ## Tashqi (terminal) sessiyalar (`apps/desktop/src/main/external/`)
 
-Terminalda ochilgan `claude` sessiyalari ofisda "tashqi" mehmon bo'lib ko'rinadi. Bu faqat ko'rsatish: TeamHouse ularni boshqarmaydi.
+> #166 dan beri ishlatilmaydi: ilova bunday sessiyalarni kuzatmaydi va ko'rsatmaydi. Kod hali repoda, pastdagi qoidalar o'sha kod haqida.
+
+Terminalda ochilgan `claude` sessiyalari ofisda "tashqi" mehmon bo'lib ko'rinardi. Bu faqat ko'rsatish edi: TeamHouse ularni boshqarmaydi.
 
 - **Faqat o'qish.** `~/.claude/projects` (yoki `$CLAUDE_CONFIG_DIR/projects`) ichidagi `<uuid>.jsonl` fayllarining nomi va `mtime` vaqti o'qiladi. U yerga hech narsa yozilmaydi va hech narsa o'chirilmaydi.
 - **Mazmundan faqat `cwd`.** Har transkriptdan faqat yuqori darajadagi `cwd` maydoni olinadi. Uning uchun fayl boshidan, topilmasa oxiridan 64 KB gacha o'qiladi. Xabar matni, asbob natijasi va `summary`/sarlavha saqlanmaydi, hech qayerga uzatilmaydi (sarlavhani Claude suhbatdan yasaydi).
