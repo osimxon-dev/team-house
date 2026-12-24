@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlanInfo } from '@teamhouse/shared';
 import {
   dayOf,
+  mentionOptions,
   mergeMessages,
   sameTurn,
   planCanApprove,
@@ -154,4 +155,13 @@ it('writes the time of day one way everywhere: 24 hours, no AM or PM', async () 
   const { clockText } = await import('../src/renderer/agents/guests');
   expect(clockText(new Date(2026, 0, 2, 14, 5).toISOString())).toBe('14:05');
   expect(clockText('')).toBe('');
+});
+
+it('offers workers while an @name at the start is being typed', () => {
+  const team = ['Ada', 'Agent 1', 'Agent 2', 'Bo'].map((name) => ({ name }));
+  const names = (typed: string) => mentionOptions(typed, team).map((w) => w.name);
+  expect(names('@')).toEqual(['Ada', 'Agent 1', 'Agent 2', 'Bo']);
+  expect(names('@a')).toEqual(['Ada', 'Agent 1', 'Agent 2']);
+  expect(names('@Agent ')).toEqual(['Agent 1', 'Agent 2']);
+  for (const typed of ['', 'hi @a', '@ada run it', '@nobody', '@a\nb']) expect(names(typed)).toEqual([]);
 });

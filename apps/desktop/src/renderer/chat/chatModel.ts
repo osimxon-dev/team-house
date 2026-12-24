@@ -41,6 +41,13 @@ export function sendPayload(raw: string, mode: ChatMode, workers: readonly Pick<
   return body ? ({ text: body, mode, to: target.id } as const) : ({ error: 'chat.mentionEmpty' } as const);
 }
 
+/** The workers to offer while `@name` is being typed at the start of a message. `typed`: the text up to the caret. */
+export function mentionOptions<W extends Pick<AgentSession, 'name'>>(typed: string, workers: readonly W[]): W[] {
+  if (!typed.startsWith('@') || typed.includes('\n')) return [];
+  const start = typed.slice(1).toLowerCase();
+  return workers.filter((w) => w.name.toLowerCase().startsWith(start));
+}
+
 /** Formats a chat message body: translates keyed system messages using `translate`, falling back to `text` when absent or unknown. */
 export function formatChatMessageText(
   m: Pick<ChatMsg, 'text' | 'key' | 'params'>,
