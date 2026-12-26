@@ -112,7 +112,7 @@ describe('chat/planCard', () => {
     expect(parts.get('[data-plan]')!.hidden).toBe(false);
     expect(parts.get('[data-plan]')!.dataset['status']).toBe('proposed');
     expect(parts.get('[data-plan-approve]')!.hidden).toBe(false);
-    expect(parts.get('[data-plan-progress]')!.textContent).toBe('0 of 2 tasks completed');
+    expect(parts.get('[data-plan-progress]')!.textContent).toBe('Tasks completed: 0 of 2');
     expect(parts.get('[data-plan-tasks]')!.children).toHaveLength(2);
     expect(parts.get('[data-plan-tasks]')!.children[0]!.children).toHaveLength(4); // line + brief + acceptance + assignee
     expect(parts.get('[data-plan-tasks]')!.children[1]!.children).toHaveLength(2); // line + assignee

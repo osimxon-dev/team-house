@@ -85,6 +85,12 @@ describe('list', () => {
     expect(rig.out[1]).toMatch(/^3f9a1c2e\s+Mira\s+worker\s+working\s+~\/shop$/);
     expect(rig.out.at(-1)).toBe('2 workers (1 running)');
   });
+  it('counts one worker as one', async () => {
+    await rig.writeControl();
+    rig.setHandler((_r, _b, res) => json(res, 200, { agents: [worker(A, 'Mira')] }));
+    expect(await run('list')).toBe(0);
+    expect(rig.out.at(-1)).toBe('1 worker (1 running)');
+  });
   it('--json prints the raw list', async () => {
     await rig.writeControl();
     rig.setHandler((_r, _b, res) => json(res, 200, { agents: [worker(A, 'Mira')] }));

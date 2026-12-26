@@ -26,7 +26,7 @@ test('the last completed plan and its progress remain available after restart', 
   const { page } = await launch();
   await page.locator('#view-chat').click();
   await expect(page.locator('[data-plan-status]')).toHaveText('done');
-  await expect(page.getByText('1 of 1 tasks completed')).toBeVisible();
+  await expect(page.getByText('Tasks completed: 1 of 1')).toBeVisible();
   await expect(page.getByText('Result: All checks passed.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop team' })).toHaveCount(0);
   for (const width of [1440, 375]) {
