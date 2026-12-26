@@ -2,7 +2,7 @@
 
 # TeamHouse
 
-[Download page](https://osimxon-dev.github.io/team-house/) · [Releases](https://github.com/osimxon-dev/team-house/releases) · [Changelog](CHANGELOG.md)
+[Download page](https://osimxon-dev.github.io/team-house/) · [Releases](https://github.com/osimxon-dev/team-house/releases) · [Guide](docs/guide/README.md) · [Changelog](CHANGELOG.md)
 
 **Works with Claude Code, Codex CLI, Gemini CLI and Antigravity (`agy`).**
 
@@ -10,14 +10,39 @@ TeamHouse runs several AI coding agents in one pixel-art office. Each agent (**w
 
 ![The office: workers at their desks](docs/images/office.png)
 
-It comes in two parts:
+## Quick start
 
-- **The app:** office, chat, terminals, permissions and changes panels, limit gauges, token usage, voice input (beta).
-- **The `teamhouse` command:** control the same workers from your terminal. It works like `claude`; no app window opens.
+On Linux, with Node.js 22.18 or newer:
 
-Claude Code coordinates plans and reports permissions and limits. Codex CLI and Gemini CLI workers can read team chat, claim approved tasks, and post results through TeamHouse MCP. In their terminal, choose **Copy team prompt**, paste it into your AI tool, and submit it when you want the worker to check for work. Antigravity remains a plain terminal. For Gemini, choose **Copy Gemini setup** on an unconfigured worker, merge the copied MCP entry into your Gemini user `settings.json` (usually `~/.gemini/settings.json`), preserving your existing entries. Save as JSON and restart the worker in a folder you trust. TeamHouse does not edit user settings or change Gemini policies.
+```bash
+npm install -g teamhouse
+teamhouse install    # downloads the app, checks it, puts it in ~/Applications
+teamhouse open
+```
+
+On Windows and macOS, get the app from the [download page](https://osimxon-dev.github.io/team-house/). Then press **Add worker** and choose a project folder.
 
 > **Status:** alpha. Builds exist for Linux (AppImage), Windows (installer) and macOS on Apple Silicon (DMG). The Windows and macOS builds are unsigned and have not been tested on real machines.
+
+## What it does
+
+- **See the work.** Every worker has a desk, and a Claude worker shows what it is doing: thinking, typing, running a command, waiting for you.
+- **Answer in one place.** Permission requests of all Claude workers come to one window, each with the whole command. A notification tells you when somebody needs you or has finished.
+- **Plan as a team.** Write what you want, the coordinator splits it into tasks, and nobody starts before you approve. Write to one worker with `@name`.
+- **Check the result.** See the diff of every file a Claude worker changed, revert it, or open a pull request from the worker's own git worktree.
+- **Watch the limits.** Your 5-hour and weekly Claude limit, tokens per worker and task, and a saving mode.
+- **Stay in the terminal if you like.** The `teamhouse` command opens and controls the same workers without an app window.
+
+How much of this works depends on the AI tool:
+
+|                                          | Claude Code | Codex CLI, Gemini CLI                         | Antigravity     |
+| ---------------------------------------- | ----------- | --------------------------------------------- | --------------- |
+| Own terminal and desk                    | yes         | yes                                           | yes             |
+| Team chat and tasks                      | by itself   | when you paste **Copy team prompt** into them | no              |
+| Live state, changed files, limits, usage | yes         | no                                            | no              |
+| Permission requests                      | in the app  | in its terminal                               | in its terminal |
+
+Gemini needs a one-time setup first: [how](docs/guide/en/08-terminal.md#codex-and-gemini-in-the-team).
 
 ## Requirements
 
@@ -36,14 +61,7 @@ TeamHouse provides no account, API key or payment for any of these tools: each r
 
 ## Install
 
-### Quickest on Linux: one command for both
-
-```bash
-npm install -g teamhouse
-teamhouse install    # downloads the latest AppImage, checks it against SHA256SUMS, puts it in ~/Applications
-```
-
-Or just run `teamhouse` in a project folder: when the app is missing it offers to download it. Needs Node.js 22.18 or newer.
+The [quick start](#quick-start) installs both the command and the app on Linux. You can also run `teamhouse` in a project folder: when the app is missing, it offers to download it.
 
 ### The app
 
@@ -112,7 +130,7 @@ The command and the app are versioned and published separately, so their numbers
 1. **From a terminal:** type `teamhouse` in your project folder. The app starts in the background, a worker opens for that folder and its terminal appears in the same window. **Or from the app:** open it (or `teamhouse open`), press **Add worker** and pick a specific project folder, not your whole home folder. You can also start a ready-made team.
 2. The first-launch **doctor** checks Claude Code installation and sign-in, along with the terminal module. Other AI tools use their own sign-in in the terminal.
 3. The first time a tool enters a folder it asks whether you trust it. Choose the answer yourself in the worker's terminal (Claude defaults to "No, exit", so do not press Enter blindly).
-4. Write to any worker in its terminal. Team chat delivers messages to Claude Code workers.
+4. Write to the worker in its terminal, or in the **Chat** tab.
 
 ### In the terminal
 
@@ -139,12 +157,7 @@ teamhouse open                    # open the app window
 
 ### In the app
 
-- **Office:** workers sit at their desks and show what they are doing.
-- **Terminal:** the selected worker's terminal.
-- **Chat:** send messages to workers with team tools. The coordinator drafts a plan for your approval. Use **Cancel plan** for a draft or proposal and **Stop team** for an approved plan. If your build offers **Export chat**, save important messages before quitting. The microphone button (beta) asks before downloading a language model.
-- **Permissions and changes:** answer requests, see what changed, revert it if needed.
-- **Usage and limits:** tokens per worker and task, and your 5-hour and weekly limit.
-- **Settings** (menu ⋯): notifications, models per role, and limit saving options (off by default). The interface is in English. Voice input has its own language selector.
+The [guide](docs/guide/README.md) explains every part, in English, Uzbek and Russian: [workers](docs/guide/en/02-workers.md), [the office](docs/guide/en/03-office.md), [chat and plans](docs/guide/en/04-chat.md), [permissions](docs/guide/en/05-permissions.md), [changes](docs/guide/en/06-changes.md), [limits](docs/guide/en/07-limits.md) and [voice input](docs/guide/en/11-voice.md) (beta, Linux only).
 
 ### Be careful
 
@@ -155,7 +168,7 @@ teamhouse open                    # open the app window
 ## Privacy
 
 - TeamHouse itself sends nothing to any server: no telemetry, no statistics, no automatic updates. The app only talks to itself on this computer (`127.0.0.1`); spell checking is off because on Linux it downloads a dictionary.
-- Workers run through the official tools. Your prompts, chat messages and the files they read go to that tool's company (Anthropic for Claude), exactly as when you use it yourself. Their terms and privacy policy apply.
+- Workers run through the official tools. Your prompts, chat messages and the files they read go to that tool's company (Anthropic for Claude, OpenAI for Codex, Google for Gemini and Antigravity), exactly as when you use it yourself. Their terms and privacy policy apply.
 - TeamHouse does not read Claude's credentials and does not change your global settings (`~/.claude/settings.json`).
 - The worker list, current chat and log are stored locally. The app clears its prior chat on startup. Where: [docs/install.md](docs/install.md#data-location), or menu (⋯) → "About".
 
@@ -168,6 +181,8 @@ teamhouse open                    # open the app window
 | `teamhouse open`: "app not found" | App is not where it is sought | Move it to `~/Applications/`, or set `TEAMHOUSE_APP`       |
 | `teamhouse list`: exit code 3     | The app is not running        | `teamhouse open`                                           |
 | Worker stays "starting"           | Trust question not answered   | Answer it in the worker's terminal                         |
+
+More: [when something does not work](docs/guide/en/09-troubleshooting.md).
 
 ---
 
